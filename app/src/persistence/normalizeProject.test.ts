@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import { createProject, type PatternPiece, type ProjectModel } from '../types/project'
+import { normalizeMarkingData, normalizeProject } from './normalizeProject'
+
+const png = 'data:image/png;base64,cG5n'
+const pattern: PatternPiece[] = [
+  { id: 1, displayId: 1 + 1, name: 'Front', faceIds: [0], colorId: 'fabric-1', rotation: 0 },
+  { id: 2, displayId: 2 + 1, name: 'Linked front', faceIds: [1], colorId: 'fabric-1', templateId: 1, rotation: 0 },
+]
+const model: ProjectModel = { vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 1]], uvs: [[0, 0], [1, 0], [0, 1]], faces: [{ vertices: [0, 1, 2], uvs: [0, 1, 2], pieceId: 1, seamMask: 7 }], originalSize: [1, 1, 1] }
+
+describe('normalizeMarkingData', () => {
+  it('normalizes assets and flat instances while preserving the new format', () => {
+    const result = normalizeMarkingData(
+      [{ id: 'asset-1', name: 'Freckle', image: png, width: 0.12, height: 0.08 }],
+      [{ id: 'mark-1', assetId: 'asset-1', pieceId: 2, uv: [0.25, 0.75], scale: 1.5, rotation: 30, mirrored: true }],
+      pattern,
+    )
+
+    expect(result.assets).toEqual([{ id: 'asset-1', name: 'Freckle', image: png, width: 0.12, height: 0.08 }])
+    expect(result.markings).toEqual([{
+      id: 'mark-1', assetId: 'asset-1', pieceId: 1, position: [0.25, 0.75], scale: 1.5, rotation: 30, mirrored: true, zIndex: 0,
+    }])
+  })
+
+  it('drops malformed assets, unknown assets, and orphaned pieces', () => {
+    const result = normalizeMarkingData(
+      [
+        { id: 'valid', image: png, width: 0.1, height: 0.1 },
+        { id: 'bad-image', image: 'https://example.com/image.png', width: 0.1, height: 0.1 },
+        { id: 'bad-size', image: png, width: 0, height: 0.1 },
+      ],
+      [
+        { id: 'valid-mark', assetId: 'valid', pieceId: 1, uv: [0.2, 0.3] },
+        { id: 'unknown-asset', assetId: 'missing', pieceId: 1, uv: [0.2, 0.3] },
+        { id: 'orphan', assetId: 'valid', pieceId: 99, uv: [0.2, 0.3] },
+        { id: 'bad-uv', assetId: 'valid', pieceId: 1, uv: [Number.NaN, 0.3] },
+      ],
+      pattern,
+    )
+
+    expect(result.assets).toEqual([{ id: 'valid', name: 'Marking 1', image: png, width: 0.1, height: 0.1 }])
+    expect(result.markings).toEqual([{
+      id: 'valid-mark', assetId: 'valid', pieceId: 1, position: [0.2, 0.3], scale: 1, rotation: 0, mirrored: false, zIndex: 0,
+    }])
+  })
+})
+
+describe('normalizeProject schema-3 documents', () => {
+  const project = createProject('Normalized', model, pattern)
+
+  it('preserves valid production allowance including zero', () => {
+    expect(normalizeProject({ ...project, productionProfile: { allowanceMm: 0, paper: 'A4' } }).productionProfile.allowanceMm).toBe(0)
+  })
+
+  it('repairs malformed production allowance', () => {
+    expect(normalizeProject({ ...project, productionProfile: { allowanceMm: -2, paper: 'A4' } }).productionProfile.allowanceMm).toBe(6)
+  })
+
+  it('renumbers untouched importer names by printable template', () => {
+    const oldPattern = [
+      { id: 0, displayId: 0 + 1, name: 'Piece 1', faceIds: [0], colorId: 'fabric-1', rotation: 0 },
+      { id: 1, displayId: 1 + 1, name: 'Piece 2', faceIds: [1], colorId: 'fabric-1', templateId: 0, rotation: 0 },
+      { id: 2, displayId: 2 + 1, name: 'Piece 3', faceIds: [2], colorId: 'fabric-1', rotation: 0 },
+      { id: 3, displayId: 3 + 1, name: 'Custom ear', faceIds: [3], colorId: 'fabric-1', rotation: 0 },
+    ]
+    const normalized = normalizeProject({ ...project, pieceSet: { pieces: oldPattern } })
+
+    expect(normalized.pieceSet.pieces.map((piece) => piece.name)).toEqual(['Piece 1', 'Piece 1 copy 2', 'Piece 2', 'Custom ear'])
+  })
+})

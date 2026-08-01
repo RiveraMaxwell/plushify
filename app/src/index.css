@@ -1,0 +1,4 @@
+:root { font-family: Georgia, 'Times New Roman', serif; color: #ece8df; background: #0c1110; color-scheme: dark; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }

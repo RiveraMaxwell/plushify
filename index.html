@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Riverify</title>
+    <style>
+      #startup-loader{position:fixed;inset:0;display:grid;place-items:center;color:#e9e6dd;background:radial-gradient(circle at 50% 42%,rgba(65,105,96,.28),transparent 22rem),#0c1110;font-family:monospace}#startup-loader div{display:flex;flex-direction:column;align-items:center}#startup-loader b{width:58px;height:58px;display:grid;place-items:center;color:#101513;background:#ef7d60;border-radius:50% 50% 42% 58%;font:36px Georgia,serif}#startup-loader span{margin-top:25px;color:#8b9a95;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+    </style>
+  </head>
+  <body>
+    <div id="root"><main id="startup-loader" role="status" aria-live="polite"><div><b aria-hidden="true">R</b><span>loading....</span></div></main></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -28,7 +28,7 @@ export function compileProduction(project: ProductionDocument, paper: PaperSize,
   const issues: ProductionIssue[] = contours.flatMap((loops, index) => loops.length ? [] : [{ stage: 'geometry' as const, pieceId: templates[index].id, message: 'Piece has no closed production contour.' }])
   const allowance = project.productionProfile.allowanceMm / 10
   const allowedContours = contours.map((loops, pieceIndex) => loops.map((loop) => {
-    const offset = strategies.allowance.offset(loop, allowance)
+    const offset = strategies.allowance.offset(loop.map((v) => v.point), allowance)
     if (!isUsableContour(offset)) issues.push({ stage: 'allowance', pieceId: templates[pieceIndex].id, message: 'Allowance produced a non-finite, collapsed, or self-intersecting contour.' })
     return offset
   }))

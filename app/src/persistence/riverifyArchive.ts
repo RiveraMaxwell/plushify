@@ -1,9 +1,9 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import type { DecorationAsset, StoredStudioDocument, StudioDocument } from '../types/project'
+import { isPatternTemplate, type DecorationAsset, type StoredStudioDocument, type StudioDocument } from '../types/project'
 import { migrateDocument, toStoredDocument } from './migrateDocument'
 import { MAX_PROJECT_FILE_BYTES, parseProjectFile, type ImportedProject } from './projectImport'
 
-const LEGACY_MAGIC = strToU8('STCHFRM2')
+const LEGACY_MAGIC = strToU8('RIVERIFY2')
 const SALT_LENGTH = 16
 const IV_LENGTH = 12
 const PBKDF2_ITERATIONS = 150_000
@@ -18,9 +18,9 @@ interface ArchiveAsset {
 }
 
 interface ArchiveManifest {
-  format: 'stitchform-archive'
+  format: 'riverify-archive'
   formatVersion: 4
-  generator: { name: 'Stitchform'; version: string }
+  generator: { name: 'Riverify'; version: string }
   exportedAt: string
   files: Record<string, string>
   checksums: Record<string, string>
@@ -31,8 +31,6 @@ interface Version3ArchiveManifest extends Omit<ArchiveManifest, 'formatVersion'>
 interface LegacyArchiveManifest extends Omit<ArchiveManifest, 'formatVersion' | 'checksums'> { formatVersion: 2 }
 
 export interface ArchiveSummary {
-  vertices: number
-  faces: number
   pieces: number
   fabrics: number
   markingImages: number
@@ -41,9 +39,7 @@ export interface ArchiveSummary {
 
 export function archiveSummary(project: StudioDocument): ArchiveSummary {
   return {
-    vertices: project.sourceMesh.model.vertices.length,
-    faces: project.sourceMesh.model.faces.length,
-    pieces: project.pieceSet.pieces.length,
+    pieces: project.pieceSet.pieces.filter(isPatternTemplate).length,
     fabrics: project.materialPlan.fabrics.length,
     markingImages: project.decorationLayer.assets.length,
     estimatedBytes: JSON.stringify(project).length,
@@ -59,7 +55,7 @@ export async function createProjectArchive(project: StudioDocument, appVersion =
   files[paths.document] = jsonBytes({ ...document, decorationLayer: { ...document.decorationLayer, assets: document.decorationLayer.assets.map(({ image: _image, ...asset }) => asset) } })
   const checksums: Record<string, string> = {}
   for (const [path, bytes] of Object.entries(files)) checksums[path] = await sha256(bytes)
-  const manifest: ArchiveManifest = { format: 'stitchform-archive', formatVersion: 4, generator: { name: 'Stitchform', version: appVersion }, exportedAt: new Date().toISOString(), files: paths, checksums, assets }
+  const manifest: ArchiveManifest = { format: 'riverify-archive', formatVersion: 4, generator: { name: 'Riverify', version: appVersion }, exportedAt: new Date().toISOString(), files: paths, checksums, assets }
   files['manifest.json'] = jsonBytes(manifest)
   return zipSync(files, { level: 6 })
 }
@@ -75,7 +71,7 @@ export async function parseProjectData(data: ArrayBuffer | Uint8Array, legacyPas
 async function parseLegacyArchive(bytes: Uint8Array, password?: string): Promise<ImportedProject> {
   if (!password) throw new Error('This legacy encrypted archive requires its original password.')
   const minimum = LEGACY_MAGIC.length + SALT_LENGTH + IV_LENGTH + 16
-  if (bytes.length < minimum) throw new Error('This Stitchform archive is incomplete or damaged.')
+  if (bytes.length < minimum) throw new Error('This Riverify archive is incomplete or damaged.')
   const salt = bytes.slice(LEGACY_MAGIC.length, LEGACY_MAGIC.length + SALT_LENGTH)
   const iv = bytes.slice(LEGACY_MAGIC.length + SALT_LENGTH, LEGACY_MAGIC.length + SALT_LENGTH + IV_LENGTH)
   const encrypted = bytes.slice(LEGACY_MAGIC.length + SALT_LENGTH + IV_LENGTH)
@@ -85,17 +81,17 @@ async function parseLegacyArchive(bytes: Uint8Array, password?: string): Promise
     compressed = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, encrypted))
   } catch { throw new Error('This file uses a different password, or the archive is damaged.') }
   let files: Record<string, Uint8Array>
-  try { files = unzipSync(compressed) } catch { throw new Error('The decrypted Stitchform archive is not valid ZIP data.') }
+  try { files = unzipSync(compressed) } catch { throw new Error('The decrypted Riverify archive is not valid ZIP data.') }
   const manifest = readJson<LegacyArchiveManifest>(files, 'manifest.json')
-  if (manifest.format !== 'stitchform-archive' || manifest.formatVersion !== 2) throw new Error(`Unsupported Stitchform archive version: ${String(manifest.formatVersion)}.`)
+  if (manifest.format !== 'riverify-archive' || manifest.formatVersion !== 2) throw new Error(`Unsupported Riverify archive version: ${String(manifest.formatVersion)}.`)
   return restoreProject(files, manifest)
 }
 
 async function parseCurrentArchive(bytes: Uint8Array): Promise<ImportedProject> {
   let files: Record<string, Uint8Array>
-  try { files = unzipSync(bytes) } catch { throw new Error('This Stitchform archive is not valid ZIP data.') }
+  try { files = unzipSync(bytes) } catch { throw new Error('This Riverify archive is not valid ZIP data.') }
   const manifest = readJson<ArchiveManifest | Version3ArchiveManifest>(files, 'manifest.json')
-  if (manifest.format !== 'stitchform-archive' || (manifest.formatVersion !== 3 && manifest.formatVersion !== 4)) throw new Error(`Unsupported Stitchform archive version: ${String(manifest.formatVersion)}.`)
+  if (manifest.format !== 'riverify-archive' || (manifest.formatVersion !== 3 && manifest.formatVersion !== 4)) throw new Error(`Unsupported Riverify archive version: ${String(manifest.formatVersion)}.`)
   for (const [path, expected] of Object.entries(manifest.checksums)) {
     const actual = await sha256(requiredFile(files, path))
     if (actual !== expected) throw new Error(`Archive entry ${path} failed its integrity check.`)
@@ -107,7 +103,7 @@ function restoreSchema3Project(files: Record<string, Uint8Array>, manifest: Arch
   const document = readJson<StoredStudioDocument>(files, manifest.files.document)
   const assets = manifest.assets.map((asset) => restoreAsset(asset, files))
   const now = new Date().toISOString()
-  return { project: migrateDocument({ ...document, id: crypto.randomUUID(), createdAt: now, updatedAt: now, decorationLayer: { ...document.decorationLayer, assets } }), source: 'stitchform', warnings: [] }
+  return { project: migrateDocument({ ...document, id: crypto.randomUUID(), createdAt: now, updatedAt: now, decorationLayer: { ...document.decorationLayer, assets } }), source: 'riverify', warnings: [], details: { container: 'archive', formatVersion: manifest.formatVersion, schemaVersion: document.schemaVersion, generatorVersion: manifest.generator.version } }
 }
 
 function restoreProject(files: Record<string, Uint8Array>, manifest: Version3ArchiveManifest | LegacyArchiveManifest): ImportedProject {
@@ -120,7 +116,7 @@ function restoreProject(files: Record<string, Uint8Array>, manifest: Version3Arc
     settings: readJson(files, manifest.files.settings), markingAssets,
   }
   const imported = parseProjectFile(JSON.stringify(project))
-  return { ...imported, source: 'stitchform', warnings: [] }
+  return { ...imported, source: 'riverify', warnings: [], details: { container: 'archive', formatVersion: manifest.formatVersion, schemaVersion: Number(metadata.schemaVersion) || 1, generatorVersion: manifest.generator.version } }
 }
 
 function archiveAsset(asset: DecorationAsset, files: Record<string, Uint8Array>): ArchiveAsset {
@@ -154,7 +150,7 @@ async function deriveKey(password: string, salt: Uint8Array, usages: KeyUsage[])
 function readJson<T>(files: Record<string, Uint8Array>, path: string): T {
   try { return JSON.parse(strFromU8(requiredFile(files, path))) as T } catch (reason) { if (reason instanceof SyntaxError) throw new Error(`Archive entry ${path} is not valid JSON.`); throw reason }
 }
-function requiredFile(files: Record<string, Uint8Array>, path: string): Uint8Array { const file = files[path]; if (!file) throw new Error(`The Stitchform archive is missing ${path}.`); return file }
+function requiredFile(files: Record<string, Uint8Array>, path: string): Uint8Array { const file = files[path]; if (!file) throw new Error(`The Riverify archive is missing ${path}.`); return file }
 function jsonBytes(value: unknown): Uint8Array { return strToU8(JSON.stringify(value, null, 2)) }
 function hasMagic(bytes: Uint8Array): boolean { return bytes.length >= LEGACY_MAGIC.length && LEGACY_MAGIC.every((value, index) => bytes[index] === value) }
 async function sha256(value: Uint8Array): Promise<string> {

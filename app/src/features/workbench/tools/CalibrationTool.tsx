@@ -20,7 +20,9 @@ export interface CalibrationPreviewProps {
   onSurfaceClick?: (pieceId: number, uv: Vec2, point: Vec3) => void
   onSurfaceMove?: (pieceId: number, uv: Vec2, point: Vec3) => void
   enablePan: boolean
+  showRotateMode: boolean
   hint?: string
+  standRotation?: [number, number, number, number]
 }
 
 export function CalibrationToolInspector({ project, measurement, measureActive, measuring, unit, rounded, onUnitChange, onRoundedChange, onToggleMeasurement, onClearMeasurement, onScaleChange }: { project: StudioDocument; measurement?: number; measureActive: boolean; measuring: boolean; unit: SizeUnit; rounded: boolean; onUnitChange: (unit: SizeUnit) => void; onRoundedChange: (rounded: boolean) => void; onToggleMeasurement: () => void; onClearMeasurement: () => void; onScaleChange: (scale: number) => void }) {
@@ -31,5 +33,5 @@ export function CalibrationToolInspector({ project, measurement, measureActive, 
 export function CalibrationToolViewport({ project, controller, Preview, onReady }: { project: StudioDocument; controller: ReturnType<typeof useCalibrationToolController>; Preview: ComponentType<CalibrationPreviewProps>; onReady: () => void }) {
   if (!project.sourceMesh || !project.pieceSet || !project.materialPlan) return null
   const { sourceMesh } = project
-  return <Preview model={sourceMesh.model} pattern={project.pieceSet.pieces} fabrics={project.materialPlan.fabrics} onReady={onReady} enablePan compareScale={sourceMesh.modelToPhysicalScale} humanHeightCm={controller.humanHeightCm} onHumanHeightChange={controller.setHumanHeightCm} boundsScale={sourceMesh.modelToPhysicalScale} coordinateFrame={sourceMesh.coordinateFrame} sizeUnit={controller.unit} roundedSize={controller.rounded} measurementPoints={controller.measurementPoints} onSurfaceClick={controller.measureActive ? controller.chooseMeasurePoint : undefined} onSurfaceMove={controller.measureActive ? controller.previewMeasurement : undefined} hint={controller.hint} />
+  return <Preview model={sourceMesh.model} pattern={project.pieceSet.pieces} fabrics={project.materialPlan.fabrics} onReady={onReady} enablePan showRotateMode compareScale={sourceMesh.modelToPhysicalScale} humanHeightCm={controller.humanHeightCm} onHumanHeightChange={controller.setHumanHeightCm} boundsScale={sourceMesh.modelToPhysicalScale} coordinateFrame={sourceMesh.coordinateFrame} sizeUnit={controller.unit} roundedSize={controller.rounded} measurementPoints={controller.measurementPoints} onSurfaceClick={controller.measureActive ? controller.chooseMeasurePoint : undefined} onSurfaceMove={controller.measureActive ? controller.previewMeasurement : undefined} hint={controller.hint} />
 }

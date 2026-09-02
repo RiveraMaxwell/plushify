@@ -12,8 +12,14 @@ afterEach(cleanup)
 describe('CutToolViewport', () => {
   it('owns cut-path preview composition and its contextual hint', () => {
     const Preview = vi.fn(() => <div>Cut preview</div>)
-    render(<CutToolViewport Preview={Preview} model={model} pieces={pieces} fabrics={fabrics} seamEdges={['0:1']} pathPreviewRemove={false} onChoosePathVertex={vi.fn()} onHoverPathVertex={vi.fn()} onReady={vi.fn()} />)
+    render(<CutToolViewport Preview={Preview} model={model} pieces={pieces} fabrics={fabrics} seamEdges={['0:1']} pathPreviewRemove={false} unfoldTrigger={0} onChoosePathVertex={vi.fn()} onHoverPathVertex={vi.fn()} onReady={vi.fn()} />)
     expect(screen.getByText('Cut preview')).toBeInTheDocument()
-    expect(Preview).toHaveBeenCalledWith(expect.objectContaining({ model, pattern: pieces, fabrics, seamEdges: ['0:1'], neutralColor: '#c9c9c9', hint: 'Click a vertex to start a cut path' }), undefined)
+    expect(Preview).toHaveBeenCalledWith(expect.objectContaining({ model, pattern: pieces, fabrics, seamEdges: ['0:1'], neutralColor: '#c9c9c9', unfoldTrigger: 0, hint: 'Click a vertex to start a cut path' }), undefined)
+  })
+
+  it('switches picking callbacks and hint text when knife mode is enabled', () => {
+    const Preview = vi.fn(() => <div>Cut preview</div>)
+    render(<CutToolViewport Preview={Preview} model={model} pieces={pieces} fabrics={fabrics} seamEdges={['0:1']} pathPreviewRemove={false} unfoldTrigger={0} knifeEnabled onKnifeClick={vi.fn()} onKnifeHover={vi.fn()} onChoosePathVertex={vi.fn()} onHoverPathVertex={vi.fn()} onReady={vi.fn()} />)
+    expect(Preview).toHaveBeenCalledWith(expect.objectContaining({ hint: 'Knife: click the first point on the surface', onKnifeClick: expect.any(Function), onKnifeHover: expect.any(Function) }), undefined)
   })
 })

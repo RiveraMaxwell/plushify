@@ -1,6 +1,7 @@
 import type { MeshFace, PatternPiece, ProjectModel, Vec2, Vec3 } from '../types/project'
 import { classifyMirroredPieces } from './mirror'
 import { findEquivalentPieces } from './pieceEquivalence'
+import { pushLog } from './stretchHeatmapLog'
 
 export class ObjParseError extends Error {
   readonly line?: number
@@ -31,16 +32,15 @@ export interface ImportDiagnostics {
   triangleCount: number
   quadCount: number
   stretch: {
+    /** Archived "low-stretch UV map" value: coefficient of variation of the per-face 3D-area / UV-area ratio. */
     score: number
+    /** Global mean ratio o = total3Darea / totalUVarea. */
     averageAreaRatio: number
+    /** Per-face relative deviation |ratio - o| / o (feeds the heatmap gradient; Infinity = unflattenable). */
     perFace: number[]
-    stretchPerFace: number[]
-    compressionPerFace: number[]
-    shapePerFace: number[]
-    directionalScales: Array<[number, number]>
-    modeScores: { stretch: number; compression: number; shape: number }
-    affectedAreaRatio: number
+    /** Face id with the largest perFace deviation. */
     worstFace: number
+    /** Faces whose UV triangle is collapsed (uv area <= 1e-12). */
     degenerateFaces: number[]
   }
 }
@@ -270,57 +270,59 @@ export function calculateStretch(vertices: Vec3[], uvs: Vec2[], faces: MeshFace[
   const modelAreas: number[] = []
   const uvAreas: number[] = []
   faces.forEach((face) => {
-    const modelArea = triangleArea3d(...face.vertices.map((id) => vertices[id]) as [Vec3, Vec3, Vec3])
-    const uvArea = triangleArea2d(...face.uvs.map((id) => uvs[id]) as [Vec2, Vec2, Vec2])
-    modelAreas.push(modelArea)
-    uvAreas.push(uvArea)
+    modelAreas.push(triangleArea3d(...face.vertices.map((id) => vertices[id]) as [Vec3, Vec3, Vec3]))
+    uvAreas.push(triangleArea2d(...face.uvs.map((id) => uvs[id]) as [Vec2, Vec2, Vec2]))
   })
   const degenerateFaces = uvAreas.flatMap((area, faceId) => area <= 1e-12 ? [faceId] : [])
-  const totalUvArea = uvAreas.reduce((sum, area) => sum + area, 0)
-  const averageAreaRatio = totalUvArea > 1e-12
-    ? modelAreas.reduce((sum, area) => sum + area, 0) / totalUvArea
-    : Number.POSITIVE_INFINITY
-  const globalUvScale = Number.isFinite(averageAreaRatio) ? 1 / Math.sqrt(averageAreaRatio) : 0
-  const directionalScales = faces.map((face, faceId): [number, number] => {
-    if (modelAreas[faceId] <= 1e-12 || uvAreas[faceId] <= 1e-12 || globalUvScale <= 0) return [Number.POSITIVE_INFINITY, 0]
-    const [a, b, c] = face.vertices.map((id) => vertices[id]) as [Vec3, Vec3, Vec3]
-    const [ta, tb, tc] = face.uvs.map((id) => uvs[id]) as [Vec2, Vec2, Vec2]
-    const ab = b.map((value, axis) => value - a[axis]) as Vec3
-    const ac = c.map((value, axis) => value - a[axis]) as Vec3
-    const base = Math.hypot(...ab)
-    const x = ab.reduce((sum, value, axis) => sum + value * ac[axis], 0) / base
-    const y = Math.sqrt(Math.max(0, ac.reduce((sum, value) => sum + value * value, 0) - x * x))
-    if (base <= 1e-12 || y <= 1e-12) return [Number.POSITIVE_INFINITY, 0]
-    const du1: Vec2 = [tb[0] - ta[0], tb[1] - ta[1]]
-    const du2: Vec2 = [tc[0] - ta[0], tc[1] - ta[1]]
-    const j00 = du1[0] / base, j10 = du1[1] / base
-    const j01 = (du2[0] - du1[0] * x / base) / y
-    const j11 = (du2[1] - du1[1] * x / base) / y
-    const squaredSum = j00 * j00 + j01 * j01 + j10 * j10 + j11 * j11
-    const determinant = j00 * j11 - j01 * j10
-    const discriminant = Math.sqrt(Math.max(0, squaredSum * squaredSum - 4 * determinant * determinant))
-    const maximum = Math.sqrt(Math.max(0, (squaredSum + discriminant) / 2)) / globalUvScale
-    const minimum = Math.sqrt(Math.max(0, (squaredSum - discriminant) / 2)) / globalUvScale
-    return Number.isFinite(maximum) && minimum > 1e-12 ? [maximum, minimum] : [Number.POSITIVE_INFINITY, 0]
-  })
-  const stretchPerFace = directionalScales.map(([maximum]) => Number.isFinite(maximum) ? Math.max(0, maximum - 1) : Number.POSITIVE_INFINITY)
-  const compressionPerFace = directionalScales.map(([, minimum]) => minimum > 0 ? Math.max(0, 1 / minimum - 1) : Number.POSITIVE_INFINITY)
-  const shapePerFace = directionalScales.map(([maximum, minimum]) => Number.isFinite(maximum) && minimum > 0 ? maximum / minimum - 1 : Number.POSITIVE_INFINITY)
-  const perFace = stretchPerFace.map((stretch, faceId) => Math.max(stretch, compressionPerFace[faceId]))
-  const totalModelArea = modelAreas.reduce((sum, area) => sum + area, 0)
-  const weightedScore = (values: number[]) => degenerateFaces.length || totalModelArea <= 1e-12 || values.some((value) => !Number.isFinite(value))
-    ? Number.POSITIVE_INFINITY
-    : Math.sqrt(values.reduce((sum, value, faceId) => sum + value * value * modelAreas[faceId], 0) / totalModelArea)
-  const cleanScore = (value: number) => Math.abs(value) < 1e-12 ? 0 : value
-  const score = cleanScore(weightedScore(perFace))
-  const modeScores = {
-    stretch: cleanScore(weightedScore(stretchPerFace)),
-    compression: cleanScore(weightedScore(compressionPerFace)),
-    shape: cleanScore(weightedScore(shapePerFace)),
-  }
-  const affectedAreaRatio = totalModelArea > 1e-12
-    ? modelAreas.reduce((sum, area, faceId) => sum + (perFace[faceId] >= .15 ? area : 0), 0) / totalModelArea
-    : 1
+  // Archived "low-stretch UV map" metric - coefficient of variation of the per-face 3D-area / UV-area
+  // ratio around the mesh-wide mean ratio o. Ported from plushify.net-old_archived/_beautified_main.js
+  // :1598-1631 so the import value and the viewport heatmap match the archived site end-to-end.
+  // A collapsed UV face (ratio = Infinity) keeps its 3D area but loses its UV area; counting it in o
+  // would inflate o for every other face and push the whole heatmap red. Like the archived modern
+  // metric (analyze_low_stretch_uv_map_report.md §6) we exclude such faces from o - a collapse is a
+  // hole in the reading, not a bias. An all-degenerate mesh scores +Infinity here (a deliberate upgrade
+  // over the archived site returning 0 via sqrt(0)/Infinity).
+  const measurableUvArea = uvAreas.reduce((sum, area, faceId) => modelAreas[faceId] > 1e-12 && area > 1e-12 ? sum + area : sum, 0)
+  const measurableModelArea = modelAreas.reduce((sum, area, faceId) => modelAreas[faceId] > 1e-12 && uvAreas[faceId] > 1e-12 ? sum + area : sum, 0)
+  const averageAreaRatio = measurableUvArea > 1e-12 ? measurableModelArea / measurableUvArea : Number.POSITIVE_INFINITY
+  const ratios = uvAreas.map((uvArea, faceId) => uvArea > 1e-12 ? modelAreas[faceId] / uvArea : Number.POSITIVE_INFINITY)
+  const finiteRatios = ratios.filter(Number.isFinite)
+  const count = finiteRatios.length || 1
+  let varianceSum = 0
+  finiteRatios.forEach((ratio) => { varianceSum += (ratio - averageAreaRatio) ** 2 / count })
+  const score = Number.isFinite(averageAreaRatio) && averageAreaRatio > 0 ? Math.sqrt(varianceSum) / averageAreaRatio : Number.POSITIVE_INFINITY
+  const perFace = ratios.map((ratio) => Number.isFinite(ratio) && averageAreaRatio > 0 ? Math.abs(ratio - averageAreaRatio) / averageAreaRatio : Number.POSITIVE_INFINITY)
   const worstFace = perFace.reduce((worst, value, faceId) => value > (perFace[worst] ?? -1) ? faceId : worst, 0)
-  return { score, averageAreaRatio, perFace, stretchPerFace, compressionPerFace, shapePerFace, directionalScales, modeScores, affectedAreaRatio, worstFace, degenerateFaces }
+  // --- Advanced diagnostic (browser console). --------------------------------
+  // Diagnosing the heatmap: a spike in `nearZero`/`tiny` (faces whose UV triangle is collapsed, ratio =
+  // Infinity) is what USED to inflate `o` and redden every finite face; such faces are now excluded from
+  // `o`, so they surface only as magenta. Watch `nearZero` + the `buckets` histogram together:
+  // all-red reads as few `white`/`low`, many `red`/`high`, and/or a non-zero `magenta` count.
+  const nearZero = uvAreas.filter((area) => area <= 1e-12).length
+  const tiny = uvAreas.filter((area) => area > 1e-12 && area < 1e-9).length
+  const buckets = { white: 0, low: 0, mid: 0, red: 0, high: 0, magenta: 0 }
+  perFace.forEach((value) => {
+    if (!Number.isFinite(value)) { buckets.magenta++; return }
+    if (value <= .05) { buckets.white++; return }
+    if (value < .15) { buckets.low++; return }
+    if (value < .3) { buckets.mid++; return }
+    if (value < 1) { buckets.red++; return }
+    buckets.high++
+  })
+  console.log('[stretch heatmap] recomputed', { faces: faces.length, score, o: averageAreaRatio, worstFace, worstValue: perFace[worstFace], degenerateFaces: degenerateFaces.length, nearZero, tiny, buckets, ratioRange: finiteRatios.length ? [Math.min(...finiteRatios), Math.max(...finiteRatios)] : [undefined, undefined] })
+  // Structured log for download — includes per-face UV/3D area, edge coordinates, and the piece context.
+  pushLog('calculate-stretch', {
+    faces: faces.length,
+    score,
+    o: averageAreaRatio,
+    worstFace,
+    worstValue: perFace[worstFace],
+    degenerateFaces: degenerateFaces.map((fid) => ({ faceId: fid, vertices: faces[fid].vertices.map((vid) => vertices[vid]), uvs: faces[fid].uvs.map((uvid) => uvs[uvid]) })),
+    perFace: perFace.map((v, i) => ({ faceId: i, perFace: v, modelArea: modelAreas[i], uvArea: uvAreas[i], vertices: faces[i].vertices.map((vid) => vertices[vid]), uvs: faces[i].uvs.map((uvid) => uvs[uvid]) })),
+    nearZero,
+    tiny,
+    buckets,
+    ratioRange: finiteRatios.length ? [Math.min(...finiteRatios), Math.max(...finiteRatios)] : [undefined, undefined],
+  })
+  return { score, averageAreaRatio, perFace, worstFace, degenerateFaces }
 }

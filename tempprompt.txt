@@ -1,0 +1,319 @@
+# Plushify Editor Research and Archiving Task
+
+We previously analyzed **https://plushify.net/**, and the results of that research are stored in:
+
+`plushify\plushify-reference`
+
+However, the existing research is not detailed enough.
+
+I want to perform a second, deeper research pass by directly interacting with the live Plushify website using the **chromium-browser MCP tools**.
+
+## Main Goal
+
+The goal is to learn how the Plushify editor works by opening and analyzing each editor tab directly in the live website.
+
+The most important editor sections are:
+
+1. `seams`
+2. `pattern`
+3. `colors`
+4. `markings`
+5. `size`
+6. `print`
+
+There is also:
+
+* `overview`
+
+However, `overview` is optional for now and is **not a priority**.
+
+---
+
+# Research Workflow
+
+We will research the editor **one tab at a time**.
+
+## Step 1 — User Opens the Editor
+
+I will manually navigate to and open one editor section in the live Plushify website using the Chromium browser.
+
+For example, I may first open:
+
+`seams`
+
+You should **not automatically move to the next editor section**.
+
+---
+
+## Step 2 — Analyze the Currently Open Section
+
+Using the chromium-browser MCP tools, carefully inspect the currently opened editor section.
+
+Learn as much as possible about:
+
+* What the section is used for.
+* Every visible UI control.
+* Buttons.
+* Dropdowns.
+* Sliders.
+* Checkboxes.
+* Input fields.
+* Selectors.
+* Menus.
+* Icons.
+* Tabs or sub-sections.
+* Tooltips, if available.
+* Default values.
+* Available options.
+* How the settings change the result.
+* Whether settings interact with the 3D model.
+* Whether settings affect the generated sewing pattern.
+* Whether changing one setting affects other editor sections.
+* Any hidden behavior that can be discovered through interaction.
+
+Do not only describe what is visible.
+
+**Actively interact with the editor when safe and useful** to understand what each feature actually does.
+
+For example:
+
+1. Inspect the initial state.
+2. Change one setting.
+3. Observe the visual or functional result.
+4. Test another option.
+5. Compare the behavior.
+6. Restore the setting if necessary.
+7. Record what was learned.
+
+The objective is to understand the **behavior and logic**, not merely make a list of UI elements.
+
+---
+
+# Important Research Focus
+
+For every feature, try to answer:
+
+### What is it?
+
+What does the control or setting represent?
+
+### What does it do?
+
+What actually happens when its value changes?
+
+### What inputs are available?
+
+Record all available options, values, limits, or ranges.
+
+### What does it affect?
+
+Determine whether it affects:
+
+* The 3D model.
+* The surface appearance.
+* The shape of the plush.
+* Seams.
+* Fabric patterns.
+* Markings.
+* Colors.
+* Size.
+* Printable output.
+* Other parts of the editor.
+
+### How does it behave?
+
+If possible, determine:
+
+* Default value.
+* Minimum value.
+* Maximum value.
+* Step value.
+* Available presets.
+* Toggle behavior.
+* Dependencies.
+* Restrictions.
+* Disabled states.
+* Conditional UI behavior.
+
+### Why does the feature exist?
+
+Try to understand its purpose in the overall Plushify workflow.
+
+---
+
+# Archive the Research
+
+After fully analyzing the currently opened editor section, save everything learned into:
+
+`plushify\plushify-reference`
+
+Before creating new files, first inspect the existing research structure in that folder.
+
+Do not blindly duplicate existing information.
+
+Instead:
+
+* Reuse the existing organization where appropriate.
+* Expand existing documentation if that is better.
+* Create new files if necessary.
+* Keep the archive organized.
+* Clearly distinguish confirmed behavior from assumptions or uncertain observations.
+
+Use a consistent documentation structure.
+
+For example:
+
+```text
+plushify-reference/
+├── README.md
+├── editor/
+│   ├── seams.md
+│   ├── pattern.md
+│   ├── colors.md
+│   ├── markings.md
+│   ├── size.md
+│   └── print.md
+├── screenshots/
+├── observations/
+└── ...
+```
+
+Do not create unnecessary files if the current folder structure already provides a better organization.
+
+---
+
+# Documentation Quality Requirements
+
+The archived research should be useful for someone who wants to later reproduce or recreate Plushify-like functionality.
+
+For each editor section, document:
+
+## 1. Purpose
+
+What the editor section is responsible for.
+
+## 2. UI Inventory
+
+List every discovered control and its visible label.
+
+## 3. Behavior
+
+Explain what each control actually does.
+
+## 4. Options and Values
+
+Record available choices, ranges, limits, defaults, and presets.
+
+## 5. Interaction Results
+
+Describe important results observed while testing.
+
+## 6. Dependencies
+
+Record relationships with:
+
+* Other settings.
+* Other editor tabs.
+* The 3D model.
+* Pattern generation.
+* Final print/export results.
+
+## 7. Screenshots or Visual Evidence
+
+If useful and possible, capture or preserve screenshots showing important UI states or behavior.
+
+Do not save redundant screenshots.
+
+## 8. Technical Implementation Clues
+
+While analyzing the live editor, look for clues about how the feature may work internally.
+
+For example:
+
+* UI state changes.
+* Recalculation behavior.
+* Generated geometry changes.
+* Mesh changes.
+* Texture changes.
+* Pattern layout changes.
+* Export behavior.
+* Network requests, if observable.
+* Console errors or messages, if relevant.
+* Local storage or other visible client-side state, if accessible through the browser tools.
+
+Clearly separate:
+
+* **Confirmed observations**
+* **Strong inferences**
+* **Unknown / not yet verified**
+
+Do not present guesses as facts.
+
+---
+
+# Important Constraints
+
+* Use the **chromium-browser MCP tools** to inspect and interact with the live Plushify editor.
+* Do not rely only on the old research.
+* Do not skip the currently opened editor section.
+* Do not jump ahead to another editor tab.
+* Do not modify Plushify data unnecessarily.
+* Do not perform destructive actions.
+* Do not intentionally submit, publish, purchase, or permanently save anything.
+* Focus on learning and documentation.
+* Preserve useful findings in `plushify\plushify-reference`.
+* If the browser page state becomes confusing, inspect the current state rather than guessing.
+* If something cannot be verified, document the uncertainty instead of inventing an explanation.
+
+---
+
+# Completion Procedure for Each Tab
+
+After completing the research for the currently opened tab:
+
+1. Review the information collected.
+
+2. Update or create the appropriate documentation inside:
+
+   `plushify\plushify-reference`
+
+3. Ensure the research is understandable without needing to reopen the website immediately.
+
+4. Give me a concise summary of:
+
+   * What you discovered.
+   * What was added or updated in the archive.
+   * Any important unanswered questions.
+
+5. **Stop and ask me to open the next editor tab.**
+
+Do not automatically continue to another tab.
+
+---
+
+# Research Order
+
+The intended priority order is:
+
+1. `seams`
+2. `pattern`
+3. `colors`
+4. `markings`
+5. `size`
+6. `print`
+
+`overview` can be analyzed later if necessary.
+
+---
+
+# Starting Now
+
+I will open the first editor section using the chromium-browser MCP tools.
+
+Once I have opened it, analyze **only the currently active editor section**, interact with it to understand its behavior, archive the findings in:
+
+`plushify\plushify-reference`
+
+and then stop and ask me to open the next section.
+
+**The long-term objective is not simply to document the Plushify interface. The objective is to build a deep behavioral reference that can later help us understand, design, or recreate similar functionality in an independent project.**

@@ -1,0 +1,14 @@
+seams.ts:33 [stretch heatmap] seam rebuild {pieces: 68, preserved: 66, projected: 2, projectedPieces: Array(2)}
+obj.ts:311 [stretch heatmap] recomputed {faces: 14994, score: 0.19778249878337897, o: 2.8194033693327487, worstFace: 1865, worstValue: Infinity, …}
+obj.ts:311 [stretch heatmap] recomputed {faces: 14994, score: 0.19778249878337897, o: 2.8194033693327487, worstFace: 1865, worstValue: Infinity, …}
+seams.ts:33 [stretch heatmap] seam rebuild {pieces: 69, preserved: 68, projected: 1, projectedPieces: Array(1)}
+obj.ts:311 [stretch heatmap] recomputed {faces: 14994, score: 0.19778249878337928, o: 2.819403369332749, worstFace: 1865, worstValue: Infinity, …}
+obj.ts:311 [stretch heatmap] recomputed {faces: 14994, score: 0.19778249878337928, o: 2.819403369332749, worstFace: 1865, worstValue: Infinity, …}
+seams.ts:33 [stretch heatmap] seam rebuild {pieces: 71, preserved: 70, projected: 1, projectedPieces: Array(1)}
+obj.ts:311 [stretch heatmap] recomputed {faces: 14994, score: 0.19778249878337983, o: 2.8194033693327496, worstFace: 1865, worstValue: Infinity, …}
+obj.ts:311 [stretch heatmap] recomputed {faces: 14994, score: 0.19778249878337983, o: 2.8194033693327496, worstFace: 1865, worstValue: Infinity, …}
+App.tsx:350 [stretch heatmap] toggle none
+App.tsx:350 [stretch heatmap] toggle on
+seams.ts:33 [stretch heatmap] seam rebuild {pieces: 69, preserved: 66, projected: 3, projectedPieces: Array(3)}
+obj.ts:311 [stretch heatmap] recomputed {faces: 14994, score: 0.407222432297661, o: 2.3549664396123258, worstFace: 1865, worstValue: Infinity, …}
+obj.ts:311 [stretch heatmap] recomputed {faces: 14994, score: 0.407222432297661, o: 2.3549664396123258, worstFace: 1865, worstValue: Infinity, …}buckets: {white: 323, low: 1140, mid: 6565, red: 6857, high: 79, …}degenerateFaces: 30faces: 14994nearZero: 30o: 2.3549664396123258ratioRange: (2) [0.10621289194536401, 42.341504796188126]score: 0.407222432297661tiny: 0worstFace: 1865worstValue: Infinity[[Prototype]]: Object

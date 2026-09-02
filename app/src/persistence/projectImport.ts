@@ -1,32 +1,44 @@
 import type { StudioDocument, StoredStudioDocument } from '../types/project'
-import { importPlushifyProject } from '../compat/plushify/importPlushify'
 import { migrateDocument, toStoredDocument } from './migrateDocument'
 
 type JsonObject = Record<string, unknown>
-export const PROJECT_EXTENSION = '.stitchform'
-export const PROJECT_MIME_TYPE = 'application/vnd.stitchform.project'
+export const PROJECT_EXTENSION = '.riverify'
+export const PROJECT_MIME_TYPE = 'application/vnd.riverify.project'
 export const MAX_PROJECT_FILE_BYTES = 25 * 1024 * 1024
 
-export interface ImportedProject { project: StudioDocument; source: 'stitchform' | 'stitchform-raw' | 'plushify'; warnings: string[] }
+export interface ProjectImportDetails {
+  container: 'archive' | 'json' | 'raw-json'
+  formatVersion?: number
+  schemaVersion: number
+  generatorVersion?: string
+}
+
+export interface ImportedProject {
+  project: StudioDocument
+  source: 'riverify' | 'riverify-raw'
+  warnings: string[]
+  details: ProjectImportDetails
+}
 
 export function parseProjectFile(text: string): ImportedProject {
   if (new Blob([text]).size > MAX_PROJECT_FILE_BYTES) throw new Error('This project file is larger than the 25 MB import limit.')
   let value: unknown
   try { value = JSON.parse(text) } catch { throw new Error('This project file is not valid JSON.') }
   if (!isObject(value)) throw new Error('This project file does not contain a project object.')
-  if (value.format === 'stitchform-project') {
-    if (value.formatVersion !== 1 && value.formatVersion !== 2) throw new Error(`Unsupported Stitchform project version: ${String(value.formatVersion)}.`)
-    if (!isObject(value.project)) throw new Error('This Stitchform file is missing its project data.')
-    return { project: value.formatVersion === 2 ? importSchema3Project(value.project) : importCurrentProject(value.project), source: 'stitchform', warnings: [] }
+  if (value.format === 'riverify-project') {
+    if (value.formatVersion !== 1 && value.formatVersion !== 2) throw new Error(`Unsupported Riverify project version: ${String(value.formatVersion)}.`)
+    if (!isObject(value.project)) throw new Error('This Riverify file is missing its project data.')
+    const schemaVersion = typeof value.project.schemaVersion === 'number' ? value.project.schemaVersion : 1
+    const generatorVersion = isObject(value.generator) && typeof value.generator.version === 'string' ? value.generator.version : undefined
+    return { project: value.formatVersion === 2 ? importSchema3Project(value.project) : importCurrentProject(value.project), source: 'riverify', warnings: [], details: { container: 'json', formatVersion: value.formatVersion, schemaVersion, generatorVersion } }
   }
-  if (value.schemaVersion === 3 && value.sourceMesh) return { project: importSchema3Project(value), source: 'stitchform-raw', warnings: [] }
-  if ((value.schemaVersion === 1 || value.schemaVersion === 2) && value.model) return { project: importCurrentProject(value), source: 'stitchform-raw', warnings: value.schemaVersion === 1 ? ['Imported an older raw Stitchform project.'] : [] }
-  const warnings: string[] = []
-  return { project: importPlushifyProject(value, warnings), source: 'plushify', warnings }
+  if (value.schemaVersion === 3 && value.sourceMesh) return { project: importSchema3Project(value), source: 'riverify-raw', warnings: [], details: { container: 'raw-json', schemaVersion: 3 } }
+  if ((value.schemaVersion === 1 || value.schemaVersion === 2) && value.model) return { project: importCurrentProject(value), source: 'riverify-raw', warnings: value.schemaVersion === 1 ? ['Imported an older raw Riverify project.'] : [], details: { container: 'raw-json', schemaVersion: value.schemaVersion } }
+  throw new Error('This project file format is not recognized.')
 }
 
 export function exportPlush(project: StudioDocument, appVersion = '0.0.0'): string {
-  return JSON.stringify({ format: 'stitchform-project', formatVersion: 2, generator: { name: 'Stitchform', version: appVersion }, exportedAt: new Date().toISOString(), project: toStoredDocument(migrateDocument(project)) }, null, 2)
+  return JSON.stringify({ format: 'riverify-project', formatVersion: 2, generator: { name: 'Riverify', version: appVersion }, exportedAt: new Date().toISOString(), project: toStoredDocument(migrateDocument(project)) }, null, 2)
 }
 
 export function projectFileName(name: string): string {

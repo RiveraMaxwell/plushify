@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react'
-import type { FabricColor, PatternPiece, ProjectModel } from '../../../types/project'
+import type { FabricColor, PatternPiece, ProjectModel, Vec3 } from '../../../types/project'
+import { ModelSnapshot } from '../../preview/ModelSnapshot'
 
 interface DocumentInspectorProps {
   documentName: string
@@ -20,7 +21,7 @@ export function DocumentToolInspector({ documentName, editingName, nameDraft, im
     : <button className="project-title-button" type="button" title="Click to rename project" onClick={onBeginRename}>{documentName}</button>}
     {importNotice && <div className="import-notice">{importNotice}</div>}
     {overview}
-    <button className="project-export" type="button" onClick={onOpenExport}>Export project <span>.stitchform</span></button>
+    <button className="project-export" type="button" onClick={onOpenExport}>Export project <span>.riverify</span></button>
   </div>
 }
 
@@ -33,6 +34,9 @@ interface DocumentPreviewProps {
   onReady: () => void
 }
 
-export function DocumentToolViewport({ Preview, model, pieces, fabrics, onReady }: { Preview: ComponentType<DocumentPreviewProps>; model: ProjectModel; pieces: PatternPiece[]; fabrics: FabricColor[]; onReady: () => void }) {
-  return <Preview onReady={onReady} model={model} pattern={pieces} fabrics={fabrics} continuousRotate hideCameraPanel />
+export function DocumentToolViewport({ Preview, model, pieces, fabrics, previewOrientation, thumbnailSignature, onThumbnail, onReady }: { Preview: ComponentType<DocumentPreviewProps>; model: ProjectModel; pieces: PatternPiece[]; fabrics: FabricColor[]; previewOrientation?: { up: Vec3; front: Vec3 }; thumbnailSignature?: string; onThumbnail?: (thumbnail: string) => void; onReady: () => void }) {
+  return <>
+    <Preview onReady={onReady} model={model} pattern={pieces} fabrics={fabrics} continuousRotate hideCameraPanel />
+    {onThumbnail && thumbnailSignature !== undefined && <ModelSnapshot key={thumbnailSignature} model={model} pattern={pieces} fabrics={fabrics} previewOrientation={previewOrientation} onCapture={onThumbnail} />}
+  </>
 }

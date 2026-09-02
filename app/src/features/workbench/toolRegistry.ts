@@ -1,9 +1,10 @@
-export type WorkspaceToolId = 'document' | 'cut' | 'pieces' | 'materials' | 'decorate' | 'calibrate' | 'produce'
+export type WorkspaceToolId = 'Showcase' | 'Cutter' | 'Pattern' | 'Color' | 'Marking' | 'Size' | 'Print'
 
 export interface WorkspaceToolDescriptor {
   id: WorkspaceToolId
-  group: 'Prepare' | 'Cut' | 'Compose' | 'Verify' | 'Produce'
+  group: 'Prepare' | 'Cut' | 'Compose' | 'Verify' | 'Print'
   label: string
+  railLabel: string
   icon: string
   inspectorTitle: string
 }
@@ -18,13 +19,13 @@ export function createWorkspaceToolRegistry<T extends WorkspaceToolDescriptor>(t
 }
 
 export const WORKSPACE_TOOLS = createWorkspaceToolRegistry([
-  { id: 'document', group: 'Prepare', label: 'Document', icon: '/editor-icons/overview.svg', inspectorTitle: 'Document brief' },
-  { id: 'cut', group: 'Cut', label: 'Define cuts', icon: '/editor-icons/seams.svg', inspectorTitle: 'Shape the cut' },
-  { id: 'pieces', group: 'Compose', label: 'Piece setup', icon: '/editor-icons/pattern.svg', inspectorTitle: 'Piece setup' },
-  { id: 'materials', group: 'Compose', label: 'Assign materials', icon: '/editor-icons/colors.svg', inspectorTitle: 'Material plan' },
-  { id: 'decorate', group: 'Compose', label: 'Compose details', icon: '/editor-icons/markings.svg', inspectorTitle: 'Detail composition' },
-  { id: 'calibrate', group: 'Verify', label: 'Calibrate scale', icon: '/editor-icons/size.svg', inspectorTitle: 'Scale calibration' },
-  { id: 'produce', group: 'Produce', label: 'Generate output', icon: '/editor-icons/print.svg', inspectorTitle: 'Production output' },
+  { id: 'Showcase', group: 'Prepare', label: 'Document', railLabel: 'Showcase', icon: '/editor-icons/overview.svg', inspectorTitle: 'Document brief' },
+  { id: 'Cutter', group: 'Cut', label: 'Define cuts', railLabel: 'Cutter', icon: '/editor-icons/seams.svg', inspectorTitle: 'Shape the cut' },
+  { id: 'Pattern', group: 'Compose', label: 'Pattern list', railLabel: 'Pattern', icon: '/editor-icons/pattern.svg', inspectorTitle: 'Pattern list' },
+  { id: 'Color', group: 'Compose', label: 'Assign materials', railLabel: 'Color', icon: '/editor-icons/colors.svg', inspectorTitle: 'Material plan' },
+  { id: 'Marking', group: 'Compose', label: 'Compose details', railLabel: 'Marking', icon: '/editor-icons/markings.svg', inspectorTitle: 'Detail composition' },
+  { id: 'Size', group: 'Verify', label: 'Calibrate scale', railLabel: 'Size', icon: '/editor-icons/size.svg', inspectorTitle: 'Scale calibration' },
+  { id: 'Print', group: 'Print', label: 'Print', railLabel: 'Print', icon: '/editor-icons/print.svg', inspectorTitle: 'Print' },
 ] as const)
 
 export function workspaceTool(value: string | null | undefined): WorkspaceToolDescriptor {
@@ -32,9 +33,9 @@ export function workspaceTool(value: string | null | undefined): WorkspaceToolDe
 }
 
 const OLD_VIEW_TO_TOOL: Record<string, WorkspaceToolId> = {
-  overview: 'document', seams: 'cut', pattern: 'pieces', colors: 'materials', markings: 'decorate', size: 'calibrate', print: 'produce',
+  overview: 'Showcase', seams: 'Cutter', pattern: 'Pattern', colors: 'Color', markings: 'Marking', size: 'Size', print: 'Print',
 }
 
 export function toolForOldView(view?: string): WorkspaceToolId {
-  return OLD_VIEW_TO_TOOL[view ?? 'overview'] ?? 'cut'
+  return OLD_VIEW_TO_TOOL[view ?? 'overview'] ?? 'Cutter'
 }

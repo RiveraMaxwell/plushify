@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PiecesToolViewport } from './PiecesTool'
+import { PiecesToolInspector, PiecesToolViewport } from './PiecesTool'
 import { piecesPatternLayout } from './piecesPatternLayout'
 import type { FabricColor, PatternPiece, ProjectModel } from '../../../types/project'
 
@@ -16,6 +16,44 @@ describe('PiecesToolViewport', () => {
     render(<PiecesToolViewport Preview={Preview} model={model} pieces={pieces} fabrics={fabrics} selectedPieceId={4} focusRequest={{ id: 1, pieceId: 4 }} onSelect={vi.fn()} onReady={vi.fn()} />)
     expect(screen.getByText('Pieces preview')).toBeInTheDocument()
     expect(Preview).toHaveBeenCalledWith(expect.objectContaining({ model, pattern: pieces, fabrics, selectedPieceId: 4, showPieceInfoControl: true, enablePan: true }), undefined)
+  })
+})
+
+describe('PiecesToolInspector', () => {
+  it('reveals the opened menu and enables printing by default', () => {
+    const scrollIntoView = vi.fn()
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView })
+
+    render(<PiecesToolInspector pieces={pieces} openPieceId={4} onToggle={vi.fn()} onChangeName={vi.fn()} onChangeIncludeInPrint={vi.fn()} onFinishName={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: 'Include piece 1 in printing' })).toHaveAttribute('aria-pressed', 'true')
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', behavior: 'smooth' })
+  })
+
+  it('edits the piece name as plain text that becomes an input on click', () => {
+    const onChangeName = vi.fn()
+    render(<PiecesToolInspector pieces={pieces} openPieceId={4} onToggle={vi.fn()} onChangeName={onChangeName} onChangeIncludeInPrint={vi.fn()} onFinishName={vi.fn()} />)
+
+    // Plain text first: no textbox until the label is clicked.
+    expect(screen.queryByRole('textbox', { name: 'Piece 1 name' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Piece 1 name' }))
+
+    const input = screen.getByRole('textbox', { name: 'Piece 1 name' })
+    fireEvent.change(input, { target: { value: 'Left ear' } })
+    fireEvent.blur(input)
+    expect(onChangeName).toHaveBeenCalledWith('Left ear')
+  })
+
+  it('accepts only digits in the copy-count editor', () => {
+    const onChangeCopyCount = vi.fn()
+    render(<PiecesToolInspector pieces={pieces} openPieceId={4} onToggle={vi.fn()} onChangeName={vi.fn()} onChangeIncludeInPrint={vi.fn()} onChangeCopyCount={onChangeCopyCount} onFinishName={vi.fn()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Piece 1 copy count' }))
+    const input = screen.getByRole('textbox', { name: 'Piece 1 copy count' })
+    fireEvent.change(input, { target: { value: '4a2' } })
+    expect(input).toHaveValue('42')
+    fireEvent.blur(input)
+    expect(onChangeCopyCount).toHaveBeenCalledWith(42)
   })
 })
 

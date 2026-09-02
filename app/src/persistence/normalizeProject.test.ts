@@ -57,6 +57,20 @@ describe('normalizeProject schema-3 documents', () => {
     expect(normalizeProject({ ...project, productionProfile: { allowanceMm: -2, paper: 'A4' } }).productionProfile.allowanceMm).toBe(6)
   })
 
+  it('preserves a valid display orientation and discards malformed values', () => {
+    const previewOrientation = { up: [0, 0, 1] as [number, number, number], front: [0, -1, 0] as [number, number, number] }
+    expect(normalizeProject({ ...project, sourceMesh: { ...project.sourceMesh, previewOrientation } }).sourceMesh.previewOrientation).toEqual(previewOrientation)
+    const malformed = { ...project, sourceMesh: { ...project.sourceMesh, previewOrientation: { up: [0, 1], front: [0, 0, 1] } } } as unknown as typeof project
+    expect(normalizeProject(malformed).sourceMesh.previewOrientation).toBeUndefined()
+  })
+
+  it('normalizes advanced print settings while preserving valid custom lines', () => {
+    const productionProfile = { allowanceMm: 6, paper: 'A4' as const, advanced: { ...project.productionProfile.advanced!, marginMm: 99, scaleCorrectionPercent: 20, cutLine: { visible: false, color: '#123456', widthMm: .8, pattern: 'dotted' as const } } }
+    const normalized = normalizeProject({ ...project, productionProfile }).productionProfile.advanced
+    expect(normalized).toMatchObject({ marginMm: 30, scaleCorrectionPercent: 90, cutLine: { visible: false, color: '#123456', widthMm: .8, pattern: 'dotted' } })
+    expect(normalized?.showPageNumbers).toBe(true)
+  })
+
   it('renumbers untouched importer names by printable template', () => {
     const oldPattern = [
       { id: 0, displayId: 0 + 1, name: 'Piece 1', faceIds: [0], colorId: 'fabric-1', rotation: 0 },
@@ -67,5 +81,11 @@ describe('normalizeProject schema-3 documents', () => {
     const normalized = normalizeProject({ ...project, pieceSet: { pieces: oldPattern } })
 
     expect(normalized.pieceSet.pieces.map((piece) => piece.name)).toEqual(['Piece 1', 'Piece 1 copy 2', 'Piece 2', 'Custom ear'])
+  })
+
+  it('includes legacy pieces in printing unless they explicitly opt out', () => {
+    const normalized = normalizeProject({ ...project, pieceSet: { pieces: [{ ...pattern[0] }, { ...pattern[1], includeInPrint: false }] } })
+
+    expect(normalized.pieceSet.pieces.map((piece) => piece.includeInPrint)).toEqual([true, false])
   })
 })

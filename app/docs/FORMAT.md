@@ -1,9 +1,9 @@
-# Stitchform project formats
+# Riverify project formats
 
 ## Normal output
 
-- Raw project envelope (`format: "stitchform-project"`): format version **2**, containing only a schema-3 stored document.
-- ZIP archive (`format: "stitchform-archive"`): format version **4**, containing `document/schema-3.json`, a manifest with checksums, and external decoration artwork entries.
+- Raw project envelope (`format: "riverify-project"`): format version **2**, containing only a schema-3 stored document.
+- ZIP archive (`format: "riverify-archive"`): format version **4**, containing `document/schema-3.json`, a manifest with checksums, and external decoration artwork entries.
 
 A schema-3 stored document includes: `sourceMesh`, `cutGraph`, `pieceSet`, `materialPlan`, `decorationLayer`, and `productionProfile`. Decoration anchors use required piece-local `position`; schema-2 aliases such as `model`, `pattern`, `settings`, `sizeCm`, and decoration `uv` are not normal output.
 
@@ -11,13 +11,13 @@ A schema-3 stored document includes: `sourceMesh`, `cutGraph`, `pieceSet`, `mate
 
 | Container | Format version | Status | Contents |
 |---|---|---|---|
-| Raw envelope (`stitchform-project`) | 1 | Import-only | Schema-1/2 project data (`model`, `pattern`, `colors`, `settings`, legacy `markings`). |
-| Raw envelope (`stitchform-project`) | 2 | **Normal output** | Schema-3 stored document. |
+| Raw envelope (`riverify-project`) | 1 | Import-only | Schema-1/2 project data (`model`, `pattern`, `colors`, `settings`, legacy `markings`). |
+| Raw envelope (`riverify-project`) | 2 | **Normal output** | Schema-3 stored document. |
 | Raw document (no envelope) | `schemaVersion` 1 or 2 | Import-only | Bare schema-1/2 document, accepted directly without an envelope wrapper. |
 | Raw document (no envelope) | `schemaVersion` 3 | Import-only equivalent | Bare schema-3 document without an envelope; normalized like any other import. |
-| ZIP archive (`stitchform-archive`) | 2 | Import-only | Flat legacy JSON manifest, no per-file checksums. |
-| ZIP archive (`stitchform-archive`) | 3 | Import-only | Checksummed manifest, pre-schema-3 document layout. |
-| ZIP archive (`stitchform-archive`) | 4 | **Normal output** | Checksummed manifest, `document/schema-3.json`, external artwork entries. |
+| ZIP archive (`riverify-archive`) | 2 | Import-only | Flat legacy JSON manifest, no per-file checksums. |
+| ZIP archive (`riverify-archive`) | 3 | Import-only | Checksummed manifest, pre-schema-3 document layout. |
+| ZIP archive (`riverify-archive`) | 4 | **Normal output** | Checksummed manifest, `document/schema-3.json`, external artwork entries. |
 
 `.plush` files (Plushify) are a distinct, separate legacy format handled entirely by the
 one-way `src/compat/plushify/importPlushify.ts` adapter; they carry no `format`/`formatVersion`

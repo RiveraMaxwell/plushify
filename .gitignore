@@ -1,0 +1,9 @@
+# Local scratch and third-party reference material, none of it ours to commit.
+node_modules/
+plushify-reference/
+dist/
+*.local
+
+# Scratch captures from debugging sessions
+tmp_*.mjs
+console.txt

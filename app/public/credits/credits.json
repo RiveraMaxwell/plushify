@@ -1,0 +1,20 @@
+{
+  "eyebrow": "Attribution",
+  "title": "Credits",
+  "sections": [
+    {
+      "image": "/credits/human.png",
+      "heading": "3D Human Model",
+      "text": "<strong>Character Base</strong> by <a href=\"https://poly.pizza/m/qbDLeTtb8K\" target=\"_blank\" rel=\"noopener noreferrer\">madtrollstudio</a>",
+      "links": [
+        { "label": "Licensed under Creative Commons Attribution 3.0 (CC-BY)", "href": "https://creativecommons.org/licenses/by/3.0/" },
+        { "label": "Available via Poly Pizza", "href": "https://poly.pizza/m/qbDLeTtb8K" }
+      ]
+    },
+    {
+      "image": "/credits/riverify.png",
+      "heading": "Riverify",
+      "text": "A browser-based pattern studio for creating plush toys and soft sculptures."
+    }
+  ]
+}

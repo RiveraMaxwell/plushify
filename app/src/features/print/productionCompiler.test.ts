@@ -24,6 +24,16 @@ describe('production compiler strategies', () => {
     expect(result.issues).toContainEqual(expect.objectContaining({ stage: 'allowance' }))
   })
 
+  it('does not validate templates excluded from printing', () => {
+    const input = project()
+    input.pieceSet.pieces[0] = { ...input.pieceSet.pieces[0], includeInPrint: false, faceIds: [] }
+
+    const result = compileProduction(input, 'A4')
+
+    expect(result.contours).toEqual([])
+    expect(result.issues).toEqual([])
+  })
+
   it.each<[string, Vec2[], boolean]>([['triangle', [[0,0],[1,0],[0,1]], true], ['bow tie', [[0,0],[1,1],[0,1],[1,0]], false], ['non-finite', [[0,0],[Infinity,0],[0,1]], false]])('validates %s contours', (_name, contour, expected) => expect(isUsableContour(contour)).toBe(expected))
 
   it.each<[string, Vec2[]]>([

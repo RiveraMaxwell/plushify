@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Stitchform does not currently ship standalone third-party visual assets.
+Riverify does not currently ship standalone third-party visual assets.
 
 Runtime and development libraries installed through npm retain their respective
 licenses and notices. See `package.json`, `package-lock.json`, and each package's

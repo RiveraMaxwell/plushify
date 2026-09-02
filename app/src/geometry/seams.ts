@@ -1,6 +1,7 @@
 import { meshEdgeKey, type DecorationElement, type MeshFace, type PatternPiece, type ProjectModel, type Vec2, type Vec3 } from '../types/project'
 import { classifyMirroredPieces } from './mirror'
 import { findEquivalentPieces } from './pieceEquivalence'
+import { pushLog } from './stretchHeatmapLog'
 
 type EdgeUse = { faceId: number; edge: number }
 type Anchor = { marking: DecorationElement; faceId: number; weights: Vec3 }
@@ -32,7 +33,39 @@ export function rebuildFromSeams(project: SeamRebuildInput, requested: Iterable<
   edgeUses.forEach((uses, key) => { if (uses.length === 1) seams.add(key) })
   const groups = faceComponents(project.model, edgeUses, seams)
   const anchors = project.markings.flatMap((marking) => markingAnchor(project, marking))
-  const projections = groups.map((faceIds) => uvConnected(project.model, faceIds) ? preserveComponent(project.model, faceIds) : projectComponent(project.model, faceIds))
+  const reuses = groups.map((faceIds) => reusableLayout(project.model, faceIds))
+  const projections = groups.map((faceIds, pieceId) => reuses[pieceId] ? preserveComponent(project.model, faceIds) : projectComponent(project.model, faceIds))
+
+  // --- Advanced rebuild diagnostic (browser console). --------------------------
+  // Seam recalculation rewrites every piece that can't keep its existing UV island (reusableLayout
+  // false -> projectComponent). projectComponent is a naive PLANAR axis-drop: for a genuinely curved
+  // region (e.g. the plush belly dome) that collapses the silhouette faces to ~zero UV area, which is
+  // exactly what pushes the stretch heatmap all-red. Logging the per-piece projection decision tells
+  // us which seam change triggered the re-flatten, and whether the previous UV island is what's lost.
+  const projected = reuses.filter((reuse) => !reuse).length
+  console.log('[stretch heatmap] seam rebuild', {
+    pieces: groups.length,
+    preserved: groups.length - projected,
+    projected,
+    projectedPieces: groups.flatMap((faceIds, id) => reuses[id] ? [] : [{ piece: id, faces: faceIds.length }]),
+  })
+  // Structured log with edge coordinates, face IDs per piece, and per-face vertex data.
+  pushLog('seam-rebuild', {
+    pieces: groups.length,
+    preserved: groups.length - projected,
+    projected,
+    projectedPieces: groups.flatMap((faceIds, id) => reuses[id] ? [] : [{ piece: id, faceIds, vertices: faceIds.flatMap((fid) => project.model.faces[fid].vertices.map((vid) => project.model.vertices[vid])) }]),
+    seamEdges: [...seams].map((key) => {
+      const [a, b] = key.split(':').map(Number)
+      return { key, vertexA: a, vertexB: b, coords: [project.model.vertices[a], project.model.vertices[b]] }
+    }),
+    groups: groups.map((faceIds, pieceId) => ({
+      pieceId,
+      faceIds,
+      reusable: reuses[pieceId],
+      patternName: project.pattern.find((p) => p.id === pieceId)?.name ?? null,
+    })),
+  })
   pack(projections)
 
   const uvs: Vec2[] = []
@@ -60,6 +93,14 @@ export function rebuildFromSeams(project: SeamRebuildInput, requested: Iterable<
   return { model, pattern, markings, seamEdges: [...seams].sort() }
 }
 
+const AREA_EPSILON = 1e-12
+
+function uvFaceArea(model: ProjectModel, faceId: number): number {
+  const [a, b, c] = model.faces[faceId].uvs.map((uvId) => model.uvs[uvId])
+  if (!a || !b || !c) return 0
+  return Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+}
+
 function faceComponents(model: ProjectModel, edges: Map<string, EdgeUse[]>, seams: Set<string>): number[][] {
   const neighbors = model.faces.map(() => [] as number[])
   edges.forEach((uses, key) => {
@@ -79,6 +120,23 @@ function faceComponents(model: ProjectModel, edges: Map<string, EdgeUse[]>, seam
     result.push(group.sort((a, b) => a - b))
   }
   return result
+}
+
+/**
+ * Can this component keep the UVs it already has?
+ *
+ * Two conditions, and the second is the one that stops the heatmap from breaking on recalculation:
+ *
+ * 1. The component's UV corners form one connected island. A component stitched from two islands
+ *    would reuse coordinates that no longer describe one flat sheet.
+ * 2. Every face still has area in that layout. A previous rebuild may have written a planar
+ *    projection, and a projection flattens any face whose normal is perpendicular to the drop axis
+ *    to a line. Reusing those coordinates preserves the collapse forever: every later rebuild sees
+ *    "already UV-connected", keeps the dead layout, and the reading stays broken even after the
+ *    edit that caused it is undone. Re-projecting is the recovery path.
+ */
+function reusableLayout(model: ProjectModel, faceIds: number[]): boolean {
+  return uvConnected(model, faceIds) && faceIds.every((faceId) => uvFaceArea(model, faceId) > AREA_EPSILON)
 }
 
 function uvConnected(model: ProjectModel, faceIds: number[]): boolean {

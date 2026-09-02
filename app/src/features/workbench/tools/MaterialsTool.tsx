@@ -1,16 +1,21 @@
+import type { ComponentType } from 'react'
 import { ColorsEditor } from '../../colors/ColorsEditor'
 import { addFabric, removeFabric } from '../../colors/fabricActions'
-import { useState } from 'react'
 import type { DocumentCommand } from '../../../hooks/useDocumentSession'
-import type { FabricColor, PatternPiece } from '../../../types/project'
+import type { FabricColor, PatternPiece, ProjectModel, Vec2, Vec3 } from '../../../types/project'
 
-export function MaterialsToolInspector({ colors, pieces, dispatch, dispatchSoon }: { colors: FabricColor[]; pieces: PatternPiece[]; dispatch: (command: DocumentCommand) => void; dispatchSoon: (command: DocumentCommand) => void }) {
-  const [activeColorId, setActiveColorId] = useState<string>()
+export function MaterialsToolInspector({ colors, pieces, activeColorId, onActivate, dispatch, dispatchSoon }: { colors: FabricColor[]; pieces: PatternPiece[]; activeColorId?: string; onActivate: (colorId?: string) => void; dispatch: (command: DocumentCommand) => void; dispatchSoon: (command: DocumentCommand) => void }) {
   const change = (colorId: string, changes: Partial<Pick<FabricColor, 'name' | 'value'>>) => dispatchSoon({ type: 'replace-materials', fabrics: colors.map((fabric) => fabric.id === colorId ? { ...fabric, ...changes } : fabric) })
   const remove = (colorId: string) => {
     const next = removeFabric(colors, pieces, colorId)
-    if (activeColorId === colorId) setActiveColorId(undefined)
+    if (activeColorId === colorId) onActivate(undefined)
     dispatch({ type: 'replace-materials', fabrics: next.colors, pieces: next.pattern })
   }
-  return <ColorsEditor colors={colors} activeColorId={activeColorId} onActivate={setActiveColorId} onAdd={() => dispatch({ type: 'replace-materials', fabrics: addFabric(colors) })} onChange={change} onRemove={remove} />
+  return <ColorsEditor colors={colors} activeColorId={activeColorId} onActivate={onActivate} onAdd={() => dispatch({ type: 'replace-materials', fabrics: addFabric(colors) })} onChange={change} onRemove={remove} />
+}
+
+interface MaterialsPreviewProps { model?: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; enablePan: boolean; hint?: string; onSurfaceClick?: (pieceId: number, uv: Vec2, position: Vec3) => void; onReady: () => void }
+
+export function MaterialsToolViewport({ Preview, model, pattern, fabrics, activeColorId, paint, onReady }: { Preview: ComponentType<MaterialsPreviewProps>; model: ProjectModel; pattern: PatternPiece[]; fabrics: FabricColor[]; activeColorId?: string; paint: (pieceId: number) => void; onReady: () => void }) {
+  return <Preview model={model} pattern={pattern} fabrics={fabrics} enablePan hint={activeColorId ? 'Paint mode: click a piece to color it' : 'Pick a brush in the material plan to paint pieces'} onSurfaceClick={paint} onReady={onReady} />
 }

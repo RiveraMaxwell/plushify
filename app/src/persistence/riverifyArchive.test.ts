@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { migrateDocument, type Schema2Document } from './migrateDocument'
-import { createProjectArchive, parseProjectData } from './stitchformArchive'
+import { archiveSummary, createProjectArchive, parseProjectData } from './riverifyArchive'
 import { exportPlush } from './projectImport'
 
 function project(): Schema2Document {
@@ -17,29 +17,44 @@ function project(): Schema2Document {
   }
 }
 
-describe('Stitchform archives', () => {
+describe('Riverify archives', () => {
   it('round-trips split project data and external marking artwork', async () => {
     const original = project()
     const archive = await createProjectArchive(migrateDocument(original), '3.0.0')
     const imported = await parseProjectData(archive)
 
     expect(new TextDecoder().decode(archive.slice(0, 2))).toBe('PK')
-    expect(imported.source).toBe('stitchform')
+    expect(imported.source).toBe('riverify')
     expect(imported.project.id).not.toBe(original.id)
     expect(imported.project).toMatchObject({ name: original.name, sourceMesh: { model: original.model }, pieceSet: { pieces: original.pattern }, materialPlan: { fabrics: original.colors }, decorationLayer: { elements: original.markings }, productionProfile: { allowanceMm: original.settings?.seamAllowanceMm } })
     expect(imported.project.decorationLayer.assets[0]).toEqual(original.markingAssets?.[0])
+  })
+
+  it('counts only unique pattern templates in archive summaries', () => {
+    const source = migrateDocument(project())
+    source.pieceSet.pieces.push({ ...source.pieceSet.pieces[0], id: 1, displayId: 2, templateId: 0, name: 'Body mirror' })
+    expect(archiveSummary(source)).toMatchObject({ pieces: 1, fabrics: 1, markingImages: 1 })
   })
 
   it('writes a canonical schema-3 document in a version-four manifest with integrity hashes', async () => {
     const files = unzipSync(await createProjectArchive(migrateDocument(project())))
     const manifest = JSON.parse(strFromU8(files['manifest.json']))
     const document = JSON.parse(strFromU8(files['document/schema-3.json']))
-    expect(manifest).toMatchObject({ format: 'stitchform-archive', formatVersion: 4 })
+    expect(manifest).toMatchObject({ format: 'riverify-archive', formatVersion: 4 })
     expect(manifest.checksums['document/schema-3.json']).toMatch(/^[a-f0-9]{64}$/)
     expect(document).toMatchObject({ schemaVersion: 3, sourceMesh: expect.any(Object), cutGraph: expect.any(Object), pieceSet: expect.any(Object), materialPlan: expect.any(Object), decorationLayer: expect.any(Object), productionProfile: expect.any(Object) })
     expect(document).not.toHaveProperty('settings')
     expect(document).not.toHaveProperty('model')
     expect(document.decorationLayer.elements[0]).not.toHaveProperty('uv')
+  })
+
+  it('round-trips the calibration display orientation', async () => {
+    const source = migrateDocument(project())
+    source.sourceMesh.previewOrientation = { up: [0, 0, 1], front: [0, -1, 0] }
+
+    const imported = await parseProjectData(await createProjectArchive(source))
+
+    expect(imported.project.sourceMesh.previewOrientation).toEqual(source.sourceMesh.previewOrientation)
   })
 
   it('never emits the legacy uv alias when a source document only supplies uv coordinates', async () => {

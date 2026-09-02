@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { SeamEditor } from './SeamEditor'
@@ -6,28 +6,25 @@ import type { PatternPiece, ProjectModel } from '../../types/project'
 
 const model: ProjectModel = { vertices: [], uvs: [], faces: [], originalSize: [1, 1, 1] }
 const pieces: PatternPiece[] = []
-const baseProps = { documentName: 'Test', model, pieces, savedEdges: ['0:1'], draft: ['0:1'], canUndo: false, canRedo: false, applying: false, mirrorEnabled: false, unmatchedMirrorEdges: 0, pathStarted: false, onUndo: vi.fn(), onRedo: vi.fn(), onReset: vi.fn(), onApply: vi.fn(), onToggleMirror: vi.fn(), onCancelPath: vi.fn() }
+const baseProps = { documentName: 'Test', model, pieces, savedEdges: ['0:1'], draft: ['0:1'], canUndo: false, canRedo: false, applying: false, playAnimation: false, onUndo: vi.fn(), onRedo: vi.fn(), onReset: vi.fn(), onApply: vi.fn(), onTogglePlayAnimation: vi.fn() }
 
 describe('SeamEditor', () => {
-  it('toggles Mirror X', async () => {
-    const onToggleMirror = vi.fn()
-    render(<SeamEditor {...baseProps} onToggleMirror={onToggleMirror} />)
-    await userEvent.click(screen.getByRole('button', { name: /mirror x/i }))
-    expect(onToggleMirror).toHaveBeenCalledOnce()
-    expect(screen.queryByRole('button', { name: /export current obj/i })).not.toBeInTheDocument()
+  it('switches between vertex and knife mode via the icon switch', async () => {
+    const onToggleKnife = vi.fn()
+    render(<SeamEditor {...baseProps} onToggleKnife={onToggleKnife} />)
+    expect(screen.getByRole('button', { name: /vertex mode/i })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: /knife mode/i }))
+    expect(onToggleKnife).toHaveBeenCalledOnce()
   })
 
-  it('reports mirror edges without reliable partners', () => {
-    render(<SeamEditor {...baseProps} mirrorEnabled unmatchedMirrorEdges={3} />)
-    expect(screen.getByText(/3 mesh edges lack reliable mirror partners/i)).toBeInTheDocument()
-  })
-
-  it('shows vertex path instructions and cancels a started path', async () => {
-    const onCancelPath = vi.fn()
-    const { container } = render(<SeamEditor {...baseProps} pathStarted onCancelPath={onCancelPath} />)
-    expect(screen.getByText(/choose the destination vertex/i)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /edge/i })).not.toBeInTheDocument()
-    await userEvent.click(within(container).getByRole('button', { name: /cancel/i }))
-    expect(onCancelPath).toHaveBeenCalledOnce()
+  it('shows the auto-seam checkbox only in knife mode and toggles it', async () => {
+    const onToggleAutoSeam = vi.fn()
+    const { rerender } = render(<SeamEditor {...baseProps} knifeEnabled autoSeam onToggleAutoSeam={onToggleAutoSeam} />)
+    const checkbox = screen.getByRole('checkbox', { name: /auto-seam/i })
+    expect(checkbox).toBeChecked()
+    await userEvent.click(checkbox)
+    expect(onToggleAutoSeam).toHaveBeenCalledWith(false)
+    rerender(<SeamEditor {...baseProps} onToggleAutoSeam={onToggleAutoSeam} />)
+    expect(screen.queryByRole('checkbox', { name: /auto-seam/i })).not.toBeInTheDocument()
   })
 })

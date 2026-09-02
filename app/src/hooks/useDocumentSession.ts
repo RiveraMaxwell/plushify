@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getProject, saveProject } from '../persistence/database'
-import type { DecorationAsset, DecorationElement, FabricColor, PatternPiece, ProductionProfile, ProjectModel, StudioDocument } from '../types/project'
+import type { CoordinateFrame, DecorationAsset, DecorationElement, FabricColor, PatternPiece, ProductionProfile, ProjectModel, StudioDocument } from '../types/project'
 
 export type DocumentCommand =
   | { type: 'rename-document'; name: string }
@@ -10,7 +10,10 @@ export type DocumentCommand =
   | { type: 'replace-decoration'; assets: DecorationAsset[]; elements: DecorationElement[] }
   | { type: 'replace-cut-result'; model: ProjectModel; edges: string[]; pieces: PatternPiece[]; elements: DecorationElement[] }
   | { type: 'set-scale'; modelToPhysicalScale: number }
+  | { type: 'set-coordinate-frame'; coordinateFrame: CoordinateFrame }
+  | { type: 'set-preview-orientation'; previewOrientation: { up: CoordinateFrame['up']; front: CoordinateFrame['front'] } }
   | { type: 'set-production-profile'; profile: ProductionProfile }
+  | { type: 'set-thumbnail'; thumbnail: string }
 
 export function executeDocumentCommand(current: StudioDocument, command: DocumentCommand): StudioDocument {
   if (command.type === 'rename-document') return { ...current, name: command.name }
@@ -23,6 +26,9 @@ export function executeDocumentCommand(current: StudioDocument, command: Documen
   if (command.type === 'replace-decoration') return { ...current, decorationLayer: { assets: command.assets, elements: command.elements } }
   if (command.type === 'replace-cut-result') return { ...current, sourceMesh: { ...current.sourceMesh, model: command.model }, cutGraph: { edges: command.edges }, pieceSet: { pieces: command.pieces }, decorationLayer: { ...current.decorationLayer, elements: command.elements } }
   if (command.type === 'set-scale') return { ...current, sourceMesh: { ...current.sourceMesh, modelToPhysicalScale: command.modelToPhysicalScale } }
+  if (command.type === 'set-coordinate-frame') return { ...current, sourceMesh: { ...current.sourceMesh, coordinateFrame: command.coordinateFrame } }
+  if (command.type === 'set-preview-orientation') return { ...current, sourceMesh: { ...current.sourceMesh, previewOrientation: command.previewOrientation } }
+  if (command.type === 'set-thumbnail') return { ...current, thumbnail: command.thumbnail }
   return { ...current, productionProfile: command.profile }
 }
 

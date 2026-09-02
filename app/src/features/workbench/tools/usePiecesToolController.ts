@@ -25,11 +25,12 @@ export function usePiecesToolController(pieces: PatternPiece[] | undefined, disp
   }
 
   function updatePiece(pieceId: number, changes: Partial<PatternPiece>) { dispatch({ type: 'update-piece', pieceId, changes }) }
+  function updateCopyCount(copyCount: number | undefined) { if (selectedPiece) updatePiece(selectedPiece.id, { copyCount }) }
   function finishPieceName(piece: PatternPiece) {
     const name = piece.name.trim() || `Piece ${piece.displayId}`
     if (name !== piece.name) updatePiece(piece.id, { name })
   }
   function resetSelection() { setSelectedPieceId(0); setOpenPieceId(undefined); setFocusRequest(undefined) }
 
-  return { representatives, selectedPiece, selectedPieceId, openPieceId, focusRequest, focusPiece, openPieceFromPreview, togglePieceMenu, updatePiece, finishPieceName, resetSelection }
+  return { representatives, selectedPiece, selectedPieceId, openPieceId, focusRequest, focusPiece, openPieceFromPreview, togglePieceMenu, updatePiece, updateCopyCount, finishPieceName, resetSelection }
 }

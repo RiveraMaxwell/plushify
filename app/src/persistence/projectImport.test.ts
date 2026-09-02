@@ -22,28 +22,28 @@ const currentProject = (): Schema2Document => ({
   settings: { sizeCm: 42, seamAllowanceMm: 8 },
 })
 
-describe('Stitchform project files', () => {
+describe('Riverify project files', () => {
   it('exports a canonical schema-3 envelope and imports it with a fresh identity', () => {
     const original = currentProject()
     const serialized = exportPlush(migrateDocument(original), '1.2.3')
     const envelope = JSON.parse(serialized)
     const imported = parseProjectFile(serialized)
 
-    expect(envelope).toMatchObject({ format: 'stitchform-project', formatVersion: 2, generator: { name: 'Stitchform', version: '1.2.3' } })
+    expect(envelope).toMatchObject({ format: 'riverify-project', formatVersion: 2, generator: { name: 'Riverify', version: '1.2.3' } })
     expect(envelope.project).toMatchObject({ schemaVersion: 3, sourceMesh: expect.any(Object), cutGraph: expect.any(Object), pieceSet: expect.any(Object), materialPlan: expect.any(Object), decorationLayer: expect.any(Object), productionProfile: expect.any(Object) })
     expect(envelope.project).not.toHaveProperty('settings')
-    expect(imported.source).toBe('stitchform')
+    expect(imported.source).toBe('riverify')
     expect(imported.project.id).not.toBe(original.id)
     expect(imported.project).toMatchObject({ name: original.name, sourceMesh: { model: original.model }, productionProfile: { allowanceMm: original.settings?.seamAllowanceMm } })
   })
 
   it('uses a safe project filename', () => {
-    expect(projectFileName(' My Plush / v2! ')).toBe('my_plush_v2.stitchform')
-    expect(projectFileName('***')).toBe('untitled-project.stitchform')
+    expect(projectFileName(' My Plush / v2! ')).toBe('my_plush_v2.riverify')
+    expect(projectFileName('***')).toBe('untitled-project.riverify')
   })
 
   it('rejects malformed and future project files', () => {
     expect(() => parseProjectFile('{nope')).toThrow('not valid JSON')
-    expect(() => parseProjectFile(JSON.stringify({ format: 'stitchform-project', formatVersion: 9, project: {} }))).toThrow('Unsupported Stitchform project version')
+    expect(() => parseProjectFile(JSON.stringify({ format: 'riverify-project', formatVersion: 9, project: {} }))).toThrow('Unsupported Riverify project version')
   })
 })

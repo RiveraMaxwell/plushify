@@ -10,7 +10,11 @@ export interface UvMapPiece {
   labelFontSize: number
   linkedCount: number
   viewBox: string
+  /** Direction line endpoints in the flipped display space (matches `path`), when set. */
+  direction?: [Vec2, Vec2]
+  directionType?: 'stretch' | 'nap'
 }
+
 
 export interface UvMapGeometry {
   viewBox: string
@@ -100,7 +104,10 @@ export function buildUvMapGeometry(model: ProjectModel, pattern: PatternPiece[])
       labelFontSize,
       linkedCount,
       viewBox: `${centerX - viewWidth / 2} ${centerY - viewHeight / 2} ${viewWidth} ${viewHeight}`,
+      direction: piece.direction ? [point(piece.direction[0]), point(piece.direction[1])] : undefined,
+      directionType: piece.direction ? (piece.directionType ?? 'nap') : undefined,
     } satisfies UvMapPiece
+
   })
 
   return { viewBox: `${minX - padding} ${minY - padding} ${width + padding * 2} ${height + padding * 2}`, flipY, pieces, point }

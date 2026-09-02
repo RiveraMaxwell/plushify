@@ -23,7 +23,7 @@ export const DEFAULT_PRODUCTION_STRATEGIES: ProductionStrategies = {
 
 /** Staged, deterministic compiler boundary. Rendering consumes this IR rather than owning geometry policy. */
 export function compileProduction(project: ProductionDocument, paper: PaperSize, strategies: ProductionStrategies = DEFAULT_PRODUCTION_STRATEGIES): ProductionIntermediate {
-  const templates = project.pieceSet.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id)
+  const templates = project.pieceSet.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false)
   const contours = templates.map((piece) => boundaryLoops(project, piece))
   const issues: ProductionIssue[] = contours.flatMap((loops, index) => loops.length ? [] : [{ stage: 'geometry' as const, pieceId: templates[index].id, message: 'Piece has no closed production contour.' }])
   const allowance = project.productionProfile.allowanceMm / 10

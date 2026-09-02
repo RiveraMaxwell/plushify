@@ -5,7 +5,7 @@ export interface Schema2Document { schemaVersion: 1 | 2; id: string; name: strin
 
 export function migrateDocument(value: unknown): CurrentStudioDocument {
   if (isSchema3(value)) return normalizeProject(value)
-  if (!isSchema2(value)) throw new Error('Unsupported Stitchform document schema.')
+  if (!isSchema2(value)) throw new Error('Unsupported Riverify document schema.')
   const ranges = value.model.originalSize?.filter((item) => Number.isFinite(item) && item > 0) ?? []
   const referenceRange = ranges[2] ?? Math.max(...ranges, 1), size = positive(value.settings?.sizeCm) ?? 50
   return normalizeProject({ schemaVersion: 3, id: value.id, name: value.name, createdAt: value.createdAt, updatedAt: value.updatedAt,

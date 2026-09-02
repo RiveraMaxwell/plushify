@@ -1,3 +1,4 @@
+import { representativePieceId } from '../../types/project'
 import type { FabricColor, PatternPiece } from '../../types/project'
 
 const NEW_FABRIC_COLORS = ['#e9b44c', '#4f8f83', '#8d5b4c', '#d96b4f']
@@ -19,4 +20,10 @@ export function removeFabric(colors: FabricColor[], pattern: PatternPiece[], col
     colors: nextColors,
     pattern: pattern.map((piece) => piece.colorId === colorId ? { ...piece, colorId: fallbackId } : piece),
   }
+}
+
+/** Paints a piece and every copy that shares its template. */
+export function paintPiece(pattern: PatternPiece[], pieceId: number, colorId: string): PatternPiece[] {
+  const representativeId = representativePieceId(pattern, pieceId)
+  return pattern.map((piece) => (representativePieceId(pattern, piece.id) === representativeId ? { ...piece, colorId } : piece))
 }

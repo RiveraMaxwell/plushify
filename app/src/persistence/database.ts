@@ -10,12 +10,12 @@ interface ConsolidatedPiece extends PatternPiece {
   flippedCopies?: number
 }
 
-class StitchformDatabase extends Dexie {
+class RiverifyDatabase extends Dexie {
   projects!: EntityTable<StoredStudioDocument, 'id'>
   importDrafts!: EntityTable<ImportDraft, 'id'>
 
   constructor() {
-    super('stitchform')
+    super('riverify')
     this.version(1).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status' })
     this.version(2).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status' })
     this.version(3).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status' }).upgrade((transaction) =>
@@ -34,7 +34,7 @@ class StitchformDatabase extends Dexie {
   }
 }
 
-export const database = new StitchformDatabase()
+export const database = new RiverifyDatabase()
 
 export async function saveProject(project: StudioDocument): Promise<void> {
   const migrated = migrateDocument(project)

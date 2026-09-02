@@ -1,7 +1,7 @@
 import type { PatternPiece, ProjectModel } from '../types/project'
 
 export function serializeCurrentObj(model: ProjectModel, pattern: PatternPiece[]): string {
-  const lines = ['# Exported by Stitchform']
+  const lines = ['# Exported by Riverify']
   model.vertices.forEach((vertex) => lines.push(`v ${vertex.join(' ')}`))
   model.uvs.forEach((uv) => lines.push(`vt ${uv.join(' ')}`))
 

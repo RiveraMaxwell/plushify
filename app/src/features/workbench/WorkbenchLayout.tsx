@@ -12,7 +12,7 @@ interface WorkbenchLayoutProps {
 export function WorkbenchLayout({ activeTool, onChooseTool, inspector, viewport }: WorkbenchLayoutProps) {
   const [panelWidth, setPanelWidth] = useState(360)
   const [panelHidden, setPanelHidden] = useState(false)
-  const outputOnly = activeTool.id === 'produce'
+  const outputOnly = activeTool.id === 'Print'
 
   function resizePanel(event: ReactPointerEvent<HTMLDivElement>) {
     const startX = event.clientX, startWidth = panelWidth
@@ -25,7 +25,7 @@ export function WorkbenchLayout({ activeTool, onChooseTool, inspector, viewport 
 
   const style = { '--editor-info-width': `${panelWidth}px` } as CSSProperties
   return <main className={`${outputOnly ? 'editor-shell print-view' : 'editor-shell'}${panelHidden && !outputOnly ? ' info-hidden' : ''}`} style={style}>
-    <aside className="editor-nav" aria-label="Workspace tools"><Link className="brand editor-brand" to="/" aria-label="Back to projects"><span className="brand-mark"><span className="brand-logo">S</span><span className="brand-back" aria-hidden="true">←</span></span><span className="brand-tooltip">Back to projects</span></Link>{WORKSPACE_TOOLS.map((tool) => <button className={activeTool.id === tool.id ? 'active' : ''} key={tool.id} type="button" aria-label={`${tool.group}: ${tool.label}`} title={`${tool.group}: ${tool.label}`} onClick={() => onChooseTool(tool.id)}><img src={tool.icon} alt="" /><span className="nav-tooltip">{tool.group} · {tool.label}</span></button>)}</aside>
+    <aside className="editor-nav" aria-label="Workspace tools"><Link className="brand editor-brand" to="/" aria-label="Back to projects"><span className="brand-mark"><span className="brand-logo">R</span><span className="brand-back" aria-hidden="true">←</span></span><span className="brand-tooltip">Back to projects</span></Link>{WORKSPACE_TOOLS.map((tool) => <button className={activeTool.id === tool.id ? 'active' : ''} key={tool.id} type="button" aria-label={tool.railLabel} title={tool.railLabel} onClick={() => onChooseTool(tool.id)}><img src={tool.icon} alt="" /><span className="nav-tooltip">{tool.railLabel}</span></button>)}</aside>
     {!outputOnly && <><section className="editor-info">{inspector}<div className="editor-info-resizer" role="separator" aria-label="Resize inspector panel" aria-orientation="vertical" onPointerDown={resizePanel} /></section><button className="editor-info-toggle" type="button" aria-label={panelHidden ? 'Show inspector panel' : 'Hide inspector panel'} aria-expanded={!panelHidden} onClick={() => setPanelHidden((hidden) => !hidden)}><span>{panelHidden ? '>' : '<'}</span></button></>}
     {viewport}
   </main>

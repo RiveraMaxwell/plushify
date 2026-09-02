@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ColorsEditor } from './ColorsEditor'
@@ -19,11 +19,13 @@ describe('ColorsEditor', () => {
     expect(onChange).toHaveBeenCalledWith('fabric-2', { name: '' })
   })
 
-  it('reports each native color input event once', () => {
+  it('reports each native color input event once after the frame flush', async () => {
     const onChange = vi.fn()
     const view = render(<ColorsEditor colors={colors} onActivate={vi.fn()} onChange={onChange} onAdd={vi.fn()} onRemove={vi.fn()} />)
     const input = view.container.querySelectorAll<HTMLInputElement>('input[type="color"]')[1]
     fireEvent.input(input, { target: { value: '#445566' } })
+    expect(onChange).not.toHaveBeenCalled()
+    await act(async () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange).toHaveBeenCalledWith('fabric-2', { value: '#445566' })
   })

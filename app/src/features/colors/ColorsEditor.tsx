@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { FabricColor } from '../../types/project'
 
 interface ColorsEditorProps {
@@ -10,12 +11,28 @@ interface ColorsEditorProps {
 }
 
 export function ColorsEditor({ colors, activeColorId, onActivate, onAdd, onChange, onRemove }: ColorsEditorProps) {
+  const pendingColor = useRef<{ colorId: string; value: string } | undefined>(undefined)
+  const frame = useRef<ReturnType<typeof requestAnimationFrame> | undefined>(undefined)
+
+  useEffect(() => () => { if (frame.current !== undefined) cancelAnimationFrame(frame.current) }, [])
+
+  function scheduleColorChange(colorId: string, value: string) {
+    pendingColor.current = { colorId, value }
+    if (frame.current !== undefined) return
+    frame.current = requestAnimationFrame(() => {
+      frame.current = undefined
+      const pending = pendingColor.current
+      pendingColor.current = undefined
+      if (pending) onChange(pending.colorId, { value: pending.value })
+    })
+  }
+
   return <div className="fabric-editor">
     <div className="fabric-list">
       {colors.map((fabric, index) => <article className={fabric.id === activeColorId ? 'fabric-row active' : 'fabric-row'} key={fabric.id}>
         <span className="fabric-number">{String(index + 1).padStart(2, '0')}</span>
         <label className="fabric-swatch" style={{ backgroundColor: fabric.value }} aria-label={`Change ${fabric.name} color`}>
-          <input type="color" value={fabric.value} onInput={(event) => onChange(fabric.id, { value: event.currentTarget.value })} />
+          <input type="color" value={fabric.value} onInput={(event) => scheduleColorChange(fabric.id, event.currentTarget.value)} />
         </label>
         <input className="fabric-name" aria-label={`Fabric ${index + 1} name`} value={fabric.name} onChange={(event) => onChange(fabric.id, { name: event.target.value })} />
         <button className="fabric-brush" aria-pressed={fabric.id === activeColorId} aria-label={`Paint with ${fabric.name}`} title={`Paint with ${fabric.name}`} onClick={() => onActivate(fabric.id === activeColorId ? undefined : fabric.id)}><PaintbrushIcon /></button>

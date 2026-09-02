@@ -181,21 +181,31 @@ describe('calculateStretch', () => {
   const vertices: Vec3[] = [[0, 0, 0], [1, 0, 0], [0, 1, 0]]
   const face: MeshFace = { vertices: [0, 1, 2], uvs: [0, 1, 2], pieceId: 0, seamMask: 7 }
 
-  it('ignores uniform UV scale and rotation', () => {
+  it('is zero when every face shares the same 3D-to-UV area ratio', () => {
+    // A single face always has ratio == mean, so the coefficient of variation is 0 (uniform UV scale).
     const scaled: Vec2[] = [[3, -2], [3, 2], [-1, -2]]
     const result = calculateStretch(vertices, scaled, [face])
     expect(result.score).toBeCloseTo(0)
-    expect(result.directionalScales[0]).toEqual([1, 1])
+    expect(result.perFace[0]).toBeCloseTo(0)
   })
 
-  it('detects directional distortion even when UV area is preserved', () => {
-    const areaPreserving: Vec2[] = [[0, 0], [2, 0], [0, .5]]
-    const result = calculateStretch(vertices, areaPreserving, [face])
-    expect(result.directionalScales[0][0]).toBeCloseTo(2)
-    expect(result.directionalScales[0][1]).toBeCloseTo(.5)
-    expect(result.stretchPerFace[0]).toBeCloseTo(1)
-    expect(result.compressionPerFace[0]).toBeCloseTo(1)
-    expect(result.shapePerFace[0]).toBeCloseTo(3)
+  it('is blind to area-preserving shear (archived area-only metric)', () => {
+    // 2x along one axis, 0.5x along the other: area is preserved but the face is badly sheared.
+    // The archived metric measures area distortion only, so it cannot see this (known limitation).
+    const sheared: Vec2[] = [[0, 0], [2, 0], [0, .5]]
+    const result = calculateStretch(vertices, sheared, [face])
+    expect(result.score).toBeCloseTo(0)
+    expect(result.perFace[0]).toBeCloseTo(0)
+  })
+
+  it('scores a non-uniform UV map above zero and flags the worse face', () => {
+    // Two faces: one packed at half UV scale (quarter UV area) -> ratio 4x the other.
+    const faces = [face, { ...face, uvs: [3, 4, 5] } as MeshFace]
+    const uvs: Vec2[] = [[0, 0], [1, 0], [0, 1], [0, 0], [1, 0], [0, .25]]
+    const result = calculateStretch(vertices, uvs, faces)
+    expect(result.score).toBeGreaterThan(0)
+    expect(result.perFace[1]).toBeGreaterThan(result.perFace[0])
+    expect(result.worstFace).toBe(1)
   })
 
   it('marks collapsed UV triangles as invalid', () => {
@@ -203,5 +213,18 @@ describe('calculateStretch', () => {
     expect(result.score).toBe(Number.POSITIVE_INFINITY)
     expect(result.perFace[0]).toBe(Number.POSITIVE_INFINITY)
     expect(result.degenerateFaces).toEqual([0])
+  })
+
+  it('does not inflate o or redden good faces when a UV triangle collapses', () => {
+    // Two identical 3D triangles; the second has a collapsed (zero-area) UV triangle. Its 3D area used
+    // to inflate `o` and push the good face to the red end (perFace ≈ 0.5). The measurable guard excludes
+    // it from `o`, so the good face stays white.
+    const faces = [face, { ...face, uvs: [3, 4, 5] } as MeshFace]
+    const uvs: Vec2[] = [[0, 0], [1, 0], [0, 1], [0, 0], [1, 0], [2, 0]]
+    const result = calculateStretch(vertices, uvs, faces)
+    expect(result.degenerateFaces).toEqual([1])
+    expect(result.perFace[1]).toBe(Number.POSITIVE_INFINITY)
+    expect(result.perFace[0]).toBeLessThan(0.3)   // NOT red (was 0.5 before the fix)
+    expect(result.score).not.toBe(Number.POSITIVE_INFINITY)
   })
 })

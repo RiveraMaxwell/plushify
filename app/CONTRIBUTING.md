@@ -1,10 +1,8 @@
-# Contributing to Stitchform
+# Contributing to Riverify
 
-## Clean-room development
+## Development principles
 
-Implementation work must be based on project requirements, independently authored designs, generic domain knowledge, and documented tests. The repository-level `archive/` directory is not an implementation reference. Do not open its bundles for source reconstruction, copy its assets, or translate/de-minify its code.
-
-If audit work requires archive observations, record only the externally observable behavior and keep that work separate from implementation decisions.
+Implementation work must be based on project requirements, independently authored designs, generic domain knowledge, and documented tests.
 
 ## Contribution requirements
 
@@ -16,4 +14,4 @@ If audit work requires archive observations, record only the externally observab
 
 ## Review expectations
 
-Reviewers should reject changes that introduce archive-derived implementation material, broad document mutation APIs, undocumented persistence changes, or unlicensed assets/dependencies.
+Reviewers should reject changes that introduce broad document mutation APIs, undocumented persistence changes, or unlicensed assets/dependencies.

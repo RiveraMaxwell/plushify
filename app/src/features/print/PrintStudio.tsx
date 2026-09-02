@@ -4,6 +4,7 @@ import { type AdvancedPrintSettings, type PrintLinePattern, type PrintLineSettin
 import { dimensionsFromFrameScale } from '../size/sizeMath'
 import { calibrationCorrection } from './printCalibration'
 import { compileProduction } from './productionCompiler'
+import { seamMarkSvg } from './seamMarks'
 import { createFullPatternLayout, createPrintLayout, DIRECTION_ARROW, labelNameHalfWidth, labelTransform, PAPER_SIZES, resolvedPrintSettings, type FullPatternLayout, type PaperSize, type PrintPage, type PrintPiece, type ProductionDocument } from './printLayout'
 
 import { ModelSnapshot } from '../preview/ModelSnapshot'
@@ -456,6 +457,12 @@ function createSvgPiece(namespace: string, piece: PrintPiece, x: number, y: numb
     labelGroup.append(label)
     group.append(labelGroup)
     if (arrow) group.append(directionGroup)
+  }
+  if (piece.seamMarks?.length) {
+    const seamGroup = document.createElementNS(namespace, 'g')
+    seamGroup.setAttribute('class', 'print-seam-marks')
+    seamMarkSvg(piece.seamMarks, namespace).forEach((el) => seamGroup.append(el))
+    group.append(seamGroup)
   }
   return group
 }

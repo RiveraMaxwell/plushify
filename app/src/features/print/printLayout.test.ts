@@ -83,6 +83,13 @@ describe('print layout', () => {
     expect(createPrintLayout(project, 'A4').pieces).toEqual([])
     expect(createFullPatternLayout(project).placements).toEqual([])
   })
+
+  it('pieces carry seamMarks', () => {
+    const layout = createPrintLayout(squareProject(), 'A4')
+    layout.pieces.forEach((piece) => {
+      expect(Array.isArray(piece.seamMarks)).toBe(true)
+    })
+  })
 })
 
 function pointInPolygon([px, py]: Vec2, polygon: Vec2[]): boolean {
@@ -95,7 +102,7 @@ function pointInPolygon([px, py]: Vec2, polygon: Vec2[]): boolean {
 }
 
 function labelPiece(overrides: Partial<PrintPiece>): PrintPiece {
-  return { id: 0, displayId: 1, name: 'X', copyPlan: '', copies: 0, flippedCopies: 0, color: '#ccc', fabricNumber: 1, fabricName: 'Main', seamPaths: [], cutPaths: [], width: 10, height: 10, labelAnchor: [5, 5], labelRadius: 5, ...overrides }
+  return { id: 0, displayId: 1, name: 'X', copyPlan: '', copies: 0, flippedCopies: 0, color: '#ccc', fabricNumber: 1, fabricName: 'Main', seamPaths: [], cutPaths: [], width: 10, height: 10, labelAnchor: [5, 5], labelRadius: 5, seamMarks: [], ...overrides }
 }
 
 describe('piece label placement', () => {

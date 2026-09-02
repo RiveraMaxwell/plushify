@@ -5,6 +5,7 @@ import { dimensionsFromFrameScale } from '../size/sizeMath'
 import { calibrationCorrection } from './printCalibration'
 import { compileProduction } from './productionCompiler'
 import { seamMarkSvg } from './seamMarks'
+import type { SeamMark } from './seamMarks'
 import { createFullPatternLayout, createPrintLayout, DIRECTION_ARROW, labelNameHalfWidth, labelTransform, PAPER_SIZES, resolvedPrintSettings, type FullPatternLayout, type PaperSize, type PrintPage, type PrintPiece, type ProductionDocument } from './printLayout'
 
 import { ModelSnapshot } from '../preview/ModelSnapshot'
@@ -284,6 +285,30 @@ function Cover({ project, width, height, modelImage }: { project: ProductionDocu
 }
 
 
+function SeamMarks({ marks }: { marks: SeamMark[] }) {
+  if (!marks.length) return null
+  return <g className="print-seam-marks">
+    {marks.map((mark, idx) => {
+      const hasTick = mark.tickX1 !== mark.x || mark.tickY1 !== mark.y
+      const hasLabel = Boolean(mark.label && mark.seamPathFwd)
+      return <g key={`sm-${idx}`}>
+        <circle cx={mark.x} cy={mark.y} r="0.1" fill="black" className="print-cut-dot" />
+        {hasTick && <line x1={mark.tickX1} y1={mark.tickY1} x2={mark.tickX2} y2={mark.tickY2} stroke="#666" strokeWidth="0.04" className="print-cut-tick" />}
+        {hasLabel && <>
+          <path d={mark.seamPathFwd} fill="none" stroke="none" id={`spf-${idx}`} className="print-seam-label-path" />
+          <path d={mark.seamPathBwd} fill="none" stroke="none" id={`spb-${idx}`} className="print-seam-label-path" />
+          <text fontSize="0.35" textAnchor="middle" dominantBaseline="hanging" dy="0.1" fill="#171917" className="print-seam-label">
+            <textPath href={`#spf-${idx}`} startOffset="50%">{mark.label}</textPath>
+          </text>
+          <text fontSize="0.35" textAnchor="middle" dominantBaseline="hanging" dy="0.1" fill="#171917" className="print-seam-label">
+            <textPath href={`#spb-${idx}`} startOffset="50%">{mark.label}</textPath>
+          </text>
+        </>}
+      </g>
+    })}
+  </g>
+}
+
 function PatternPage({ page, width, height, settings }: { page: PrintPage; width: number; height: number; settings: AdvancedPrintSettings }) {
   const clipId = `print-page-${page.index}`, margin = settings.marginMm / 10
   // Reserve enough room for the page-number annotation.
@@ -302,6 +327,7 @@ function PatternPage({ page, width, height, settings }: { page: PrintPage; width
         </g>
         <g className="print-direction-arrow" transform={labelTransform(piece, settings)}><DirectionArrow piece={piece} /></g>
       </>}
+      <SeamMarks marks={piece.seamMarks} />
     </g>)}
 </g>
     {page.tile && <TileGuides tile={page.tile} width={width} height={height} margin={margin} overlap={settings.tileOverlapMm / 10} />}

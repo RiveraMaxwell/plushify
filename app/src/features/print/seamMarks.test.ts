@@ -1,6 +1,7 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { getConnectedPatterns } from './seamMarks'
-import type { MeshFace, PatternPiece } from '../../types/project'
+import { getConnectedPatterns, computeSeamMarks, seamMarkSvg } from './seamMarks'
+import type { MeshFace, PatternPiece, Vec2 } from '../../types/project'
 
 describe('getConnectedPatterns', () => {
   const faces: MeshFace[] = [
@@ -26,5 +27,42 @@ describe('getConnectedPatterns', () => {
     ]
     const r = getConnectedPatterns(faces, mirrored)
     expect(r(1)).toEqual([0])
+  })
+})
+
+describe('computeSeamMarks', () => {
+  const loops = [[
+    { idx: 0, point: [0, 0] as Vec2 },
+    { idx: 1, point: [1, 0] as Vec2 },
+    { idx: 2, point: [1, 1] as Vec2 },
+    { idx: 3, point: [0, 1] as Vec2 },
+  ]]
+  const getR = (uvIdx: number): number[] => (uvIdx === 0 ? [0] : [0, 1])
+  const names = ['Body', 'Ear']
+
+  it('marks vertices where the connected set changes', () => {
+    const marks = computeSeamMarks(loops, getR, 0.6, 0, 0, 'Body', names)
+    expect(marks.length).toBeGreaterThanOrEqual(2)
+    marks.forEach((m) => { expect(m.x).toBeGreaterThan(0); expect(m.y).toBeGreaterThan(0) })
+  })
+
+  it('emits no marks when the set never changes (uniform loop)', () => {
+    const marks = computeSeamMarks(loops, () => [0, 1], 0.6, 0, 0, 'Body', names)
+    expect(marks.length).toBe(0)
+  })
+})
+
+describe('seamMarkSvg', () => {
+  it('creates a dot, tick and label elements', () => {
+    const marks = [{
+      x: 1, y: 2, tickX1: 0.8, tickY1: 1.8, tickX2: 1.2, tickY2: 2.2,
+      label: 'Ear', seamPathFwd: 'M 1 2 L 2 2', seamPathBwd: 'M 2 2 L 1 2',
+    }]
+    const elements = seamMarkSvg(marks, 'http://www.w3.org/2000/svg')
+    expect(elements[0].tagName).toBe('circle')
+    expect(elements[0].getAttribute('cx')).toBe('1')
+    const tags = elements.map((el) => el.tagName)
+    expect(tags).toContain('line')
+    expect(tags).toContain('text')
   })
 })

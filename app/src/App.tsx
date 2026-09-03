@@ -154,13 +154,7 @@ function Model({ model, pattern, fabrics, markingAssets = [], markings = [], sho
   // The Pattern tool opts in through context, so the shared Preview needs no extra prop.
   const directionOverlay = useDirectionOverlay()
   const directionTexture = useDirectionTexture(model, pattern, showDirections || directionOverlay)
-  const pieceLabels = useMemo(() => pieceInfoMode && pattern ? pattern.flatMap((piece) => {
-
-    const vertexIds = [...new Set(piece.faceIds.flatMap((faceId) => model.faces[faceId]?.vertices ?? []))]
-    if (!vertexIds.length) return []
-    const center = [0, 1, 2].map((axis) => vertexIds.reduce((sum, vertexId) => sum + model.vertices[vertexId][axis], 0) / vertexIds.length) as Vec3
-    return [{ id: piece.id, text: pieceInfoMode === 'id' ? `#${piece.displayId}` : piece.name, center }]
-  }) : [], [model, pattern, pieceInfoMode])
+  const pieceInfoTexture = usePieceInfoTexture(model, pattern, pieceInfoMode)
   return <group>
     <mesh geometry={geometry} onPointerOut={() => { onKnifeHover?.(); onHoverPathVertex?.() }} onPointerMove={(event) => { const faceId = Math.floor(event.faceIndex ?? 0); const face = model.faces[faceId]; if (!face) return; const localPoint = modelIntersectionPoint(event.object, event.point); if (onKnifeHover) onKnifeHover(localPoint); if (onChoosePathVertex) onHoverPathVertex?.(nearestFaceVertex(model, face, localPoint)); if (onSurfaceMove && event.uv) onSurfaceMove(face.pieceId, [event.uv.x, event.uv.y], event.point.toArray() as Vec3) }} onClick={(event) => { if (event.button !== 0 || event.delta > 4) return; event.stopPropagation(); const face = model.faces[Math.floor((event.faceIndex ?? 0))]; if (!face) return; const localPoint = modelIntersectionPoint(event.object, event.point); if (onKnifeClick) { onKnifeClick(localPoint, Math.floor(event.faceIndex ?? 0)); return } if (onChoosePathVertex) { onChoosePathVertex(nearestFaceVertex(model, face, localPoint)); return } const pieceId = pattern ? representativePieceId(pattern, face.pieceId) : face.pieceId; if (onSurfaceClick && event.uv) onSurfaceClick(face.pieceId, [event.uv.x, event.uv.y], event.point.toArray() as Vec3); else onSelect?.(pieceId) }}>
       {/* Unlit on purpose: every side of the plush must read as the same flat fabric color with no lit/shadowed
@@ -176,8 +170,7 @@ function Model({ model, pattern, fabrics, markingAssets = [], markings = [], sho
     {knifeSegment && <lineSegments geometry={knifePreview} renderOrder={7}><lineBasicMaterial color="#00FF00" depthTest={false} depthWrite={false} toneMapped={false} /></lineSegments>}
     {markingTexture && <mesh geometry={geometry} renderOrder={1} raycast={() => null}><meshBasicMaterial map={markingTexture} transparent alphaTest={.02} side={DoubleSide} toneMapped={false} fog={false} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></mesh>}
     {directionTexture && <mesh geometry={geometry} renderOrder={1} raycast={() => null}><meshBasicMaterial map={directionTexture} transparent alphaTest={.02} side={DoubleSide} toneMapped={false} fog={false} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></mesh>}
-
-    {pieceLabels.map((label) => <Html key={label.id} position={label.center} center><span className={`piece-info-label ${pieceInfoMode}`}>{label.text}</span></Html>)}
+    {pieceInfoTexture && <mesh geometry={geometry} renderOrder={1} raycast={() => null}><meshBasicMaterial map={pieceInfoTexture} transparent alphaTest={.02} side={DoubleSide} toneMapped={false} fog={false} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></mesh>}
   </group>
 }
 

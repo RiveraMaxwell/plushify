@@ -588,26 +588,26 @@ function usePieceInfoTexture(model: ProjectModel, pattern: PatternPiece[] | unde
     const size = 2048
     const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size
     const context = canvas.getContext('2d'); if (!context) return
-    const labels = computePieceInfoLabels(model, pattern, mode, size)
+    const labels = computePieceInfoLabels(model, pattern, mode, size, (text, fontSize) => {
+      context.font = `800 ${fontSize}px 'DM Mono', monospace`
+      return context.measureText(text).width
+    })
     context.textAlign = 'center'
     context.textBaseline = 'middle'
     labels.forEach((label) => {
-      const { cx, cy, fontSize, triangles } = label
-      context.font = `800 ${fontSize}px 'DM Mono', monospace`
-      const textWidth = context.measureText(label.text).width
-      const pillW = Math.min(textWidth + fontSize, fontSize * 8)
-      const pillH = fontSize * 1.35
-      const pillX = cx - pillW / 2, pillY = cy - pillH / 2
+      const { cx, cy, fontSize, rotation, pillW, pillH, triangles } = label
       context.save()
       context.beginPath()
       triangles.forEach((pts) => { context.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(([x, y]) => context.lineTo(x, y)); context.closePath() })
       context.clip()
+      context.translate(cx, cy)
+      context.rotate(rotation * Math.PI / 180)
       context.beginPath()
-      context.roundRect(pillX, pillY, pillW, pillH, fontSize * .5)
+      context.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, fontSize * .5)
       context.fillStyle = 'rgba(16,21,19,.92)'
       context.fill()
       context.fillStyle = '#fff0ad'
-      context.fillText(label.text, cx, cy + 1)
+      context.fillText(label.text, 0, 1)
       context.restore()
     })
     const next = new CanvasTexture(canvas)

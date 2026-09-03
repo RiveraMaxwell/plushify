@@ -582,13 +582,13 @@ function usePieceInfoTexture(model: ProjectModel, pattern: PatternPiece[] | unde
     ? `${mode}|${pattern.map((piece) => `${piece.id}:${piece.name}:${piece.displayId}`).join('|')}`
     : ''
   useEffect(() => {
-    if (!signature) { setTexture(undefined); return }
+    if (!signature || !mode || !pattern) { setTexture(undefined); return }
     const cached = infoTextureCache.get(signature)
     if (cached) { setTexture(cached); return }
     const size = 2048
     const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size
     const context = canvas.getContext('2d'); if (!context) return
-    const labels = computePieceInfoLabels(model, pattern!, mode, size)
+    const labels = computePieceInfoLabels(model, pattern, mode, size)
     context.textAlign = 'center'
     context.textBaseline = 'middle'
     labels.forEach((label) => {

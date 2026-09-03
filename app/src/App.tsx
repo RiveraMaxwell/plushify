@@ -20,6 +20,7 @@ import { modelIntersectionPoint } from './geometry/edgePicking'
 import { applyUvMap, mirroredUvMaps } from './geometry/uvMirror'
 import { nearestFaceVertex } from './geometry/seamPath'
 import { unfoldTargets } from './geometry/unfold'
+import { computePieceInfoLabels, type PieceInfoMode } from './geometry/pieceInfoLabels'
 import { LoadingScreen } from './features/loading/LoadingScreen'
 import { RotateProvider, useRotateMode } from './features/workbench/rotateMode'
 import { PreparationWorkspace } from './features/preparation/PreparationWorkspace'
@@ -47,7 +48,6 @@ import './App.css'
 type CameraView = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'
 type CameraCommand = { id: number; view?: CameraView; target?: Vec3; direction?: Vec3; distance?: number }
 type GizmoAxis = { view: CameraView; label: string; color: string; x: number; y: number; depth: number; positive: boolean }
-type PieceInfoMode = 'id' | 'name'
 
 const CAMERA_DIRECTIONS: Record<CameraView, Vec3> = {
   front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, 0], bottom: [0, -1, 0],
@@ -577,6 +577,57 @@ function useDirectionTexture(model: ProjectModel, pattern: PatternPiece[] | unde
     setTexture(next)
   }, [model, pattern, signature])
   useEffect(() => () => texture?.dispose(), [texture])
+  return texture
+}
+
+const infoTextureCache = new Map<string, CanvasTexture>()
+const INFO_TEXTURE_CACHE_MAX = 8
+
+function usePieceInfoTexture(model: ProjectModel, pattern: PatternPiece[] | undefined, mode: PieceInfoMode | undefined) {
+  const [texture, setTexture] = useState<CanvasTexture | undefined>()
+  const signature = mode && pattern
+    ? `${mode}|${pattern.map((piece) => `${piece.id}:${piece.name}:${piece.displayId}`).join('|')}`
+    : ''
+  useEffect(() => {
+    if (!signature) { setTexture(undefined); return }
+    const cached = infoTextureCache.get(signature)
+    if (cached) { setTexture(cached); return }
+    const size = 2048
+    const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size
+    const context = canvas.getContext('2d'); if (!context) return
+    const labels = computePieceInfoLabels(model, pattern!, mode, size)
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    labels.forEach((label) => {
+      const { cx, cy, fontSize, triangles } = label
+      context.font = `800 ${fontSize}px 'DM Mono', monospace`
+      const textWidth = context.measureText(label.text).width
+      const pillW = Math.min(textWidth + fontSize, fontSize * 8)
+      const pillH = fontSize * 1.35
+      const pillX = cx - pillW / 2, pillY = cy - pillH / 2
+      context.save()
+      context.beginPath()
+      triangles.forEach((pts) => { context.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(([x, y]) => context.lineTo(x, y)); context.closePath() })
+      context.clip()
+      context.beginPath()
+      context.roundRect(pillX, pillY, pillW, pillH, fontSize * .5)
+      context.fillStyle = 'rgba(16,21,19,.92)'
+      context.fill()
+      context.fillStyle = '#fff0ad'
+      context.fillText(label.text, cx, cy + 1)
+      context.restore()
+    })
+    const next = new CanvasTexture(canvas)
+    next.colorSpace = SRGBColorSpace
+    infoTextureCache.set(signature, next)
+    while (infoTextureCache.size > INFO_TEXTURE_CACHE_MAX) {
+      const oldest = infoTextureCache.keys().next().value as string
+      const evicted = infoTextureCache.get(oldest)
+      infoTextureCache.delete(oldest)
+      evicted?.dispose()
+    }
+    setTexture(next)
+  }, [model, pattern, mode, signature])
   return texture
 }
 

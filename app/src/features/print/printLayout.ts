@@ -45,7 +45,8 @@ export function createPrintLayout(project: ProductionDocument, paperName: PaperS
   const usableWidth = width - margin * 2, usableHeight = height - margin * 2
   const correction = settings.scaleCorrectionPercent / 100
   const scale = patternScaleFromCalibration(project.sourceMesh.model, { modelToPhysicalScale: documentScale(project) }) * correction, allowance = Math.max(0, allowanceMm(project)) / 10 * correction
-  const pieces = project.pieceSet.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false).flatMap((piece) => buildPiece(project, piece, scale, allowance))
+  const getConnected = getConnectedPatterns(project.sourceMesh.model.faces, project.pieceSet.pieces)
+  const pieces = project.pieceSet.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false).flatMap((piece) => buildPiece(project, piece, scale, allowance, getConnected))
   const pages: PrintPage[] = []
   let placements: PrintPlacement[] = [], x = margin, y = margin, rowHeight = 0
   const pushPage = () => { if (placements.length) pages.push({ index: pages.length + 1, placements }); placements = []; x = margin; y = margin; rowHeight = 0 }
@@ -70,9 +71,10 @@ export function createFullPatternLayout(project: ProductionDocument): FullPatter
   const correction = resolvedPrintSettings(project.productionProfile).scaleCorrectionPercent / 100
   const scale = patternScaleFromCalibration(project.sourceMesh.model, { modelToPhysicalScale: documentScale(project) }) * correction
   const allowance = Math.max(0, allowanceMm(project)) / 10 * correction
+  const getConnected = getConnectedPatterns(project.sourceMesh.model.faces, project.pieceSet.pieces)
   const pieces = project.pieceSet.pieces
     .filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false)
-    .flatMap((piece) => buildPiece(project, piece, scale, allowance))
+    .flatMap((piece) => buildPiece(project, piece, scale, allowance, getConnected))
     .sort((a, b) => Math.max(b.width, b.height) - Math.max(a.width, a.height))
 
   if (!pieces.length) return { width: 7, height: FULL_PATTERN_FOOTER_CM + FULL_PATTERN_MARGIN_CM * 2, placements: [] }
@@ -102,7 +104,7 @@ export function createFullPatternLayout(project: ProductionDocument): FullPatter
   }
 }
 
-function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: number, allowance: number): PrintPiece[] {
+function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: number, allowance: number, getConnected: (uvIdx: number) => number[]): PrintPiece[] {
   const loops = boundaryLoops(project, piece)
   if (!loops.length) return []
   const angle = piece.rotation || 0
@@ -118,12 +120,12 @@ function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: num
   let width = Math.max(...translated.map((point) => point[0])), height = Math.max(...translated.map((point) => point[1]))
   let turned = false
   if (width > height) { const turn = (loop: Vec2[]) => loop.map(([x, y]) => [height - y, x] as Vec2); seamLoops = seamLoops.map(turn); cutLoops = cutLoops.map(turn); [width, height] = [height, width]; turned = true }
-  const getR = getConnectedPatterns(project.sourceMesh.model.faces, project.pieceSet.pieces)
-  const pieceNames = project.pieceSet.pieces.map((p) => p.name || `Piece ${p.displayId}`)
+  const getR = getConnected
+  const pieceDisplayIds = project.pieceSet.pieces.map((p) => String(p.displayId))
   const seamMarks = computeSeamMarks(
     loops.map((loop, li) => loop.map((v, vi) => ({ idx: v.idx, point: seamLoops[li][vi] }))),
     getR, allowance, 0, 0,
-    piece.name || `Piece ${piece.displayId}`, pieceNames,
+    piece.name || `Piece ${piece.displayId}`, pieceDisplayIds,
   )
   const copyPlan = pieceCopyPlan(project.pieceSet.pieces, piece.id)
   const fabricIndex = project.materialPlan.fabrics.findIndex((color) => color.id === piece.colorId)

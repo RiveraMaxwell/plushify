@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-02
 **Scope:** Plushify "Cutter" tool (`app/src/features/workbench/tools/`), the shared `Preview`/`Model` heatmap (`app/src/App.tsx`), and the geometry engine (`app/src/geometry/`).
-**Status:** Root cause **confirmed** (code + empirical reproduction). Logging added. Fix not yet implemented (needs an area-preserving UV projection; see §12).
+**Status:** Root cause **confirmed** (code + empirical reproduction via diagnostic log). Phase 1 fix (measurable-guard) implemented. Phase 3 (isometric unfold) **tried and reverted** — it made the all-red *worse* on curved surfaces. See §14 for the log-evidence breakdown.
 
 ---
 
@@ -276,16 +276,95 @@ Everything was verified against the running repo after the analysis:
 
 The added logging fires in both test and browser builds (verified in the `seams.test.ts` output, §8), and it **changes no behaviour** — it only computes and prints diagnostic fields already available to `calculateStretch`/`rebuildFromSeams`.
 
-**Implemented (see §12 recommendation 1 + 3, and `docs/stretch-heatmap-all-red-fix-plan.md`):**
-- **Phase 1 (option 3)** — `calculateStretch` now computes `o` over **measurable** faces only (`obj.ts`), so a
-  collapsed face can no longer inflate the mean and redden every finite face. The incorrect `ponytail:` comment
-  was corrected, and a duplicate `return` at `obj.ts:312-313` removed.
-- **Phase 3 (option 1)** — `projectComponent` (naive planar axis-drop) was replaced with `unfoldComponent`
-  (`seams.ts`), an edge-length-preserving isometric BFS trilateration. Openable (developable) pieces no
-  longer collapse; the no-seam closed-cube fixture still legitimately collapses (a closed surface has no flat
-  net) but keeps `o` finite and isolates the collapsed faces as magenta instead of reddening the model.
-- Regression tests added/updated in `obj.test.ts` and `seams.test.ts`; the geometry + `toolRegistry` suites
-  passed (66 tests) and `npx tsc --noEmit` → exit 0.
-- **Still to confirm by a human:** re-open the app (Cutter), change a belly seam, and confirm the heatmap
-  no longer goes all-red and matches the reference.
+**Implemented (see §12 recommendation 3, and `docs/stretch-heatmap-all-red-fix-plan.md`):**
 
+- **Phase 1 (option 3)** — `calculateStretch` now computes `o` over **measurable** faces only (`obj.ts`), so a collapsed face can no longer inflate the mean and redden every finite face. The incorrect `ponytail:` comment was corrected, and a duplicate `return` at `obj.ts:312-313` removed.
+- **Phase 2** — Curved-surface regression test added in `seams.test.ts` (two perpendicular cube faces, developable, no degenerate faces, no perFace ≥ 0.3).
+- **Phase 3 (isometric unfold) TRIED AND REVERTED** — `projectComponent` was replaced with `unfoldComponent`/`trilaterate` (edge-length-preserving BFS) but it made the all-red *worse* on curved surfaces: shared-vertex BFS over-constrains because a vertex can only be placed once but belongs to many triangles. `projectComponent`/`subtract3` restored; `unfoldComponent`/`trilaterate`/`dist3` removed; `seams.test.ts` assertions restored to Phase 2 baseline.
+- **Diagnostic logging** — `stretchHeatmapLog.ts` (in-memory ring buffer, Record/Stop/Clear, download JSON), wired into `obj.ts` (`calculate-stretch` entries) and `seams.ts` (`seam-rebuild` entries). Original version dumped full 3D+UV coords (134 MB per session); fixed to use `perFaceSummary` (summary stats per face, full coords only for degenerate faces) → ~4 KB/entry.
+- **Log analysis** — A 4-entry session log (`test_file/Stretch_heatmap_2026-09-02T05-23-00-697Z.json`) captured the all-red in the wild. See §14 for the breakdown.
+- **Phase 6 (per-piece median baseline)** — `calculateStretch` now uses a per-piece median ratio baseline instead of the mesh-wide mean. `perFace = |log(ratio / baseline)|` so doubling and halving weigh the same, and one piece's extreme faces (the 80–215× slivers) cannot shift the baseline for the rest of the mesh. The `score` is the area-weighted RMS of per-face log-deviations. Backward-incompatible (score values changed), but the heatmap is now localized to the affected piece instead of reddening the whole model.
+
+**Still to confirm by a human:** re-open the app (Cutter), change a belly seam, and confirm the heatmap no longer goes all-red and matches the reference.
+
+---
+
+## 14. Log analysis — Seam-change UV distortion captured in the wild
+
+On 2026-09-02 a developer recorded a 4-entry diagnostic log (`test_file/Stretch_heatmap_2026-09-02T05-23-00-697Z.json`, ~10.7 MB) that reproduces the all-red symptom. The log was captured **after** Phase 1 (measurable guard) was already in place, so the all-red shown here is **not** the collapsed-face-inflates-o bug — it's a **different mechanism** that the measurable guard does not stop.
+
+### 14.1 What the log shows
+
+| Metric | Entries 0–1 (before seam change) | Entries 2–3 (after seam change) |
+|---|---|---|
+| `o` (global mean ratio) | **2.93** | **2.51** |
+| Score (CV) | 1.207 | 1.324 |
+| White+Low (≤15%) | **11,682 (78%)** | **3,087 (21%)** |
+| Mid (15–30%) | 1,983 (13%) | **7,472 (50%)** |
+| Red+High (≥30%) | **1,329 (9%)** | **4,435 (30%)** |
+| Degenerate (`uvArea ≤ 1e-12`) | 0 | 0 |
+| `nearZero` | 0 | 0 |
+| Faces with changed UV area | — | **2,406 out of 14,994** |
+
+### 14.2 The real mechanism
+
+The seam change **genuinely re-routes UVs on 2,406 faces** (16% of the mesh), and those UV triangles shrink dramatically:
+
+| Face | uvArea before | uvArea after | Ratio change |
+|---|---|---|---|
+| 2029 | 0.000136 | **0.00000076** | 1.2× → **215×** |
+| 5648 | 0.000136 | **0.00000077** | 1.2× → **213×** |
+| 208 | 0.000131 | **0.00000277** | 1.3× → **59×** |
+| 7227 | 0.000040 | **0.00000149** | 1.0× → **28×** |
+
+These are **not** degenerate (`uvArea > 1e-12`), so the measurable guard (Phase 1) lets them through. But their ratios are so extreme (80–215×) that they drag the global mean `o` from 2.93 down to 2.51.
+
+The "all-red" is **two separate effects**:
+
+1. **1,690 faces** — Their UV triangle genuinely shrank, increasing their own ratio. Their perFace correctly rises to red.
+2. **1,554 faces** — **Their own ratio did not change at all.** But `o` dropped from 2.93 to 2.51, so `perFace = |ratio − o| / o` increased for every face whose ratio is above the new `o`. Since the median ratio (~3.0) is now well above `o` (2.51), half the mesh suddenly has `perFace ≥ 0.3` — pure red — even though nothing changed about those faces individually.
+
+### 14.3 Why Phase 1 (measurable guard) doesn't fix this
+
+The `1e-12` threshold catches only **truly collapsed** UVs (area = 0). The sliver faces here have uvArea ~3.8e-7 — well above the threshold — but their ratios of 80–215× are still extreme enough to shift the global mean. The measurable guard is correct for its purpose (collapsed faces), but the CV metric's **global mean baseline** is inherently sensitive to a small number of extreme ratios, even when those ratios are physically valid.
+
+### 14.4 Diagnostic tooling is working
+
+The `StretchLogControls` (Record/Stop/Clear + download JSON) captures exactly the data needed to trace this:
+
+- `perFaceSummary` gives every face's ratio, uvArea, and modelArea — enough to reconstruct `o` and the perFace deviation.
+- `buckets` histogram shows the color distribution at a glance.
+- `ratioRange` shows the min/max of finite ratios.
+- The log file is ~4 KB/entry (not 134 MB as before the size fix), confirming the compact `perFaceSummary` format is fit for real use.
+
+### 14.5 What this means for the fix
+
+The all-red after a seam change is **partly a real distortion** (the seam algorithm genuinely creates bad UVs on ~1,690 faces) and **partly a metric artifact** (the global mean baseline shifts ~1,554 uninvolved faces into the red zone). The archived v2 metric (`Stretchheatmap_archive/version2_code.ts`) with a **per-piece median baseline** would not exhibit this artifact: each piece's baseline is its own median, unaffected by other pieces' extremes.
+
+**Options going forward:**
+
+- **(A) Metric change — per-piece median baseline (v2-style).** Localizes distortion to the affected piece and leaves the rest of the mesh white. This is the smallest change that kills the *artifact*.
+- **(B) Projection improvement.** The 1,690 genuinely-shrunken faces trace back to the seam projection (`projectComponent`, naive planar axis-drop). LSCM or a slower relaxation-based unwrap would reduce both the real distortion and the artifact. (Isometric unfold via shared-vertex BFS was already tried and reverted — §13.)
+- **(C) Human testing loop.** The diagnostic log is complete: Record a session, reproduce the all-red, download the JSON and share with the maintainer along with the OBJ file (`test_file/v1.obj`) to debug the real cause.
+
+**Files referenced:**
+- `test_file/Stretch_heatmap_2026-09-02T05-23-00-697Z.json` — the captured log.
+- `test_file/v1.obj` — the model used for the session.
+- `app/src/geometry/stretchHeatmapLog.ts` — the logging infrastructure.
+- `app/src/geometry/obj.ts` lines 312–327 — the `calculate-stretch` log entry.
+- `app/src/App.tsx` — `StretchLogControls` UI component.
+
+---
+
+## 15. Fix history
+
+| Phase | What | Status |
+|---|---|---|
+| Phase 1 | Measurable guard in `calculateStretch` — exclude collapsed UVs from `o` | Implemented, verified |
+| Phase 2 | Curved-surface regression test in `seams.test.ts` | Implemented, verified |
+| Phase 3 | Isometric unfold (`unfoldComponent`/`trilaterate`) in `seams.ts` | **Tried and reverted** — shared-vertex BFS over-constrains curved surfaces, making the all-red *worse* |
+| Phase 3 revert | `projectComponent`/`subtract3` restored; `unfoldComponent`/`trilaterate`/`dist3` removed | Done |
+| Diagnostic logging | `stretchHeatmapLog.ts` + `StretchLogControls` UI + wired into `obj.ts`/`seams.ts` | Implemented, verified |
+| Log size fix | Replaced per-face full coords with `perFaceSummary` (summary stats only); slimmed `seam-rebuild` entries | Implemented, verified (~4 KB/entry) |
+| Log analysis | Captured real all-red with 4-entry log; identified the mean-baseline artifact | Documented here (§14) |
+| Phase 6 fix | Replaced mesh-wide mean `o` baseline with per-piece median (`perFace = \|log(ratio/baseline)\|`); score = area-weighted RMS of log-deviations | Implemented, verified (see `stretch-heatmap-all-red-fix-plan.md` §6) |

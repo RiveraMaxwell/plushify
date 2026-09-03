@@ -38,31 +38,39 @@ describe('computeSeamMarks', () => {
     { idx: 3, point: [0, 1] as Vec2 },
   ]]
   const getR = (uvIdx: number): number[] => (uvIdx === 0 ? [0] : [0, 1])
-  const names = ['Body', 'Ear']
+  const displayIds = ['1', '2']
 
   it('marks vertices where the connected set changes', () => {
-    const marks = computeSeamMarks(loops, getR, 0.6, 0, 0, 'Body', names)
+    const marks = computeSeamMarks(loops, getR, 0.6, 0, 0, 'Body', displayIds)
     expect(marks.length).toBeGreaterThanOrEqual(2)
-    marks.forEach((m) => { expect(m.x).toBeGreaterThan(0); expect(m.y).toBeGreaterThan(0) })
+    marks.forEach((m) => { expect(m.x).toBeGreaterThanOrEqual(0); expect(m.y).toBeGreaterThanOrEqual(0) })
   })
 
   it('emits no marks when the set never changes (uniform loop)', () => {
-    const marks = computeSeamMarks(loops, () => [0, 1], 0.6, 0, 0, 'Body', names)
+    const marks = computeSeamMarks(loops, () => [0, 1], 0.6, 0, 0, 'Body', displayIds)
     expect(marks.length).toBe(0)
   })
 })
 
 describe('seamMarkSvg', () => {
-  it('creates a dot, tick and label elements', () => {
+  it('creates a g per mark with dot, tick and centered rotated label text', () => {
     const marks = [{
-      x: 1, y: 2, tickX1: 0.8, tickY1: 1.8, tickX2: 1.2, tickY2: 2.2,
-      label: 'Ear', seamPathFwd: 'M 1 2 L 2 2', seamPathBwd: 'M 2 2 L 1 2',
+      x: 1, y: 2, tickX1: 1.1, tickY1: 2.1, tickX2: 0.9, tickY2: 1.9,
+      label: '2',
     }]
     const elements = seamMarkSvg(marks, 'http://www.w3.org/2000/svg')
-    expect(elements[0].tagName).toBe('circle')
-    expect(elements[0].getAttribute('cx')).toBe('1')
-    const tags = elements.map((el) => el.tagName)
+    expect(elements.length).toBe(1)
+    expect(elements[0].tagName).toBe('g')
+    const children = [...elements[0].children]
+    const tags = children.map((el) => el.tagName)
+    expect(tags).toContain('circle')
     expect(tags).toContain('line')
     expect(tags).toContain('text')
+    const text = children.find((el) => el.tagName === 'text')!
+    expect(text.getAttribute('x')).toBe('1')
+    expect(text.getAttribute('y')).toBe('2')
+    expect(text.getAttribute('text-anchor')).toBe('middle')
+    expect(text.getAttribute('transform')).toMatch(/^rotate\(/)
+    expect(text.textContent).toBe('2')
   })
 })

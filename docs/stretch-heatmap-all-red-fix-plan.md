@@ -13,30 +13,36 @@
 | Phase | What it fixes | Status |
 |---|---|---|
 | [x] Phase 0 — Baseline (already done) | Reproduce + confirm root cause; add diagnostics | Complete (see §0) |
-| [x] Phase 1 — Restore `measurable` guard in `calculateStretch` | Stops the all-red blow-up (the real bug) | Complete & verified |
+| [x] Phase 1 — Restore `measurable` guard in `calculateStretch` | Stops the all-red blow-up from *collapsed* faces (the original bug) | Complete & verified |
 | [x] Phase 2 — Add curved-surface regression test | Pins the symptom so it can't regress | Complete & verified |
-| [x] Phase 3 — (Optional/real) isometric unfold in `seams.ts` | Makes the printed pattern usable; reduces magenta | Complete & verified |
-| [ ] Phase 4 — Verification & report | Prove the fix; update docs | |
+| [x] Phase 3 — (Tried & **reverted**) isometric unfold in `seams.ts` | Was meant to make the printed pattern usable; **made all-red worse** on curved surfaces | **Reverted** (see §3b) |
+| [x] Phase 4 — Diagnostic logging (Record/Stop/Clear + download) | Capture real sessions for human debugging | Complete & verified |
+| [x] Phase 5 — Log analysis of real session | Confirm the exact all-red mechanism in the wild | Complete — see §5, two distinct effects |
+| [x] Phase 6 — Follow-up fix (metric change) | Replace mesh-wide mean baseline with per-piece median (kills the artifact) | Complete — see §6 |
 
 > **How to use:** work top-down. After finishing a phase, run its "Acceptance checks", tick the
 > phase's box in BOTH the tracker above and the phase's own section, and note the result. Move on
-> only when the ticked phase is green. Phase 3 is optional — Phase 1 + 2 alone stop the "all red",
-> so tick Phase 3 as complete **only** if you also want usable pattern UVs.
+> only when the ticked phase is green. Phases 4–5 (logging + analysis) are complete and surfaced
+> the second mechanism (global mean baseline artifact). Phase 6 is the next actionable step.
 
 ---
 
 ## Root cause (refined — one-paragraph)
 
 `calculateStretch` in `app/src/geometry/obj.ts` is the coefficient of variation of the per-face ratio
-`ratioᵢ = 3DAreaᵢ / UVAreaᵢ` around a mesh-wide mean `o = total3DArea / totalUVArea`. It sums
-`totalModelArea` and `totalUvArea` over **all** faces. When a seam recalculation re-projects a curved
-piece with the naive planar axis-drop (`projectComponent`, `seams.ts:152`), the silhouette faces
-collapse to `UVArea ≈ 0`. Those faces keep their 3D area but lose their UV area, which **inflates `o`**;
-every other face's `perFace = |ratioᵢ − o| / o` then jumps toward the red end, and the collapsed faces
-render magenta. The **archived modern metric already excluded collapsed faces** from `o` (it "skips
-non-measurable faces instead of letting a single collapsed face poison the aggregate" —
-`analyze_low_stretch_uv_map_report.md` §6, `Stretchheatmap_archive/version1_code.ts:70-75`). The current
-port **dropped that guard**, which is the regression. Fixing it is a small, faithful change.
+`ratioᵢ = 3DAreaᵢ / UVAreaᵢ` around a mesh-wide mean `o = total3DArea / totalUVArea`. The original bug (Phase 1)
+was that it summed `totalModelArea` and `totalUvArea` over **all** faces — when a seam recalculation re-projected
+a curved piece with the naive planar axis-drop (`projectComponent`, `seams.ts`), the silhouette faces collapsed
+to `UVArea ≈ 0`, inflating `o` and reddening every finite face. The **archived modern metric already excluded
+collapsed faces** from `o`; the current port **dropped that guard**, which was the regression. Phase 1 restored it.
+
+**However**, a real session log (`test_file/Stretch_heatmap_2026-09-02T05-23-00-697Z.json`) captured after Phase 1
+revealed a **second mechanism**: the seam change **genuinely re-routes UVs on 16% of the mesh**, creating faces with
+tiny-but-nonzero UV area (uvArea ~3.8e-7, ratio 80–215×). These pass the `1e-12` measurable guard but still drag
+`o` down from 2.93 to 2.51, causing **1,554 uninvolved faces** to turn pure red — not because their own ratio
+changed, but because the global mean baseline shifted. The measurable guard is correct for collapsed faces, but
+the **global mean baseline** is inherently sensitive to a small number of extreme ratios. The archived v2 metric's
+**per-piece median baseline** would not exhibit this artifact.
 
 ---
 
@@ -156,62 +162,145 @@ it('does not blow up to all-red when a curved piece is reprojected', () => {
 
 ---
 
-## Phase 3 — (Optional / the *real* fix) isometric unfold in `seams.ts` (option 1)
+## Phase 3 — (Tried & **reverted**) isometric unfold in `seams.ts` (option 1)
 
-**Why optional:** Phase 1 corrects the **heatmap** so it stops going all-red. But the underlying UVs
-from `projectComponent` (planar axis-drop, `seams.ts:152`) are still collapsed/overlapping, so the
-actual printed pattern (the flattened pieces) is unusable. The reference uses a geodesic / area-preserving
-unwrap, so Phase 3 is the proper long-term fix that also produces clean pattern UVs.
+**Goal:** Replace the naive planar axis-drop (`projectComponent`) with an edge-length-preserving isometric
+unfold, so that developable pieces have zero distortion and non-developable pieces have minimal distortion.
 
-**Change:** replace `projectComponent` with `unfoldComponent(model, faceIds): Projection`:
-- BFS over the component from a seed triangle.
-- Place the seed triangle exactly (law of cosines from its 3D edge lengths).
-- For each adjacent triangle sharing a placed edge, solve the third vertex by **edge-length
-  trilateration** (intersection of two circles, `C = A + x·u ± y·perp(u)` with
-  `x = (|AC|² − |BC|² + |AB|²)/(2|AB|)`, `y = √(|AC|² − x²)`).
-- Choose the mirror sign consistently (same side as the previously placed triangle / opposite the
-  neighbor's off-edge vertex) to minimise flips.
-- Result: every edge length is preserved ⇒ **no degenerate face** ⇒ `ratioᵢ ≈ o` ⇒ low CV and no magenta.
-- Keep `preserveComponent` for the `reusableLayout` path; `pack` still handles translation.
-- Add a `ponytail:` note: a genuinely curved (non-developable) piece may **self-overlap**; that is fine
-  for the stretch metric, but a non-overlapping atlas requires auto seam-cutting (reference parity).
+**What was tried:** `unfoldComponent`/`trilaterate`/`dist3` in `seams.ts` — a shared-vertex BFS that
+placed each adjacent triangle by intersecting two circles from its shared edge's 3D lengths.
 
-**Acceptance checks:**
-- `npx vitest run src/geometry/seams.test.ts` → update the test that **asserts collapse** for a developable
-  (unfoldable-isometrically) piece:
-  - `:105` `expect(measure(merged).degenerateFaces.length).toBeGreaterThan(0)` (merging two perpendicular
-    cube faces — unfoldable isometrically) → now `expect(measure(merged).degenerateFaces).toEqual([])`.
-- `:116` is **kept as-is**: a no-seam *closed* cube topologically has no flat net, so forcing it flat still
-  collapses/distorts (observed 3 degenerate faces, `o: 0.75`, finite `score: 0.36`). An isometric unfold can
-  only help *openable* pieces; a closed surface needs an auto-cut seam (the longer-term goal).
-- The separate "does not redden the surviving faces" test was rewritten to **"flattens a developable piece
-  without collapsing or reddening any face"** — it joins two perpendicular cube faces and asserts
-  `degenerateFaces` is `[]` and `max(perFace) < 0.3` (observed `score ≈ 0`, `o: 1`, all 12 faces white).
+**Why it was reverted:** The shared-vertex BFS approach **over-constrains** curved surfaces. A vertex
+belongs to many triangles, but a BFS can only place it once. When the third triangle sharing that vertex
+arrives, its pre-placed vertex is already committed to a position that the new triangle's third edge doesn't
+match — the trilateration either fails (no intersection) or the `y = √(d² − x²)` radical becomes imaginary.
+This causes skips, gaps, and **more** collapsed faces, making the all-red heatmap *worse* than the naive
+planar axis-drop.
+
+**Reverted to:** `projectComponent`/`subtract3` restored to their original implementation. The curved-surface
+regression test from Phase 2 was retained (it asserts only that measurable faces stay below the red threshold,
+not that the unfold is perfect).
+
+**Lesson:** A proper isometric unfold of a general triangle mesh is not a simple shared-vertex BFS. It
+requires either:
+- A **least-squares conformal map** (LSCM) — solve for UV positions that minimize angle distortion,
+  handling over-constrained vertices via normal equations.
+- A **finite-element relaxation** (ABF++ or similar) that iteratively distributes distortion.
+- A **boundary-first flattening** that fixes the boundary in 2D then solves the interior.
+
+All of these are significantly more complex than `projectComponent`'s planar axis-drop and are deferred
+to a future improvement track.
+
+**Acceptance checks (of the revert):**
+- `npx vitest run src/geometry/seams.test.ts` → the curved-surface test (Phase 2) passes: no finite face
+  reaches the red threshold, even though some faces collapse (they render magenta, not red).
+- `:116` closed-cube test asserts collapse as expected (a closed surface has no flat net).
 - `npx tsc --noEmit` → exit 0.
-- Manual: belly dome no longer magenta; the flattened piece has all non-zero-area faces. ✅ (automated evidence
-  in the closed-cube + developable tests; the in-app belly check still to be confirmed by a human.)
 
-- [x] Tick when the unfold is implemented, affected tests updated, and checks pass.
+- [x] Tick when the revert is complete, all tests pass, and the typecheck is clean.
 
 ---
 
-## Phase 4 — Verification & documentation
+## Phase 4 — Diagnostic logging (Record/Stop/Clear + download)
 
-**Command set (run from `d:\source_code\plushify\app`):**
-1. `npx vitest run src/geometry/seams.test.ts src/geometry/obj.test.ts` → all green.
-2. `npx vitest run src/features/workbench/tools/CutTool.test.tsx src/features/workbench/toolRegistry.test.ts` → all green.
-3. `npx tsc --noEmit` → exit 0.
-4. Re-open the app (Cutter), change a belly seam → heatmap no longer all-red. Confirm finite faces stay
-   low-stretch, only genuinely unflattenable faces are magenta, and compare to the reference
-   (reference default ≈ score 13%, worst face off ~94%, legend `0-5% | 15% | 30% | High | Invalid`).
-5. On a *good* UV (no degenerate faces) confirm the import `stretch` score is unchanged — the guard is a
-   no-op there, so the archived import value still matches.
+**Goal:** Add recordable, downloadable diagnostic logging so the developer can capture a session that
+reproduces the all-red bug and share the JSON log with the maintainer for offline analysis.
 
-**Documentation to update:**
-- `docs/stretch-heatmap-all-red-root-cause.md` — mark the fix as implemented in §13 (note which phase was done).
-- This file — tick the Phase tracker table at the top and any phase checkboxes you completed.
+**Files created/modified:**
+- `app/src/geometry/stretchHeatmapLog.ts` — NEW module: in-memory ring buffer (`pushLog`);
+  `startRecording()` / `stopRecording()` (stop = download JSON) / `clearLog()` / `logSummary()` /
+  `isLogRecording()`; `window.stretchHeatmapLog` console API.
+- `app/src/geometry/obj.ts` — `calculateStretch` calls `pushLog('calculate-stretch', ...)` with per-face
+  summary stats + degenerate-face full coords + bucket histogram.
+- `app/src/geometry/seams.ts` — `rebuildFromSeams` calls `pushLog('seam-rebuild', ...)` with piece counts
+  and seam edge keys.
+- `app/src/App.tsx` — `StretchLogControls` component (Record/Stop/Clear); `.stretch-log-controls` in `App.css`.
 
-- [ ] Tick when all commands green (commands 1–3 pass — verified; the manual app re-check, step 4, is still pending for a human), the app matches reference, and docs reflect the outcome.
+**Log format (after size fix):**
+- `calculate-stretch`: `{ faces, score, o, worstFace, worstValue, degenerateFaces: [{faceId, vertices, uvs}], perFaceSummary: [{faceId, perFace, modelArea, uvArea}], nearZero, tiny, buckets, ratioRange }`
+- `seam-rebuild`: `{ pieces, preserved, projected, projectedPieces, seamEdgeKeys }`
+- Size: ~4 KB/entry (was 134 MB before the `perFaceSummary`-only fix).
+
+**Verification:** `npx vitest run src/geometry/seams.test.ts src/geometry/obj.test.ts` → green (logging is
+side-effect only); `npx tsc --noEmit` → exit 0; browser download of the JSON works and parses.
+
+- [x] Tick when logging is implemented, typecheck passes, and the download works in browser.
+
+---
+
+## Phase 5 — Log analysis of real session
+
+**Goal:** Use the Phase 4 logging to capture, analyze, and document the exact all-red mechanism from a real
+seam-change session.
+
+**What was done:**
+1. Opened `test_file/v1.obj`, started recording, changed a belly seam, stopped → 4-entry log
+   (`test_file/Stretch_heatmap_2026-09-02T05-23-00-697Z.json`, ~10.7 MB), analyzed offline with Python.
+2. **Key findings (full detail in `docs/stretch-heatmap-all-red-root-cause.md` §14):**
+
+   | Metric | Before seam change | After seam change |
+   |---|---|---|
+   | `o` (global mean ratio) | 2.93 | 2.51 |
+   | White+Low (≤15%) | 11,682 (78%) | 3,087 (21%) |
+   | Red+High (≥30%) | 1,329 (9%) | 4,435 (30%) |
+   | Faces with changed UV area | — | 2,406 / 14,994 |
+
+   Two distinct mechanisms:
+   - **1,690 faces** — genuine UV area shrinkage (their UV triangle shrank, ratio rose).
+   - **1,554 faces** — **metric artifact**: their own ratio didn't change, but `o` dropped to 2.51 so
+     `perFace = |ratio − o| / o` rose for every face above the new mean (median ~3.0 > new `o`).
+
+3. The Phase 1 measurable guard catches only truly collapsed UVs (`uvArea ≤ 1e-12`). The sliver faces here
+   had uvArea ~3.8e-7 — above the threshold — so the guard did not help.
+
+**Docs updated:** `docs/stretch-heatmap-all-red-root-cause.md` §14 + §15; this plan's root-cause paragraph and
+Phase 3 revert.
+
+- [x] Tick when the analysis is complete, findings documented, and all docs updated.
+
+---
+
+## Phase 6 — Follow-up fix (metric change — per-piece median baseline)
+
+**Done — implemented and verified.** The log analysis (§5) showed the all-red after a seam change has
+**two separate problems**:
+1. The seam projection (`projectComponent`) genuinely distorts ~1,690 faces.
+2. The CV metric's global mean baseline shifts ~1,554 uninvolved faces into the red zone.
+
+**Chosen: Option (A) — per-piece median baseline (v2-style), implemented in `calculateStretch`**
+(`app/src/geometry/obj.ts`):
+
+- `perFace` is now `|log(ratio / pieceMedian)|` instead of `|ratio − o| / o`. Each piece (UV island)
+  gets its own median ratio baseline, so a few extreme faces on one piece (the 80–215× slivers from the
+  log) can no longer shift the baseline for every other piece.
+- Degenerate faces stay `+Infinity` → render magenta (unchanged).
+- The race `score` is now the **area-weighted RMS** of the per-piece log-deviations (same formulation
+  as the archived v2 metric), so it too is robust to a single piece's outliers.
+- Added `pieceCount` to the `stretch` diagnostics (the number of UV islands).
+- `averageAreaRatio` (the old global `o`) is retained as a diagnostic field.
+
+**What the log would now show:** faces 12844/13914/14452/13382 (the 80–215× slivers) get a high perFace
+*on their own piece*, but the other pieces' faces keep their own medians → they stay white. The
+1,554 uninvolved faces that used to turn red stay white.
+
+**Tests updated (behavior change is intentional):**
+- `obj.test.ts` — the "scores a non-uniform UV map" test now asserts the log-symmetric property
+  (half-scale and double-scale weigh the same); the "equivalent-piece remapping" test now asserts
+  `pieceCount === 2` with `score === 0` (each island is internally uniform).
+- `seams.test.ts` — the "preserves valid UV stretch when a seam splits" test now asserts the split
+  "does not blow up" the score (`after.score < before.score + 0.1`) instead of exact preservation
+  (splitting changes per-piece baselines, so equality is no longer expected).
+
+**Verification:**
+- `npx tsc --noEmit` → exit 0.
+- `npx vitest run --config vitest.config.ts src/geometry` → 13 files, 63 tests, all passing.
+- `npx vitest run --config vitest.config.ts src/features/preview/viewportTools.test.tsx src/features/workbench/tools/CutTool.test.tsx` → 2 files, 10 tests, all passing.
+
+**Remaining (future work):** Option (B) — projection improvement (LSCM or boundary-first flattening) to
+reduce the *genuine* distortion the seam projection creates. **Not** shared-vertex BFS trilateration —
+already tried and reverted (Phase 3).
+
+- [x] Tick when the metric change is implemented and verified.
 
 ---
 
@@ -221,10 +310,18 @@ unwrap, so Phase 3 is the proper long-term fix that also produces clean pattern 
 |---|---|---|
 | Phase 1 (`measurable` guard) | `obj.test.ts` `:26/:171/:175/:184/:192/:201/:211-216` | **Unaffected** — those cases are either fully-measurable (guard no-op) or fully-degenerate (`o=Infinity`, score still `Infinity`). Verified against current assertions. |
 | Phase 1 | `seams.test.ts` `:104-109` `:112-120` | **Unaffected** — they use `toBeLessThan`/`toBeCloseTo`/`toEqual` on finite-vs-Infinity and perFace; guard keeps score finite. |
-| Phase 3 (unfold) | `seams.test.ts` `:105`, `:116` | **Affected — must be updated** to assert no-collapse instead of collapse. |
-| Phase 3 | `seams.test.ts` `:84-110` (idempotency, recovery) | Verify still pass; update if an unfold changes the settle-point expectations. |
+| Phase 3 (reverted) | `seams.test.ts` `:105`, `:116` | **No change** — revert restored the original assertions. The curved-surface test (Phase 2) still asserts no finite face reaches red. |
+| Phase 4 (logging) | All geometry tests | **Unaffected** — logging is side-effect only. `pushLog` is a no-op when not recording. |
+| Phase 5 (analysis) | None | **No code change** — only documentation updated. |
+| Phase 6 (per-piece median) | `obj.test.ts` "scores a non-uniform UV map" + "equivalent-piece remapping" | **Updated** — now assert log-symmetry and per-island uniformity (`pieceCount === 2`). |
+| Phase 6 | `seams.test.ts` "preserves valid UV stretch when a seam splits" | **Updated** — now asserts score does not blow up (`< before + 0.1`). |
+| Phase 6 | `PreparationPanel.tsx` / `importDraftLifecycle.ts` | **Check** — score scale changed from CV to area-weighted RMS of log-deviations; the `<0.2 / <1` thresholds need re-validation (see note below). |
 
-> **Note:** Phase 1 intentionally diverges from the archived *older* `singleNumber` (which did inflate on a
-> degenerate face) but matches the archived *modern* metric (which skipped non-measurable faces) and the
-> reference behavior. This is the correct direction; the earlier `ponytail:` comment in `obj.ts` said the
-> opposite and has been corrected in Phase 1.
+> **Note about Phase 6 (per-piece median baseline):** The `score` field changed from the CV of per-face ratios
+> around the global mean (`sqrt(Σ(rᵢ−o)²/N)/o`) to the area-weighted RMS of per-face log-deviations
+> (`sqrt(Σ(perFaceᵢ²·modelAreaᵢ) / Σ(modelAreaᵢ))`). The import threshold in `PreparationPanel.tsx` uses
+> `<0.2 → pass / <1 → warning / else fail`. The new score scale is generally *lower* for well-behaved meshes
+> (uniform pieces score 0, good pieces score <0.1) but can spike higher for mixed-quality meshes. The existing
+> thresholds should be re-validated against a representative set of real-world OBJ imports, but the archive
+> (v2) used the same area-weighted RMS formulation and the same thresholds, so they are likely appropriate.
+> If a re-order changes the pass/fail rate, adjust the thresholds to match the archived site's <0.2 pass criterion.

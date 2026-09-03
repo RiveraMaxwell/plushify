@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { calculateStretch, type ImportDiagnostics } from '../../../geometry/obj'
 import { buildMirrorEdgeMap } from '../../../geometry/mirror'
 import { shortestMeshEdgePath } from '../../../geometry/seamPath'
 import { applyKnifeStroke, reflectSurfacePoint, type SurfacePoint } from '../../../geometry/knifeCut'
@@ -36,7 +35,6 @@ export function useCutToolController(project: StudioDocument | null | undefined,
   const model = draft?.model
   const changed = Boolean(draft && savedDraft && (draft.edges.join('|') !== savedDraft.edges.join('|') || draft.model !== savedDraft.model))
   const mirrorMap = useMemo(() => active && mirrorEnabled && model ? buildMirrorEdgeMap(model) : undefined, [active, mirrorEnabled, model])
-  const stretchDiagnostics = useMemo<ImportDiagnostics['stretch'] | undefined>(() => active && model ? calculateStretch(model.vertices, model.uvs, model.faces) : undefined, [active, model])
   const pathPreviewEdges = pathStartVertex !== undefined && pathHoverVertex !== undefined && model ? shortestMeshEdgePath(model, pathStartVertex, pathHoverVertex) : undefined
   const pathPreviewRemove = Boolean(pathPreviewEdges?.length && draft && pathPreviewEdges.every((edge) => draft.edges.includes(edge)))
   const knifeSegment = knifeStart && knifeHover ? [knifeStart.position, knifeHover] as [Vec3, Vec3] : undefined
@@ -132,5 +130,5 @@ export function useCutToolController(project: StudioDocument | null | undefined,
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'The pattern could not be rebuilt.') } finally { setApplying(false) }
   }
 
-  return { savedEdges, draft, changed, canUndo: historyIndex > 0, canRedo: historyIndex < history.length - 1, applying, error, mirrorEnabled, setMirrorEnabled, mirrorMap, pathStartVertex, pathStatus, pathPreviewEdges, pathPreviewRemove, stretchDiagnostics, playAnimation, setPlayAnimation, unfoldTrigger, knifeEnabled, toggleKnife, knifePending: knifeStart !== undefined, knifeSegment, autoSeam, setAutoSeam, confirmKnife, hoverKnife: setKnifeHover, choosePathVertex, setPathHoverVertex, cancelPath, reset, apply, undo: () => setHistoryIndex((index) => Math.max(0, index - 1)), redo: () => setHistoryIndex((index) => Math.min(history.length - 1, index + 1)) }
+  return { savedEdges, draft, changed, canUndo: historyIndex > 0, canRedo: historyIndex < history.length - 1, applying, error, mirrorEnabled, setMirrorEnabled, mirrorMap, pathStartVertex, pathStatus, pathPreviewEdges, pathPreviewRemove, playAnimation, setPlayAnimation, unfoldTrigger, knifeEnabled, toggleKnife, knifePending: knifeStart !== undefined, knifeSegment, autoSeam, setAutoSeam, confirmKnife, hoverKnife: setKnifeHover, choosePathVertex, setPathHoverVertex, cancelPath, reset, apply, undo: () => setHistoryIndex((index) => Math.max(0, index - 1)), redo: () => setHistoryIndex((index) => Math.min(history.length - 1, index + 1)) }
 }

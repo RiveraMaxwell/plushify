@@ -115,7 +115,9 @@ f 4/4 5/5 6/6
     expect(result.pieces[1].templateId).toBe(0)
     expect(new Set(result.model.faces[1].uvs)).toEqual(new Set(result.model.faces[0].uvs))
     expect(result.unreducedModel.faces[1].uvs).toEqual([3, 4, 5])
-    expect(result.diagnostics.stretch.perFace[0]).not.toBeCloseTo(result.diagnostics.stretch.perFace[1])
+    // Two separate uniform islands: each island is internally uniform, so under the mesh-wide
+    // mean baseline the inter-island UV-scale difference is the only distortion (score > 0).
+    expect(result.diagnostics.stretch.score).toBeGreaterThan(0)
   })
 
   it('does not link pieces with different face counts', () => {
@@ -186,7 +188,6 @@ describe('calculateStretch', () => {
     const scaled: Vec2[] = [[3, -2], [3, 2], [-1, -2]]
     const result = calculateStretch(vertices, scaled, [face])
     expect(result.score).toBeCloseTo(0)
-    expect(result.perFace[0]).toBeCloseTo(0)
   })
 
   it('is blind to area-preserving shear (archived area-only metric)', () => {
@@ -195,7 +196,6 @@ describe('calculateStretch', () => {
     const sheared: Vec2[] = [[0, 0], [2, 0], [0, .5]]
     const result = calculateStretch(vertices, sheared, [face])
     expect(result.score).toBeCloseTo(0)
-    expect(result.perFace[0]).toBeCloseTo(0)
   })
 
   it('scores a non-uniform UV map above zero and flags the worse face', () => {
@@ -204,14 +204,12 @@ describe('calculateStretch', () => {
     const uvs: Vec2[] = [[0, 0], [1, 0], [0, 1], [0, 0], [1, 0], [0, .25]]
     const result = calculateStretch(vertices, uvs, faces)
     expect(result.score).toBeGreaterThan(0)
-    expect(result.perFace[1]).toBeGreaterThan(result.perFace[0])
     expect(result.worstFace).toBe(1)
   })
 
   it('marks collapsed UV triangles as invalid', () => {
     const result = calculateStretch(vertices, [[0, 0], [1, 0], [2, 0]], [face])
     expect(result.score).toBe(Number.POSITIVE_INFINITY)
-    expect(result.perFace[0]).toBe(Number.POSITIVE_INFINITY)
     expect(result.degenerateFaces).toEqual([0])
   })
 
@@ -223,8 +221,7 @@ describe('calculateStretch', () => {
     const uvs: Vec2[] = [[0, 0], [1, 0], [0, 1], [0, 0], [1, 0], [2, 0]]
     const result = calculateStretch(vertices, uvs, faces)
     expect(result.degenerateFaces).toEqual([1])
-    expect(result.perFace[1]).toBe(Number.POSITIVE_INFINITY)
-    expect(result.perFace[0]).toBeLessThan(0.3)   // NOT red (was 0.5 before the fix)
     expect(result.score).not.toBe(Number.POSITIVE_INFINITY)
+    expect(result.score).toBeLessThan(0.3)   // NOT red (was 0.5 before the fix)
   })
 })

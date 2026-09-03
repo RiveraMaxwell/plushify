@@ -16,17 +16,22 @@ function model(uvs: Vec2[]): ProjectModel {
 
 describe('computePieceInfoLabels', () => {
   it('sizes a label at 20% of the piece smaller UV side and centers it on the bbox', () => {
-    // A single square piece spanning UV x:[0,0.6], y:[0,0.8] on a 2048 canvas.
+    // A single piece spanning UV x:[0,0.6], y:[0,0.8] on a 2048 canvas (taller than wide).
     const uvs: Vec2[] = [[0, 0], [0.6, 0], [0, 0.8], [0.6, 0], [0, 0.8], [0.6, 0.8]]
     const pattern: PatternPiece[] = [{ id: 0, displayId: 3, name: 'Ear', faceIds: [0, 1], colorId: 'fabric-1', rotation: 0 }]
     const size = 2048
     const [label] = computePieceInfoLabels(model(uvs), pattern, 'id', size)
     expect(label.text).toBe('#3')
     expect(label.fontSize).toBeCloseTo(0.2 * 0.6 * size, 0)
-    // Font is 20% now, so the pill is smaller and fits entirely inside a square piece.
+    // Print-style anchor: the label sits on the largest inscribed circle (x centred,
+    // y at the eroded-vertex anchor inside the piece), and the pill fits fully inside.
     expect(label.cx).toBeCloseTo(0.3 * size, 0)
-    expect(label.cy).toBeCloseTo((1 - 0.4) * size, 0)
-    expect(label.rotation).toBe(0)
+    expect(label.cy).toBeGreaterThan(0.5 * size - 1)
+    expect(label.cy).toBeLessThan(0.75 * size + 1)
+    expect(label.cy - label.pillH / 2).toBeGreaterThanOrEqual((1 - 0.8) * size)
+    expect(label.cy + label.pillH / 2).toBeLessThanOrEqual(size)
+    // Piece is taller than wide → label follows the dominant (vertical) axis.
+    expect(label.rotation).toBe(90)
   })
 
   it('omits pieces whose 20% font size is below the legibility floor', () => {
@@ -68,19 +73,23 @@ describe('computePieceInfoLabels', () => {
   })
 
   it('moves the label fully inside the piece when the bbox center is in an empty notch', () => {
-    // L-shaped piece: footprint is two rectangles (left column + bottom row), bbox center is in the empty top-right notch.
+    // L-shaped piece (conforming triangulation, like real meshes): footprint is the
+    // left column + bottom row; the bbox center sits in the empty top-right notch.
     // Canvas flip maps the L to the BOTTOM of the canvas:
     //   left column  x[0,     0.4S] y[0.2S, S]
     //   bottom row   x[0.4S,  S]    y[0.6S, S]   (notch = x[0.4S,S] × y[0.2S,0.6S])
     const uvs: Vec2[] = [
-      // left column [0,0]-[0.4,0.8]
-      [0, 0], [0.4, 0], [0, 0.8],
-      [0.4, 0], [0, 0.8], [0.4, 0.8],
+      // left column lower quad [0,0]-[0.4,0.4]
+      [0, 0], [0.4, 0], [0.4, 0.4],
+      [0, 0], [0.4, 0.4], [0, 0.4],
+      // left column upper quad [0,0.4]-[0.4,0.8]
+      [0, 0.4], [0.4, 0.4], [0.4, 0.8],
+      [0, 0.4], [0.4, 0.8], [0, 0.8],
       // bottom row [0.4,0]-[1.0,0.4]
-      [0.4, 0], [1.0, 0], [0.4, 0.4],
-      [1.0, 0], [0.4, 0.4], [1.0, 0.4],
+      [0.4, 0], [1.0, 0], [1.0, 0.4],
+      [0.4, 0], [1.0, 0.4], [0.4, 0.4],
     ]
-    const pattern: PatternPiece[] = [{ id: 0, displayId: 1, name: 'L', faceIds: [0, 1, 2, 3], colorId: 'fabric-1', rotation: 0 }]
+    const pattern: PatternPiece[] = [{ id: 0, displayId: 1, name: 'L', faceIds: [0, 1, 2, 3, 4, 5], colorId: 'fabric-1', rotation: 0 }]
     const size = 2048
     const [label] = computePieceInfoLabels(model(uvs), pattern, 'name', size)
     const { cx, cy, pillW, pillH } = label
@@ -93,6 +102,55 @@ describe('computePieceInfoLabels', () => {
       [cx - pillW / 2, cy - pillH / 2], [cx + pillW / 2, cy - pillH / 2],
       [cx - pillW / 2, cy + pillH / 2], [cx + pillW / 2, cy + pillH / 2],
     ]
+    expect(corners.every(([x, y]) => inFootprint(x, y))).toBe(true)
+    // The print-style inscribed-circle anchor sits in the thick bottom-left corner
+    // (not the bbox center in the notch), so the label moves there.
+    expect(cx).toBeLessThan(0.4 * size)
+    expect(cy).toBeGreaterThan(0.6 * size)
+  })
+
+  it('keeps a wide-flat piece label horizontal (dominant axis is 0°)', () => {
+    // UV x:[0,1.0], y:[0,0.15] → aspect 6.7:1, dominant axis horizontal.
+    const uvs: Vec2[] = [[0, 0], [1.0, 0], [0, 0.15], [1.0, 0], [0, 0.15], [1.0, 0.15]]
+    const pattern: PatternPiece[] = [{ id: 0, displayId: 1, name: 'Wide', faceIds: [0, 1], colorId: 'fabric-1', rotation: 0 }]
+    const [label] = computePieceInfoLabels(model(uvs), pattern, 'name', 2048)
+    expect(label.rotation).toBe(0)
+  })
+
+  it('rotates a diagonal bar label to its principal axis (~135°, non right-angle)', () => {
+    // A 45° UV bar becomes ~135° in flipped canvas space. Its bbox is a big rotated
+    // square, so axis-aligned pills (0/90/180/270) would scrub most of the label over
+    // the empty corners; the search must pick the bar's own arbitrary angle.
+    const S = 2048
+    const L = 0.4, W = 0.12, c = Math.SQRT1_2 // half-length, half-thickness, cos45
+    const C: Vec2 = [0.5, 0.5]
+    const u: Vec2 = [c, c], n: Vec2 = [-c, c]
+    const P = (s1: number, s2: number): Vec2 => [
+      C[0] + s1 * L * u[0] + s2 * W * n[0],
+      C[1] + s1 * L * u[1] + s2 * W * n[1],
+    ]
+    const uvCorners: Vec2[] = [P(1, 1), P(1, -1), P(-1, -1), P(-1, 1)]
+    const uvs: Vec2[] = [uvCorners[0], uvCorners[1], uvCorners[2], uvCorners[0], uvCorners[2], uvCorners[3]]
+    const pattern: PatternPiece[] = [{ id: 0, displayId: 1, name: 'Strip', faceIds: [0, 1], colorId: 'fabric-1', rotation: 0 }]
+    const [label] = computePieceInfoLabels(model(uvs), pattern, 'name', S)
+    // Same line as 135° (the tie-break may return 315 = −45°); assert the axis, not the direction.
+    expect(label.rotation % 180).toBeCloseTo(135, -1) // within ~5°, and clearly arbitrary
+
+    // Every rotated corner must land inside the flipped bar footprint.
+    const flipped = uvCorners.map(([x, y]) => [x * S, (1 - y) * S] as Vec2)
+    const inTri = (px: number, py: number, a: Vec2, b: Vec2, cr: Vec2) => {
+      const s1 = (px - a[0]) * (b[1] - a[1]) - (py - a[1]) * (b[0] - a[0])
+      const s2 = (px - b[0]) * (cr[1] - b[1]) - (py - b[1]) * (cr[0] - b[0])
+      const s3 = (px - cr[0]) * (a[1] - cr[1]) - (py - cr[1]) * (a[0] - cr[0])
+      return !((s1 < 0 || s2 < 0 || s3 < 0) && (s1 > 0 || s2 > 0 || s3 > 0))
+    }
+    const [f0, f1, f2, f3] = flipped
+    const inFootprint = (x: number, y: number) => inTri(x, y, f0, f1, f2) || inTri(x, y, f0, f2, f3)
+    const rad = label.rotation * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad)
+    const corners: [number, number][] = [
+      [-label.pillW / 2, -label.pillH / 2], [label.pillW / 2, -label.pillH / 2],
+      [-label.pillW / 2, label.pillH / 2], [label.pillW / 2, label.pillH / 2],
+    ].map(([u, v]) => [label.cx + u * cos - v * sin, label.cy + u * sin + v * cos] as [number, number])
     expect(corners.every(([x, y]) => inFootprint(x, y))).toBe(true)
   })
 })

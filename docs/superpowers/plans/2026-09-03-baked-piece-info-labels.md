@@ -36,6 +36,29 @@ User feedback after the 40% bake landed:
 - **Interface:** `PieceInfoLabel` gained `rotation` (+ keeps `pillW`/`pillH` so the bake uses the exact dims the search planned with).
 - **Tests:** updated 0.4→0.2; added: tall-narrow → 90° rotation; L-shaped piece (bbox center in the empty notch) → label moves fully inside the footprint.
 
+## Design change 2 (2026-09-03): print-parity anchor + arbitrary-angle rotation
+
+Follow-up user request: allow 180°/arbitrary-angle rotations, and reuse the print
+layout's `print-piece-label` positioning (largest inscribed circle) for the baked ID label.
+
+- **Position:** `findPlacement` now anchors at `largestInscribedCircle` reused from
+  `features/print/printLayout` (the exact code that positions print labels): the piece's
+  outer boundary loop is extracted from the triangle union (`trianglesOutline`, boundary-edge
+  chaining with a visited-vertex guard so degenerate graphs terminate), and the label prefers
+  that anchor; the bbox grid search remains as fallback, ranked by distance to the anchor.
+- **Rotation:** candidates are {0°, 90°, 180°, 270°} plus the piece's dominant-axis angle
+  (PCA of the outline vertices, `dominantAngle`; axis-symmetric pieces stay at 0°). Ranking:
+  distance to anchor → alignment with the dominant axis → smallest unsigned angle. A piece
+  UV'd diagonally gets a diagonal label; the bake already renders any angle via `ctx.rotate`.
+- **Root-cause fix in `clipperOffset.ts`:** clipper-lib's Chrome UA path truncates with a
+  32-bit `~~` (`Cast_Int64`), overflowing at ~2³¹ with SCALE=1e6 coordinates and hanging
+  `ClipperOffset` forever (this is why the print tests never ran under vitest/jsdom). The
+  wrapper now forces the safe floor/ceil cast, unblocking `printLayout.test.ts` (13 tests)
+  and every other clipper caller.
+- **Tests:** 8 total — updated anchor expectations (LIC anchor ≠ bbox center), L-shape fixture
+  made conforming, new: wide-flat stays horizontal; diagonal bar label follows its principal
+  axis (~135°/315°) with all rotated corners inside the footprint.
+
 ## Mechanics
 
 ### 1. Pure geometry helper — `computePieceInfoLabels(model, pieces, mode)`

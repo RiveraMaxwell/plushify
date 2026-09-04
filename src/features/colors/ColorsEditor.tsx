@@ -1,16 +1,25 @@
 import { useEffect, useRef } from 'react'
-import type { FabricColor } from '../../types/project'
+import { DEFAULT_FUR_SETTINGS } from './furPreview'
+import type { FabricColor, FabricFurSettings } from '../../types/project'
 
 interface ColorsEditorProps {
   colors: FabricColor[]
   activeColorId?: string
+  furEditing?: boolean
   onActivate: (colorId?: string) => void
   onAdd: () => void
-  onChange: (colorId: string, changes: Partial<Pick<FabricColor, 'name' | 'value'>>) => void
+  onChange: (colorId: string, changes: Partial<Omit<FabricColor, 'id'>>) => void
   onRemove: (colorId: string) => void
 }
 
-export function ColorsEditor({ colors, activeColorId, onActivate, onAdd, onChange, onRemove }: ColorsEditorProps) {
+const FUR_SLIDERS: Array<[label: string, key: keyof FabricFurSettings, min: number, max: number, step: number, format: (value: number) => string]> = [
+  ['Pile length', 'pileLengthCm', 0, 1.6, 0.1, (value) => `${value}cm`],
+  ['Density', 'density', 0, 100, 1, (value) => `${value}%`],
+  ['Structure', 'structure', -2, 2, 0.1, (value) => `${value}`],
+  ['Bend', 'bendDeg', 0, 90, 1, (value) => `${value}°`],
+]
+
+export function ColorsEditor({ colors, activeColorId, furEditing, onActivate, onAdd, onChange, onRemove }: ColorsEditorProps) {
   const pendingColor = useRef<{ colorId: string; value: string } | undefined>(undefined)
   const frame = useRef<ReturnType<typeof requestAnimationFrame> | undefined>(undefined)
 
@@ -37,6 +46,16 @@ export function ColorsEditor({ colors, activeColorId, onActivate, onAdd, onChang
         <input className="fabric-name" aria-label={`Fabric ${index + 1} name`} value={fabric.name} onChange={(event) => onChange(fabric.id, { name: event.target.value })} />
         <button className="fabric-brush" aria-pressed={fabric.id === activeColorId} aria-label={`Paint with ${fabric.name}`} title={`Paint with ${fabric.name}`} onClick={() => onActivate(fabric.id === activeColorId ? undefined : fabric.id)}><PaintbrushIcon /></button>
         <button className="fabric-remove" aria-label={`Remove ${fabric.name}`} title={colors.length === 1 ? 'The final fabric cannot be removed' : `Remove ${fabric.name}`} disabled={colors.length === 1} onClick={() => onRemove(fabric.id)}>×</button>
+        {furEditing && (() => { const fur = fabric.fur ?? DEFAULT_FUR_SETTINGS; return <div className="fabric-fur">
+          {FUR_SLIDERS.map(([label, key, min, max, step, format]) => (
+            <label key={key} className="fabric-fur-row">
+              <span>{label}</span>
+              <input type="range" min={min} max={max} step={step} value={fur[key]} aria-label={label}
+                onInput={(event) => onChange(fabric.id, { fur: { ...fur, [key]: Number(event.currentTarget.value) } })} />
+              <output>{format(fur[key])}</output>
+            </label>
+          ))}
+        </div> })()}
       </article>)}
     </div>
     <button className="add-fabric" onClick={onAdd}><span>+</span> Add fabric</button>

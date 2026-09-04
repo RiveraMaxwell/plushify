@@ -1,6 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ColorsEditor } from './ColorsEditor'
 
 const colors = [
@@ -9,6 +9,8 @@ const colors = [
 ]
 
 describe('ColorsEditor', () => {
+  afterEach(cleanup)
+
   it('activates a brush and edits a fabric name', async () => {
     const onActivate = vi.fn(), onChange = vi.fn()
     render(<ColorsEditor colors={colors} onActivate={onActivate} onChange={onChange} onAdd={vi.fn()} onRemove={vi.fn()} />)
@@ -33,5 +35,19 @@ describe('ColorsEditor', () => {
   it('protects the final fabric from removal', () => {
     const view = render(<ColorsEditor colors={[colors[0]]} onActivate={vi.fn()} onChange={vi.fn()} onAdd={vi.fn()} onRemove={vi.fn()} />)
     expect(view.container.querySelector('.fabric-remove')).toBeDisabled()
+  })
+
+  it('hides fur sliders unless fur editing is enabled', () => {
+    render(<ColorsEditor colors={colors} onActivate={vi.fn()} onChange={vi.fn()} onAdd={vi.fn()} onRemove={vi.fn()} />)
+    expect(screen.queryByRole('slider', { name: 'Pile length' })).toBeNull()
+  })
+
+  it('shows reference-default fur values and edits pile length', () => {
+    const onChange = vi.fn()
+    render(<ColorsEditor colors={colors} onActivate={vi.fn()} onChange={onChange} onAdd={vi.fn()} onRemove={vi.fn()} furEditing />)
+    const slider = screen.getAllByRole('slider', { name: 'Pile length' })[0]
+    expect(slider).toHaveValue('0')
+    fireEvent.input(slider, { target: { value: '0.5' } })
+    expect(onChange).toHaveBeenCalledWith('fabric-1', { fur: { pileLengthCm: 0.5, density: 75, structure: 0, bendDeg: 45 } })
   })
 })

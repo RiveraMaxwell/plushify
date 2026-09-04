@@ -4,6 +4,8 @@ import { type AdvancedPrintSettings, type PrintLinePattern, type PrintLineSettin
 import { dimensionsFromFrameScale } from '../size/sizeMath'
 import { calibrationCorrection } from './printCalibration'
 import { compileProduction } from './productionCompiler'
+import { seamMarkSvg } from './seamMarks'
+import type { SeamMark } from './seamMarks'
 import { createFullPatternLayout, createPrintLayout, DIRECTION_ARROW, labelNameHalfWidth, labelTransform, PAPER_SIZES, resolvedPrintSettings, type FullPatternLayout, type PaperSize, type PrintPage, type PrintPiece, type ProductionDocument } from './printLayout'
 
 import { ModelSnapshot } from '../preview/ModelSnapshot'
@@ -274,7 +276,7 @@ function Cover({ project, width, height, modelImage }: { project: ProductionDocu
   const finishedHeight = dimensionsFromFrameScale(project.sourceMesh.model, { modelToPhysicalScale: project.sourceMesh.modelToPhysicalScale }, project.sourceMesh.coordinateFrame).height
   return <article className={`print-sheet cover-sheet${modelImage ? ' has-model' : ''}`} style={sheetStyle(width, height)}>
     <div className="cover-top">
-      <div className="cover-text"><span>RIVERIFY / SEWING PATTERN</span><h1>{project.name}</h1><div className="cover-rule" /><p>{round(finishedHeight)} cm finished height</p><dl><div><dt>Pattern pieces</dt><dd>{project.pieceSet.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false).length}</dd></div><div><dt>Seam allowance</dt><dd>{project.productionProfile.allowanceMm} mm</dd></div></dl></div>
+      <div className="cover-text"><span>RIVERIFY / SEWING PATTERN</span><h1>{project.name}</h1><p>{round(finishedHeight)} cm finished height</p><dl><div><dt>Pattern pieces</dt><dd>{project.pieceSet.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false).length}</dd></div><div><dt>Seam allowance</dt><dd>{project.productionProfile.allowanceMm} mm</dd></div></dl></div>
       <div className="cover-calibration"><div className="cover-calibration-square" /><span>5 × 5 cm</span></div>
     </div>
     {modelImage && <img className="cover-model-image" src={modelImage} alt={`3D preview of ${project.name}`} />}
@@ -282,6 +284,20 @@ function Cover({ project, width, height, modelImage }: { project: ProductionDocu
 
 }
 
+
+function SeamMarks({ marks }: { marks: SeamMark[] }) {
+  if (!marks.length) return null
+  return <g className="print-seam-marks">
+    {marks.map((mark, idx) => {
+      const hasTick = mark.tickX1 !== mark.x || mark.tickY1 !== mark.y
+      return <g key={`sm-${idx}`}>
+        <circle cx={mark.x} cy={mark.y} r="0.1" fill="black" className="print-cut-dot" />
+        {hasTick && <line x1={mark.tickX1} y1={mark.tickY1} x2={mark.tickX2} y2={mark.tickY2} stroke="#666" strokeWidth="0.04" className="print-cut-tick" />}
+        {mark.label && <text x={mark.x} y={mark.y} transform={`rotate(${Math.atan2(mark.tickY2 - mark.y, mark.tickX2 - mark.x) * 180 / Math.PI} ${mark.x} ${mark.y})`} fontSize="0.35" textAnchor="middle" dominantBaseline="hanging" dy="0.1" fill="#171917" className="print-seam-label">{mark.label}</text>}
+      </g>
+    })}
+  </g>
+}
 
 function PatternPage({ page, width, height, settings }: { page: PrintPage; width: number; height: number; settings: AdvancedPrintSettings }) {
   const clipId = `print-page-${page.index}`, margin = settings.marginMm / 10
@@ -301,6 +317,7 @@ function PatternPage({ page, width, height, settings }: { page: PrintPage; width
         </g>
         <g className="print-direction-arrow" transform={labelTransform(piece, settings)}><DirectionArrow piece={piece} /></g>
       </>}
+      <SeamMarks marks={piece.seamMarks} />
     </g>)}
 </g>
     {page.tile && <TileGuides tile={page.tile} width={width} height={height} margin={margin} overlap={settings.tileOverlapMm / 10} />}
@@ -407,7 +424,7 @@ function CalibrationPage({ width, height, margin }: { width: number; height: num
 
 function svgStyles(settings: AdvancedPrintSettings): string {
   const rule = (line: PrintLineSettings) => `stroke:${line.color};stroke-width:${line.widthMm / 10};stroke-dasharray:${dash(line)}`
-  return `.print-cut-line{fill:none;${rule(settings.cutLine)};stroke-linejoin:round}.print-seam-line{fill:none;${rule(settings.stitchLine)};stroke-linejoin:round}.piece-swatch{stroke:#111;stroke-width:.025}.print-piece-name{fill:#171917;text-anchor:middle;font:700 .28px monospace}.print-piece-name tspan+tspan{font-size:.21px;fill:#555}.calibration line{stroke:#111;stroke-width:.035}.calibration text{fill:#333;font:700 .2px monospace;text-anchor:middle}.color-guide-text{fill:#333;font:700 .2px monospace;text-anchor:middle}.tile-guides line{${rule(settings.tileLine)}}.tile-guides text{fill:#b34732;font:700 .17px monospace;text-anchor:middle}`
+  return `.print-cut-line{fill:none;${rule(settings.cutLine)};stroke-linejoin:round}.print-seam-line{fill:none;${rule(settings.stitchLine)};stroke-linejoin:round}.piece-swatch{stroke:#111;stroke-width:.025}.print-piece-name{fill:#171917;text-anchor:middle;font:700 .28px monospace}.print-piece-name tspan+tspan{font-size:.21px;fill:#555}.calibration line{stroke:#111;stroke-width:.035}.calibration text{fill:#333;font:700 .2px monospace;text-anchor:middle}.color-guide-text{fill:#333;font:700 .2px monospace;text-anchor:middle}.tile-guides line{${rule(settings.tileLine)}}.tile-guides text{fill:#b34732;font:700 .17px monospace;text-anchor:middle}.print-cut-dot{vector-effect:non-scaling-stroke}.print-cut-tick{vector-effect:non-scaling-stroke}.print-seam-label{font-family:'DM Mono',monospace;user-select:none;pointer-events:none}`
 }
 
 function downloadFullPatternSvg(layout: FullPatternLayout, settings: AdvancedPrintSettings, fileName: string) {
@@ -456,6 +473,12 @@ function createSvgPiece(namespace: string, piece: PrintPiece, x: number, y: numb
     labelGroup.append(label)
     group.append(labelGroup)
     if (arrow) group.append(directionGroup)
+  }
+  if (piece.seamMarks?.length) {
+    const seamGroup = document.createElementNS(namespace, 'g')
+    seamGroup.setAttribute('class', 'print-seam-marks')
+    seamMarkSvg(piece.seamMarks, namespace).forEach((el) => seamGroup.append(el))
+    group.append(seamGroup)
   }
   return group
 }

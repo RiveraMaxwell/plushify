@@ -1,6 +1,7 @@
 import { patternScaleFromCalibration } from '../size/sizeMath'
 import { DEFAULT_ADVANCED_PRINT_SETTINGS, pieceCopyPlan, type AdvancedPrintSettings, type MaterialPlan, type PatternPiece, type ProductionProfile, type SourceMesh, type Vec2 } from '../../types/project'
 import { offsetClosedPolygon } from './clipperOffset'
+import { getConnectedPatterns, computeSeamMarks, type SeamMark } from './seamMarks'
 
 export const PAPER_SIZES = { A4: [21, 29.7], A3: [29.7, 42], Letter: [21.59, 27.94], Legal: [21.59, 35.56] } as const
 export const PRINT_MARGIN_CM = 0.8
@@ -11,7 +12,7 @@ const FULL_PATTERN_FOOTER_CM = 1.5
 const FULL_PATTERN_GAP_CM = 0.5
 
 export type PaperSize = keyof typeof PAPER_SIZES
-export type PrintPiece = { id: number; displayId: number; name: string; copyPlan: string; copies: number; flippedCopies: number; color: string; fabricNumber: number; fabricName: string; seamPaths: string[]; cutPaths: string[]; width: number; height: number; labelAnchor: Vec2; labelRadius: number; directionAngle?: number; directionType?: 'stretch' | 'nap' }
+export type PrintPiece = { id: number; displayId: number; name: string; copyPlan: string; copies: number; flippedCopies: number; color: string; fabricNumber: number; fabricName: string; seamPaths: string[]; cutPaths: string[]; width: number; height: number; labelAnchor: Vec2; labelRadius: number; seamMarks: SeamMark[]; directionAngle?: number; directionType?: 'stretch' | 'nap' }
 
 export type PrintPlacement = { piece: PrintPiece; x: number; y: number }
 export type PrintPage = { index: number; placements: PrintPlacement[]; tile?: { column: number; columns: number; row: number; rows: number } }
@@ -44,7 +45,8 @@ export function createPrintLayout(project: ProductionDocument, paperName: PaperS
   const usableWidth = width - margin * 2, usableHeight = height - margin * 2
   const correction = settings.scaleCorrectionPercent / 100
   const scale = patternScaleFromCalibration(project.sourceMesh.model, { modelToPhysicalScale: documentScale(project) }) * correction, allowance = Math.max(0, allowanceMm(project)) / 10 * correction
-  const pieces = project.pieceSet.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false).flatMap((piece) => buildPiece(project, piece, scale, allowance))
+  const getConnected = getConnectedPatterns(project.sourceMesh.model.faces, project.pieceSet.pieces)
+  const pieces = project.pieceSet.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false).flatMap((piece) => buildPiece(project, piece, scale, allowance, getConnected))
   const pages: PrintPage[] = []
   let placements: PrintPlacement[] = [], x = margin, y = margin, rowHeight = 0
   const pushPage = () => { if (placements.length) pages.push({ index: pages.length + 1, placements }); placements = []; x = margin; y = margin; rowHeight = 0 }
@@ -69,9 +71,10 @@ export function createFullPatternLayout(project: ProductionDocument): FullPatter
   const correction = resolvedPrintSettings(project.productionProfile).scaleCorrectionPercent / 100
   const scale = patternScaleFromCalibration(project.sourceMesh.model, { modelToPhysicalScale: documentScale(project) }) * correction
   const allowance = Math.max(0, allowanceMm(project)) / 10 * correction
+  const getConnected = getConnectedPatterns(project.sourceMesh.model.faces, project.pieceSet.pieces)
   const pieces = project.pieceSet.pieces
     .filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false)
-    .flatMap((piece) => buildPiece(project, piece, scale, allowance))
+    .flatMap((piece) => buildPiece(project, piece, scale, allowance, getConnected))
     .sort((a, b) => Math.max(b.width, b.height) - Math.max(a.width, a.height))
 
   if (!pieces.length) return { width: 7, height: FULL_PATTERN_FOOTER_CM + FULL_PATTERN_MARGIN_CM * 2, placements: [] }
@@ -101,11 +104,11 @@ export function createFullPatternLayout(project: ProductionDocument): FullPatter
   }
 }
 
-function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: number, allowance: number): PrintPiece[] {
+function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: number, allowance: number, getConnected: (uvIdx: number) => number[]): PrintPiece[] {
   const loops = boundaryLoops(project, piece)
   if (!loops.length) return []
   const angle = piece.rotation || 0
-  let seamLoops = loops.map((loop) => loop.map(([x, y]) => rotate([x, -y], angle)))
+  let seamLoops = loops.map((loop) => loop.map(({ point }) => rotate([point[0], -point[1]], angle)))
   const minX = Math.min(...seamLoops.flatMap((loop) => loop.map((point) => point[0]))), minY = Math.min(...seamLoops.flatMap((loop) => loop.map((point) => point[1])))
   seamLoops = seamLoops.map((loop) => loop.map(([x, y]) => [(x - minX) * scale, (y - minY) * scale] as Vec2))
   const outerIndex = seamLoops.reduce((best, loop, index) => Math.abs(signedArea(loop)) > Math.abs(signedArea(seamLoops[best])) ? index : best, 0)
@@ -117,11 +120,18 @@ function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: num
   let width = Math.max(...translated.map((point) => point[0])), height = Math.max(...translated.map((point) => point[1]))
   let turned = false
   if (width > height) { const turn = (loop: Vec2[]) => loop.map(([x, y]) => [height - y, x] as Vec2); seamLoops = seamLoops.map(turn); cutLoops = cutLoops.map(turn); [width, height] = [height, width]; turned = true }
+  const getR = getConnected
+  const pieceDisplayIds = project.pieceSet.pieces.map((p) => String(p.displayId))
+  const seamMarks = computeSeamMarks(
+    loops.map((loop, li) => loop.map((v, vi) => ({ idx: v.idx, point: seamLoops[li][vi] }))),
+    getR, allowance, 0, 0,
+    piece.name || `Piece ${piece.displayId}`, pieceDisplayIds,
+  )
   const copyPlan = pieceCopyPlan(project.pieceSet.pieces, piece.id)
   const fabricIndex = project.materialPlan.fabrics.findIndex((color) => color.id === piece.colorId)
   const fabric = fabricIndex >= 0 ? project.materialPlan.fabrics[fabricIndex] : undefined
   const { anchor: labelAnchor, radius: labelRadius } = largestInscribedCircle(cutLoops[outerIndex] ?? cutLoops[0] ?? [], width, height)
-  return [{ id: piece.id, displayId: piece.displayId, name: piece.name || `Piece ${piece.displayId}`, copyPlan: copyPlan.label, copies: copyPlan.copies, flippedCopies: copyPlan.flippedCopies, color: fabric?.value ?? '#ddd', fabricNumber: fabricIndex + 1, fabricName: fabric?.name ?? '', seamPaths: seamLoops.map(svgPath), cutPaths: cutLoops.map(svgPath), width, height, labelAnchor, labelRadius, directionAngle: directionAngle(piece.direction, angle, turned), directionType: piece.direction ? (piece.directionType ?? 'nap') : undefined }]
+  return [{ id: piece.id, displayId: piece.displayId, name: piece.name || `Piece ${piece.displayId}`, copyPlan: copyPlan.label, copies: copyPlan.copies, flippedCopies: copyPlan.flippedCopies, color: fabric?.value ?? '#ddd', fabricNumber: fabricIndex + 1, fabricName: fabric?.name ?? '', seamPaths: seamLoops.map(svgPath), cutPaths: cutLoops.map(svgPath), width, height, labelAnchor, labelRadius, seamMarks, directionAngle: directionAngle(piece.direction, angle, turned), directionType: piece.direction ? (piece.directionType ?? 'nap') : undefined }]
 }
 
 /**
@@ -225,14 +235,14 @@ export function offsetPolygon(points: Vec2[], distance: number): Vec2[] {
   return offsetClosedPolygon(points, distance)
 }
 
-export function boundaryLoops(project: ProductionDocument, piece: PatternPiece): Vec2[][] {
+export function boundaryLoops(project: ProductionDocument, piece: PatternPiece): { idx: number; point: Vec2 }[][] {
   const edges: [number, number][] = []
   piece.faceIds.forEach((id) => { const face = project.sourceMesh.model.faces[id]; if (!face) return; for (let edge = 0; edge < 3; edge++) if (face.seamMask & (1 << edge)) edges.push([face.uvs[edge], face.uvs[(edge + 1) % 3]]) })
-  const loops: Vec2[][] = []
+  const loops: { idx: number; point: Vec2 }[][] = []
   while (edges.length) {
     const [start, next] = edges.shift()!, ids = [start, next]
     while (ids.at(-1) !== start) { const end = ids.at(-1)!, index = edges.findIndex(([a, b]) => a === end || b === end); if (index < 0) break; const [a, b] = edges.splice(index, 1)[0]; ids.push(a === end ? b : a) }
-    if (ids.at(-1) === start && ids.length > 3) loops.push(ids.slice(0, -1).map((id) => project.sourceMesh.model.uvs[id]))
+    if (ids.at(-1) === start && ids.length > 3) loops.push(ids.slice(0, -1).map((id) => ({ idx: id, point: project.sourceMesh.model.uvs[id] })))
   }
   return loops
 }

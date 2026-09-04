@@ -86,7 +86,11 @@ export interface SourceMesh {
 
 export interface CutGraph { edges: string[] }
 export interface PieceSet { pieces: PatternPiece[] }
-export interface MaterialPlan { fabrics: FabricColor[] }
+export interface MaterialPlan {
+  fabrics: FabricColor[]
+  /** When false, painting targets a single piece instead of its whole template family. Missing = true. */
+  symmetricAssignment?: boolean
+}
 export interface DecorationLayer { assets: DecorationAsset[]; elements: DecorationElement[] }
 export type PrintOrientation = 'portrait' | 'landscape'
 export type PrintLinePattern = 'solid' | 'dashed' | 'dotted'
@@ -226,7 +230,7 @@ export function createProject(name: string, model: ProjectModel, pattern: Patter
     },
     cutGraph: { edges: seamEdgesFromModel(model) },
     pieceSet: { pieces: pattern },
-    materialPlan: { fabrics: [{ id: 'fabric-1', name: 'Main fabric', value: '#d96b4f' }] },
+    materialPlan: { fabrics: [{ id: 'fabric-1', name: 'Main fabric', value: '#d96b4f' }], symmetricAssignment: true },
     decorationLayer: { assets: [], elements: [] },
     productionProfile: { allowanceMm: 6, paper: 'A4', advanced: structuredClone(DEFAULT_ADVANCED_PRINT_SETTINGS) },
   }

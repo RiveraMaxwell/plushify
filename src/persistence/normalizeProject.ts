@@ -9,7 +9,7 @@ export function normalizeProject(document: StudioDocument): CurrentStudioDocumen
   const assets = normalizeAssets(decorationLayer.assets)
   return { ...document,
     sourceMesh: { model, coordinateFrame: normalizeFrame(sourceMesh.coordinateFrame), modelToPhysicalScale: positiveNumber(sourceMesh.modelToPhysicalScale) ?? 1, previewOrientation: normalizePreviewOrientation(sourceMesh.previewOrientation) },
-    cutGraph: { edges: normalizeSeamEdges(cutGraph.edges, model) }, pieceSet: { pieces: pattern }, materialPlan: { fabrics: materialPlan.fabrics },
+    cutGraph: { edges: normalizeSeamEdges(cutGraph.edges, model) }, pieceSet: { pieces: pattern }, materialPlan: { fabrics: materialPlan.fabrics, symmetricAssignment: materialPlan.symmetricAssignment !== false },
     decorationLayer: { assets, elements: normalizeInstances(decorationLayer.elements, assets, pattern) },
     productionProfile: { allowanceMm: nonNegativeNumber(productionProfile.allowanceMm) ?? 6, paper: productionProfile.paper ?? 'A4', advanced: normalizeAdvancedPrint(productionProfile.advanced) },
   }

@@ -88,4 +88,13 @@ describe('normalizeProject schema-3 documents', () => {
 
     expect(normalized.pieceSet.pieces.map((piece) => piece.includeInPrint)).toEqual([true, false])
   })
+
+  it('defaults symmetric assignment to enabled', () => {
+    expect(normalizeProject(project).materialPlan.symmetricAssignment).toBe(true)
+  })
+
+  it('preserves an explicit symmetric assignment off', () => {
+    const stored = { ...project, materialPlan: { fabrics: project.materialPlan.fabrics, symmetricAssignment: false } }
+    expect(normalizeProject(stored).materialPlan.symmetricAssignment).toBe(false)
+  })
 })

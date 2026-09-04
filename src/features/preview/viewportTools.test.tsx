@@ -30,9 +30,9 @@ describe('ViewportTool', () => {
 
   it('toggles through its click handler and renders an optional submenu', () => {
     const onClick = vi.fn()
-    render(<ViewportTool icon="◐" label="Stretch heatmap on" active onClick={onClick}><div>modes</div></ViewportTool>)
+    render(<ViewportTool icon="◐" label="Stretch heatmap" active onClick={onClick}><div>modes</div></ViewportTool>)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Stretch heatmap on' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stretch heatmap' }))
     expect(onClick).toHaveBeenCalledOnce()
     expect(screen.getByText('modes')).toBeInTheDocument()
   })
@@ -64,17 +64,23 @@ describe('viewport defaults and layout', () => {
 
   it('drives every moved control through the icon-only ViewportTool', () => {
     const strip = appSource.slice(appSource.indexOf('className="viewport-tools"'))
-    const labels = ['Mirror: ', 'Show info', 'Stretch heatmap ', 'Grid ', 'Dimensions ', 'Rotate mode']
+    const labels = ['Mirror: ', 'Show info', 'Stretch heatmap', 'Grid ', 'Dimensions ', 'Rotate mode']
     labels.forEach((label) => expect(strip).toContain(label))
     expect(strip.match(/<ViewportTool/g)).toHaveLength(labels.length)
   })
 
-  it('keeps the stretch heatmap a single on/off toggle', () => {
-    // One boolean-style toggle instead of two mutually-exclusive variants.
-    expect(appSource).toContain("type ActiveHeatmap = 'none' | 'on'")
-    expect(appSource).toContain("useState<ActiveHeatmap>('none')")
-    expect(appSource).toContain("current === 'on' ? 'none' : 'on'")
+  it('shows a "not available" notice when the archived stretch heatmap is clicked', () => {
+    // The feature was archived: the button stays, but it only opens a notice popup.
+    expect(appSource).toContain("currently heatmap doesn't available")
+    expect(appSource).toContain('setHeatmapNoticeVisible')
+    expect(appSource).not.toContain('ActiveHeatmap')
     expect(appSource).not.toContain('setShowQuality')
+  })
+
+  it('offers the stretch heatmap button only in the Cutter viewport', () => {
+    // Preview gates the button behind an opt-in flag; only the Cutter's viewport passes it.
+    expect(appSource).toContain('{showStretchHeatmap && <ViewportTool')
+    expect(readFileSync(sourcePath(join('features', 'workbench', 'tools', 'CutTool.tsx')), 'utf8')).toContain('showStretchHeatmap')
   })
 
   it('no longer paints the untoggleable CSS grid over the viewport', () => {

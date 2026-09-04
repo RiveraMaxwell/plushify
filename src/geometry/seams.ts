@@ -1,7 +1,6 @@
 import { meshEdgeKey, type DecorationElement, type MeshFace, type PatternPiece, type ProjectModel, type Vec2, type Vec3 } from '../types/project'
 import { classifyMirroredPieces } from './mirror'
 import { findEquivalentPieces } from './pieceEquivalence'
-import { pushLog } from './stretchHeatmapLog'
 
 type EdgeUse = { faceId: number; edge: number }
 type Anchor = { marking: DecorationElement; faceId: number; weights: Vec3 }
@@ -35,37 +34,6 @@ export function rebuildFromSeams(project: SeamRebuildInput, requested: Iterable<
   const anchors = project.markings.flatMap((marking) => markingAnchor(project, marking))
   const reuses = groups.map((faceIds) => reusableLayout(project.model, faceIds))
   const projections = groups.map((faceIds, pieceId) => reuses[pieceId] ? preserveComponent(project.model, faceIds) : projectComponent(project.model, faceIds))
-
-  // --- Advanced rebuild diagnostic (browser console). --------------------------
-  // Seam recalculation rewrites every piece that can't keep its existing UV island (reusableLayout
-  // false -> projectComponent). projectComponent is a naive PLANAR axis-drop: for a genuinely curved
-  // region (e.g. the plush belly dome) that collapses the silhouette faces to ~zero UV area, which is
-  // exactly what pushes the stretch heatmap all-red. Logging the per-piece projection decision tells
-  // us which seam change triggered the re-flatten, and whether the previous UV island is what's lost.
-  const projected = reuses.filter((reuse) => !reuse).length
-  console.log('[stretch heatmap] seam rebuild', {
-    pieces: groups.length,
-    preserved: groups.length - projected,
-    projected,
-    projectedPieces: groups.flatMap((faceIds, id) => reuses[id] ? [] : [{ piece: id, faces: faceIds.length }]),
-  })
-  // Structured log with edge coordinates, face IDs per piece, and per-face vertex data.
-  pushLog('seam-rebuild', {
-    pieces: groups.length,
-    preserved: groups.length - projected,
-    projected,
-    projectedPieces: groups.flatMap((faceIds, id) => reuses[id] ? [] : [{ piece: id, faceIds, vertices: faceIds.flatMap((fid) => project.model.faces[fid].vertices.map((vid) => project.model.vertices[vid])) }]),
-    seamEdges: [...seams].map((key) => {
-      const [a, b] = key.split(':').map(Number)
-      return { key, vertexA: a, vertexB: b, coords: [project.model.vertices[a], project.model.vertices[b]] }
-    }),
-    groups: groups.map((faceIds, pieceId) => ({
-      pieceId,
-      faceIds,
-      reusable: reuses[pieceId],
-      patternName: project.pattern.find((p) => p.id === pieceId)?.name ?? null,
-    })),
-  })
   pack(projections)
 
   const uvs: Vec2[] = []

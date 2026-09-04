@@ -21,8 +21,8 @@ export function MaterialsToolInspector({ colors, pieces, activeColorId, onActiva
   </>
 }
 
-interface MaterialsPreviewProps { model?: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; enablePan: boolean; hint?: string; onSurfaceClick?: (pieceId: number, uv: Vec2, position: Vec3) => void; onReady: () => void }
+interface MaterialsPreviewProps { model?: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; enablePan: boolean; hint?: string; modelToPhysicalScale?: number; onSurfaceClick?: (pieceId: number, uv: Vec2, position: Vec3) => void; onReady: () => void }
 
-export function MaterialsToolViewport({ Preview, model, pattern, fabrics, activeColorId, paint, onReady }: { Preview: ComponentType<MaterialsPreviewProps>; model: ProjectModel; pattern: PatternPiece[]; fabrics: FabricColor[]; activeColorId?: string; paint: (pieceId: number) => void; onReady: () => void }) {
-  return <Preview model={model} pattern={pattern} fabrics={fabrics} enablePan hint={activeColorId ? 'Paint mode: click a piece to color it' : 'Pick a brush in the material plan to paint pieces'} onSurfaceClick={paint} onReady={onReady} />
+export function MaterialsToolViewport({ Preview, model, pattern, fabrics, activeColorId, paint, modelToPhysicalScale, onReady }: { Preview: ComponentType<MaterialsPreviewProps>; model: ProjectModel; pattern: PatternPiece[]; fabrics: FabricColor[]; activeColorId?: string; paint: (pieceId: number) => void; modelToPhysicalScale?: number; onReady: () => void }) {
+  return <Preview model={model} pattern={pattern} fabrics={fabrics} enablePan hint={activeColorId ? 'Paint mode: click a piece to color it' : 'Pick a brush in the material plan to paint pieces'} modelToPhysicalScale={modelToPhysicalScale} onSurfaceClick={paint} onReady={onReady} />
 }

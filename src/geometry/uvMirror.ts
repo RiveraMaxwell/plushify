@@ -23,9 +23,14 @@ export function applyUvMap(map: UvLinearMap, vector: Vec2): Vec2 {
  * ponytail: averaged per-face fit, not a least-squares solve — plenty for orienting an arrow;
  * upgrade to a proper fit if a heavily distorted unwrap ever skews the direction.
  */
+/** A copy&flip piece: rendered from its template through a measured UV mirror map. */
+export function isMirroredCopy(piece: PatternPiece): boolean {
+  return piece.mirrored === true && piece.templateId !== undefined && piece.templateId !== piece.id
+}
+
 export function mirroredUvMaps(model: ProjectModel, pattern: PatternPiece[]): Map<number, UvLinearMap> {
   const maps = new Map<number, UvLinearMap>()
-  const copies = pattern.filter((piece) => piece.mirrored && piece.templateId !== undefined && piece.templateId !== piece.id)
+  const copies = pattern.filter(isMirroredCopy)
   if (!copies.length) return maps
 
   const mirror = buildMirrorEdgeMap(model)

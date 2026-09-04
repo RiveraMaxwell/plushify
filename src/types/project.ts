@@ -33,6 +33,20 @@ export interface FabricColor {
   id: string
   name: string
   value: string
+  /** Optional fur simulation settings; missing = FabricFurSettings defaults. */
+  fur?: FabricFurSettings
+}
+
+/** Per-fabric fur simulation inputs. All fields have reference defaults when absent. */
+export interface FabricFurSettings {
+  /** Length of the longer fur strands in centimeters (0–1.6; reference free limit ~1.3). */
+  pileLengthCm: number
+  /** Percentage of longest strands rendered, 0–100. Default 75. */
+  density: number
+  /** Strand clumping, -2..2 (higher = clumped "wet" look). Default 0. */
+  structure: number
+  /** Bend angle of strands towards fur direction, 0–90 degrees. Default 45. */
+  bendDeg: number
 }
 
 export interface DecorationAsset {

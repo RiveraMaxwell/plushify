@@ -104,4 +104,15 @@ describe('normalizeProject schema-3 documents', () => {
     const restored = normalizeProject(JSON.parse(JSON.stringify(toStoredDocument(stored))))
     expect(restored.materialPlan.symmetricAssignment).toBe(false)
   })
+
+  it('leaves fabrics without fur settings untouched and defaults preserved for consumers', () => {
+    // Old documents round-trip byte-stable: normalize never invents fur data.
+    // Part 3's UI applies DEFAULT_FUR_SETTINGS (0cm/75/0/45°) when fur is absent.
+    expect(normalizeProject(project).materialPlan.fabrics[0].fur).toBeUndefined()
+  })
+
+  it('preserves valid fur settings and clamps bad values', () => {
+    const stored = { ...project, materialPlan: { fabrics: [{ ...project.materialPlan.fabrics[0], fur: { pileLengthCm: 1.2, density: 80, structure: 3, bendDeg: -10 } }], symmetricAssignment: true } }
+    expect(normalizeProject(stored).materialPlan.fabrics[0].fur).toEqual({ pileLengthCm: 1.2, density: 80, structure: 2, bendDeg: 0 })
+  })
 })

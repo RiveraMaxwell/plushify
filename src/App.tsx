@@ -134,7 +134,7 @@ function Model({ model, pattern, fabrics, markingAssets = [], markings = [], sho
   const furShell = useMemo(() => {
     if (!furActive || !modelToPhysicalScale || !fabrics) return undefined
     const source = fabrics.find((fabric) => (fabric.fur?.pileLengthCm ?? 0) > 0)
-    return source ? createFurShell(model, source.fur!.pileLengthCm, modelToPhysicalScale) : undefined
+    return source ? createFurShell(model, source.fur!, modelToPhysicalScale) : undefined
   }, [fabrics, furActive, model, modelToPhysicalScale])
   const furColor = fabrics?.find((fabric) => (fabric.fur?.pileLengthCm ?? 0) > 0)?.value ?? '#de543b'
   const colors = useMemo(() => new Float32Array(model.faces.flatMap((face) => {
@@ -173,7 +173,7 @@ function Model({ model, pattern, fabrics, markingAssets = [], markings = [], sho
           Shape is conveyed by the seam and edge overlays instead of by shading. */}
       <meshBasicMaterial vertexColors side={DoubleSide} toneMapped={false} fog={false} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
     </mesh>
-    {furShell && <mesh geometry={furShell} raycast={() => null}><meshBasicMaterial color={furColor} transparent opacity={0.35} depthWrite={false} toneMapped={false} fog={false} side={DoubleSide} /></mesh>}
+    {furShell && <mesh geometry={furShell} raycast={() => null}><meshBasicMaterial color={furColor} vertexColors transparent depthWrite={false} toneMapped={false} fog={false} side={DoubleSide} /></mesh>}
     {!seamEdges && <><lineSegments geometry={seamGeometry.regular} renderOrder={2}><lineBasicMaterial color="#FF6969" transparent opacity={0.78} depthWrite={false} toneMapped={false} /></lineSegments><lineSegments geometry={seamGeometry.selected} renderOrder={3}><lineBasicMaterial color="#ffd869" depthWrite={false} toneMapped={false} /></lineSegments></>}
     {seamEdges && <><lineSegments geometry={editableEdges.regular} renderOrder={3}><lineBasicMaterial color={edgeColor} transparent opacity={.72} depthWrite={false} toneMapped={false} /></lineSegments><lineSegments geometry={editableEdges.seams} renderOrder={4}><lineBasicMaterial color="#FF6969" depthWrite={false} toneMapped={false} /></lineSegments></>}
     {pathStartVertex !== undefined && <mesh position={model.vertices[pathStartVertex]} renderOrder={7} raycast={() => null}><sphereGeometry args={[.005, 10, 10]} /><meshBasicMaterial color="#00FF00" depthTest={false} toneMapped={false} /></mesh>}

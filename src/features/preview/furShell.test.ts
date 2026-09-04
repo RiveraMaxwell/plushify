@@ -27,20 +27,55 @@ describe('shouldRenderFurShell', () => {
 })
 
 describe('createFurShell', () => {
-  it('duplicates the triangle once and offsets shell vertices along the face normal', () => {
-    const shell = createFurShell(model, 1, 1) // 1 cm pile, 1 model unit = 1 cm
-    shell.computeBoundingSphere()
+  it('builds one onion layer per density step, tips at full pile', () => {
+    // density 50 -> round(50/12.5) = 4 layers of 3 vertices.
+    const shell = createFurShell(model, { pileLengthCm: 1, density: 50, structure: 0, bendDeg: 45 }, 1)
     const positions = shell.getAttribute('position')
-    expect(positions.count).toBe(6) // original 3 + shell 3 (single face)
-    const centerZ = (positions.getZ(3) + positions.getZ(4) + positions.getZ(5)) / 3
-    expect(centerZ).toBeCloseTo(1, 5) // (b-a)×(c-a) = +Z; offset = 1cm / scale
+    expect(positions.count).toBe(12)
+    // Layer l sits at pile * l/4 along the smoothed normal ((b-a)x(c-a) = +Z).
+    const layerCenter = (layer: number) => (positions.getZ(layer * 3) + positions.getZ(layer * 3 + 1) + positions.getZ(layer * 3 + 2)) / 3
+    expect(layerCenter(0)).toBeCloseTo(0.25, 5)
+    expect(layerCenter(3)).toBeCloseTo(1, 5) // tip = full pile; silhouette invariant kept
+  })
+
+  it('collapses to a single full-pile layer at density 0', () => {
+    const shell = createFurShell(model, { pileLengthCm: 1, density: 0, structure: 0, bendDeg: 45 }, 1)
+    const positions = shell.getAttribute('position')
+    expect(positions.count).toBe(3)
+    expect((positions.getZ(0) + positions.getZ(1) + positions.getZ(2)) / 3).toBeCloseTo(1, 5)
   })
 
   it('scales the offset by modelToPhysicalScale', () => {
-    const shell = createFurShell(model, 1, 0.5)
-    shell.computeBoundingSphere()
+    const shell = createFurShell(model, { pileLengthCm: 1, density: 0, structure: 0, bendDeg: 45 }, 0.5)
     const positions = shell.getAttribute('position')
     // 1 model unit = 0.5 cm ⇒ 1 cm of pile = 2 model units of displacement.
-    expect((positions.getZ(3) + positions.getZ(4) + positions.getZ(5)) / 3).toBeCloseTo(2, 5)
+    expect((positions.getZ(0) + positions.getZ(1) + positions.getZ(2)) / 3).toBeCloseTo(2, 5)
+  })
+
+  it('jitters per-face pile with structure (0 = exact, ±25% at max) and stays deterministic', () => {
+    const neutral = createFurShell(model, { pileLengthCm: 1, density: 0, structure: 0, bendDeg: 45 }, 1)
+    const spread = createFurShell(model, { pileLengthCm: 1, density: 0, structure: 2, bendDeg: 45 }, 1)
+    const again = createFurShell(model, { pileLengthCm: 1, density: 0, structure: 2, bendDeg: 45 }, 1)
+    const centerZ = (shell: ReturnType<typeof createFurShell>) => {
+      const positions = shell.getAttribute('position')
+      return (positions.getZ(0) + positions.getZ(1) + positions.getZ(2)) / 3
+    }
+    expect(centerZ(spread)).toBeGreaterThan(0.7)
+    expect(centerZ(spread)).toBeLessThan(1.3)
+    expect(centerZ(spread)).not.toBeCloseTo(1, 3) // structure 2 must be visible on this face
+    expect(centerZ(spread)).toBe(centerZ(again)) // hash-based jitter: identical across calls
+    expect(centerZ(neutral)).toBeCloseTo(1, 5) // structure 0 keeps the exact pile
+  })
+
+  it('writes RGBA vertex colors: white rgb, alpha rising from inner layers to 0.6 tips', () => {
+    const shell = createFurShell(model, { pileLengthCm: 1, density: 100, structure: 0, bendDeg: 45 }, 1)
+    const positions = shell.getAttribute('position')
+    const colors = shell.getAttribute('color')!
+    expect(colors.itemSize).toBe(4)
+    expect(colors.count).toBe(positions.count) // one RGBA per vertex
+    expect(colors.getX(0)).toBe(1) // rgb white -> material color tints it
+    expect(colors.getW(colors.count - 1)).toBeCloseTo(0.6, 5) // tip alpha
+    expect(colors.getW(0)).toBeLessThan(colors.getW(colors.count - 1)) // inner layers fade in
   })
 })
+

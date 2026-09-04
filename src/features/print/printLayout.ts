@@ -124,8 +124,7 @@ function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: num
   const pieceDisplayIds = project.pieceSet.pieces.map((p) => String(p.displayId))
   const seamMarks = computeSeamMarks(
     loops.map((loop, li) => loop.map((v, vi) => ({ idx: v.idx, point: seamLoops[li][vi] }))),
-    getR, allowance, 0, 0,
-    piece.name || `Piece ${piece.displayId}`, pieceDisplayIds,
+    getR, allowance, 0, 0, pieceDisplayIds,
   )
   const copyPlan = pieceCopyPlan(project.pieceSet.pieces, piece.id)
   const fabricIndex = project.materialPlan.fabrics.findIndex((color) => color.id === piece.colorId)

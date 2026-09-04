@@ -4,7 +4,7 @@ import { boundaryLoops, createFullPatternLayout, createPrintLayout, offsetPolygo
 export interface ProductionIssue { stage: 'geometry' | 'allowance' | 'nesting' | 'tiling'; message: string; pieceId?: number }
 export interface ProductionIntermediate {
   contours: ReturnType<typeof boundaryLoops>[]
-  allowedContours: ReturnType<typeof boundaryLoops>[]
+  allowedContours: Vec2[][][]
   sheet: ReturnType<typeof createFullPatternLayout>
   pages: ReturnType<typeof createPrintLayout>['pages']
   issues: ProductionIssue[]

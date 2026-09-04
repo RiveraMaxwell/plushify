@@ -5,7 +5,7 @@
 - Raw project envelope (`format: "riverify-project"`): format version **2**, containing only a schema-3 stored document.
 - ZIP archive (`format: "riverify-archive"`): format version **4**, containing `document/schema-3.json`, a manifest with checksums, and external decoration artwork entries.
 
-A schema-3 stored document includes: `sourceMesh`, `cutGraph`, `pieceSet`, `materialPlan`, `decorationLayer`, and `productionProfile`. Decoration anchors use required piece-local `position`; schema-2 aliases such as `model`, `pattern`, `settings`, `sizeCm`, and decoration `uv` are not normal output.
+A schema-3 stored document includes: `sourceMesh`, `cutGraph`, `pieceSet`, `materialPlan`, `decorationLayer`, and `productionProfile`. `materialPlan` additionally carries an optional `symmetricAssignment` (missing/`true` paints a piece's whole template family; `false` paints a single piece). Decoration anchors use required piece-local `position`; schema-2 aliases such as `model`, `pattern`, `settings`, `sizeCm`, and decoration `uv` are not normal output.
 
 ## Version matrix (import-only versions accepted for compatibility)
 

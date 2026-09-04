@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createProject, type PatternPiece, type ProjectModel } from '../types/project'
+import { toStoredDocument } from './migrateDocument'
 import { normalizeMarkingData, normalizeProject } from './normalizeProject'
 
 const png = 'data:image/png;base64,cG5n'
@@ -96,5 +97,11 @@ describe('normalizeProject schema-3 documents', () => {
   it('preserves an explicit symmetric assignment off', () => {
     const stored = { ...project, materialPlan: { fabrics: project.materialPlan.fabrics, symmetricAssignment: false } }
     expect(normalizeProject(stored).materialPlan.symmetricAssignment).toBe(false)
+  })
+
+  it('round-trips symmetric assignment through a stored document', () => {
+    const stored = { ...project, materialPlan: { fabrics: project.materialPlan.fabrics, symmetricAssignment: false } }
+    const restored = normalizeProject(JSON.parse(JSON.stringify(toStoredDocument(stored))))
+    expect(restored.materialPlan.symmetricAssignment).toBe(false)
   })
 })

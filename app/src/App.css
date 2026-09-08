@@ -552,6 +552,10 @@ button { border:0; cursor:pointer; }.compact { padding-top:32px; }.back { color:
 .save-status-saving { color:#e6c36a; }
 .save-status-dirty { color:#ff9a7a; }
 
+.hud-button { width:28px; height:28px; font:700 15px 'DM Mono',monospace; color:#e8efe9; background:#1c2824; border:1px solid #3b5049; border-radius:6px; cursor:pointer; display:grid; place-items:center; }
+.hud-button:hover:not(:disabled) { background:#293a35; border-color:#66827a; }
+.hud-button:disabled { opacity:.35; cursor:default; }
+
 
 
 

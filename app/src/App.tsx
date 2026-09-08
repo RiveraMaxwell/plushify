@@ -727,7 +727,25 @@ function Editor() {
   const location = useLocation()
   const importNotice = (location.state as { importNotice?: string } | null)?.importNotice
   const cutTool = tool === 'Cutter'
-  const { document: project, dispatch, dispatchSoon, saveState } = useDocumentSession(documentId)
+  const { document: project, dispatch, dispatchSoon, undo, redo, canUndo, canRedo, saveState } = useDocumentSession(documentId)
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      if (!(event.metaKey || event.ctrlKey) || typing) return
+      const key = event.key.toLowerCase()
+      if (key === 'z') {
+        event.preventDefault()
+        if (event.shiftKey) redo()
+        else undo()
+      } else if (key === 'y') {
+        event.preventDefault()
+        redo()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
   const decoration = useDecorationToolController(project?.pieceSet?.pieces, project?.decorationLayer?.assets, project?.decorationLayer?.elements, dispatch, dispatchSoon)
   const materials = useMaterialsToolController(project?.materialPlan?.fabrics, project?.pieceSet?.pieces, dispatchSoon, project?.materialPlan?.symmetricAssignment !== false)
   const pieces = usePiecesToolController(project?.pieceSet?.pieces, dispatch)
@@ -795,7 +813,7 @@ Showcase: hasCalibrationData ? <DocumentToolViewport Preview={Preview} model={ac
     Size: hasCalibrationData ? <CalibrationToolViewport project={activeProject} controller={calibration} Preview={Preview as React.ComponentType<CalibrationPreviewProps>} onReady={() => setSceneReady(true)} /> : null,
     Print: hasProductionData ? <ProductionToolViewport project={{ name: activeProject.name, sourceMesh: activeProject.sourceMesh!, pieceSet: activeProject.pieceSet!, materialPlan: activeProject.materialPlan!, productionProfile: activeProject.productionProfile! }} onProfileChange={(profile) => dispatchSoon({ type: 'set-production-profile', profile })} /> : null,
   }} fallback={hasCalibrationData ? <Preview key={tool} onReady={() => setSceneReady(true)} model={activeProject.sourceMesh!.model} pattern={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} enablePan /> : <Preview key={tool} onReady={() => setSceneReady(true)} enablePan />} />
-  return <RotateProvider orientation={activeProject.sourceMesh.previewOrientation} onOrientationChange={(previewOrientation) => dispatchSoon({ type: 'set-preview-orientation', previewOrientation })}><>{!sceneReady && !printView && <LoadingScreen />}<WorkbenchLayout activeTool={activeTool} onChooseTool={chooseTool} inspector={inspector} viewport={viewport} />{!printView && <div className="editor-hud"><SaveStatus state={saveState} /></div>}{exportOpen && <ExportProjectDialog project={activeProject} busy={exportBusy} error={exportError} onCancel={() => setExportOpen(false)} onExport={() => void exportProject()} />}</></RotateProvider>
+  return <RotateProvider orientation={activeProject.sourceMesh.previewOrientation} onOrientationChange={(previewOrientation) => dispatchSoon({ type: 'set-preview-orientation', previewOrientation })}><>{!sceneReady && !printView && <LoadingScreen />}<WorkbenchLayout activeTool={activeTool} onChooseTool={chooseTool} inspector={inspector} viewport={viewport} />{!printView && <div className="editor-hud"><button className="hud-button" type="button" aria-label="Undo (Ctrl/Cmd+Z)" title="Undo (Ctrl/Cmd+Z)" disabled={!canUndo} onClick={undo}>↶</button><button className="hud-button" type="button" aria-label="Redo (Ctrl/Cmd+Shift+Z)" title="Redo (Ctrl/Cmd+Shift+Z)" disabled={!canRedo} onClick={redo}>↷</button><SaveStatus state={saveState} /></div>}{exportOpen && <ExportProjectDialog project={activeProject} busy={exportBusy} error={exportError} onCancel={() => setExportOpen(false)} onExport={() => void exportProject()} />}</></RotateProvider>
 }
 
 function OldProjectRedirect() {

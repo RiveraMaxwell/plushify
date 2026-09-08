@@ -50,6 +50,7 @@ import { piecesPatternLayout } from './features/workbench/tools/piecesPatternLay
 import { usePiecesToolController, type PieceFocusRequest } from './features/workbench/tools/usePiecesToolController'
 import { useCutToolController } from './features/workbench/tools/useCutToolController'
 import { useDocumentSession } from './hooks/useDocumentSession'
+import { useUnsavedChangesGuard } from './hooks/useUnsavedChangesGuard'
 import './App.css'
 
 type CameraView = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'
@@ -727,7 +728,7 @@ function Editor() {
   const location = useLocation()
   const importNotice = (location.state as { importNotice?: string } | null)?.importNotice
   const cutTool = tool === 'Cutter'
-  const { document: project, dispatch, dispatchSoon, undo, redo, canUndo, canRedo, saveState } = useDocumentSession(documentId)
+  const { document: project, dispatch, dispatchSoon, undo, redo, canUndo, canRedo, saveState, isDirty } = useDocumentSession(documentId)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
@@ -746,6 +747,7 @@ function Editor() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [undo, redo])
+  useUnsavedChangesGuard(isDirty)
   const decoration = useDecorationToolController(project?.pieceSet?.pieces, project?.decorationLayer?.assets, project?.decorationLayer?.elements, dispatch, dispatchSoon)
   const materials = useMaterialsToolController(project?.materialPlan?.fabrics, project?.pieceSet?.pieces, dispatchSoon, project?.materialPlan?.symmetricAssignment !== false)
   const pieces = usePiecesToolController(project?.pieceSet?.pieces, dispatch)

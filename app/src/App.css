@@ -559,6 +559,9 @@ button { border:0; cursor:pointer; }.compact { padding-top:32px; }.back { color:
 .shortcut-row { display:flex; align-items:center; gap:14px; padding:6px 0; }
 .shortcut-row kbd { min-width:150px; font:700 12px 'DM Mono',monospace; color:#101513; background:var(--cream); border-radius:5px; padding:3px 8px; text-align:center; }
 .shortcut-row span { color:#cbd6d0; font-size:14px; }
+.tool-help { margin:14px 18px 4px; padding:10px 12px; background:#101614; border:1px solid #33483f; border-radius:8px; color:#aebcb7; }
+.tool-help summary { font:700 10px 'DM Mono',monospace; text-transform:uppercase; letter-spacing:.08em; color:#9fd0c0; cursor:pointer; user-select:none; }
+.tool-help p { margin:8px 0 0; font-size:13px; line-height:1.55; color:#cbd6d0; }
 
 .hud-button { width:28px; height:28px; font:700 15px 'DM Mono',monospace; color:#e8efe9; background:#1c2824; border:1px solid #3b5049; border-radius:6px; cursor:pointer; display:grid; place-items:center; }
 .hud-button:hover:not(:disabled) { background:#293a35; border-color:#66827a; }

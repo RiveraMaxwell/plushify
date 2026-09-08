@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { deleteProject, listProjects } from '../persistence/database'
+import { duplicateProject as duplicateSavedProject } from '../persistence/duplicateProject'
 import type { StudioDocument } from '../types/project'
 
 export function useProjects() {
@@ -14,5 +15,10 @@ export function useProjects() {
     await deleteProject(id)
     await refresh()
   }, [refresh])
-  return { projects, loading, refresh, remove }
+  const duplicate = useCallback(async (id: string) => {
+    const copy = await duplicateSavedProject(id)
+    await refresh()
+    return copy
+  }, [refresh])
+  return { projects, loading, refresh, remove, duplicate }
 }

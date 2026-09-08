@@ -14,6 +14,19 @@
       }
     },
     {
+      "name": "Run Fur Clone (sdd-workspace)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/sdd-workspace/fur-clone/serve.mjs",
+      "cwd": "${workspaceFolder}/sdd-workspace/fur-clone",
+      "console": "integratedTerminal",
+      "serverReadyAction": {
+        "pattern": "fur clone\\s+->\\s+(https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
       "name": "Clean",
       "type": "node",
       "request": "launch",

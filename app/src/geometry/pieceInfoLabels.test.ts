@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { computePieceInfoLabels } from './pieceInfoLabels'
+import { computePieceInfoLabels, type PieceInfoLabel } from './pieceInfoLabels'
+import { mirroredUvMaps } from './uvMirror'
 import type { PatternPiece, ProjectModel, Vec2, Vec3 } from '../types/project'
 
 function model(uvs: Vec2[]): ProjectModel {
@@ -47,6 +48,16 @@ describe('computePieceInfoLabels', () => {
       { id: 1, displayId: 2, name: 'Ear2', faceIds: [1], colorId: 'fabric-1', rotation: 0 },
     ]
     expect(computePieceInfoLabels(model(uvs), pattern, 'name', 2048)).toHaveLength(2)
+  })
+
+  it('labels a plain (non-mirrored) copy with its template name, without the copy suffix', () => {
+    const uvs: Vec2[] = [[0, 0], [0.5, 0], [0, 0.5], [0.6, 0], [1, 0], [0.6, 0.5]]
+    const pattern: PatternPiece[] = [
+      { id: 0, displayId: 1, name: 'Ear', faceIds: [0], colorId: 'fabric-1', rotation: 0 },
+      { id: 1, displayId: 1, name: 'Ear copy 1', faceIds: [1], colorId: 'fabric-1', rotation: 0, templateId: 0 },
+    ]
+    const labels = computePieceInfoLabels(model(uvs), pattern, 'name', 2048)
+    expect(labels.map((label) => label.text)).toEqual(['Ear', 'Ear'])
   })
 
   it('uses the SMALLER side, not width, for the 20% sizing', () => {
@@ -152,5 +163,92 @@ describe('computePieceInfoLabels', () => {
       [-label.pillW / 2, label.pillH / 2], [label.pillW / 2, label.pillH / 2],
     ].map(([u, v]) => [label.cx + u * cos - v * sin, label.cy + u * sin + v * cos] as [number, number])
     expect(corners.every(([x, y]) => inFootprint(x, y))).toBe(true)
+  })
+})
+
+describe('computePieceInfoLabels with mirrored copies', () => {
+  // A trapezoid and its u/v-mirrored copy: world vertices reflected across x=0 (so
+  // buildMirrorEdgeMap pairs them), the copy's UV layout decides whether the measured map
+  // flips u or v. Trapezoids (not corner-hugging triangles) keep the mirrored anchor in the
+  // interior; both labels genuinely fit, so no clip/grid fallback muddies the assertions.
+  const vertices: Vec3[] = [
+    [-1, 0, 0], [-.4, 0, 0], [-.6, 1, 0], [-1, 1, 0],
+    [1, 0, 0], [.4, 0, 0], [.6, 1, 0], [1, 1, 0],
+  ]
+  const templateUvs: Vec2[] = [[.05, .1], [.4, .1], [.25, .55], [.05, .55]]
+  const mirroredModel = (copyUvs: Vec2[]): ProjectModel => ({
+    vertices,
+    uvs: [...templateUvs, ...copyUvs],
+    faces: [
+      { vertices: [0, 1, 2], uvs: [0, 1, 2], pieceId: 0, seamMask: 7 },
+      { vertices: [0, 2, 3], uvs: [0, 2, 3], pieceId: 0, seamMask: 7 },
+      { vertices: [4, 5, 6], uvs: [4, 5, 6], pieceId: 1, seamMask: 7 },
+      { vertices: [4, 6, 7], uvs: [4, 6, 7], pieceId: 1, seamMask: 7 },
+    ] as ProjectModel['faces'],
+    originalSize: [2, 1, 1],
+  })
+  const flipU: Vec2[] = [[.45, .1], [.1, .1], [.25, .55], [.45, .55]]
+  const flipV: Vec2[] = [[.05, .55], [.4, .55], [.25, .1], [.05, .1]]
+  const pieces: PatternPiece[] = [
+    { id: 0, displayId: 1, name: 'Arm', faceIds: [0, 1], colorId: 'main', rotation: 0 },
+    { id: 1, displayId: 2, name: 'Arm2', faceIds: [2, 3], colorId: 'main', rotation: 0, templateId: 0, mirrored: true },
+  ]
+  const S = 2048
+  const norm180 = (a: number) => ((a + 90) % 180 + 180) % 180 - 90
+  const canvas = (uv: Vec2): Vec2 => [uv[0] * S, (1 - uv[1]) * S]
+  const inTri = (px: number, py: number, a: Vec2, b: Vec2, c: Vec2) => {
+    const s1 = (px - a[0]) * (b[1] - a[1]) - (py - a[1]) * (b[0] - a[0])
+    const s2 = (px - b[0]) * (c[1] - b[1]) - (py - b[1]) * (c[0] - b[0])
+    const s3 = (px - c[0]) * (a[1] - c[1]) - (py - c[1]) * (a[0] - c[0])
+    return !((s1 < 0 || s2 < 0 || s3 < 0) && (s1 > 0 || s2 > 0 || s3 > 0))
+  }
+  const pillCornersInside = (label: PieceInfoLabel, pieceUvs: Vec2[]) => {
+    const [f0, f1, f2, f3] = pieceUvs.map(canvas)
+    const rad = label.rotation * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad)
+    return ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).every(([u, v]) => {
+      const x = label.cx + u * label.pillW / 2 * cos - v * label.pillH / 2 * sin
+      const y = label.cy + u * label.pillW / 2 * sin + v * label.pillH / 2 * cos
+      return inTri(x, y, f0, f1, f2) || inTri(x, y, f0, f2, f3)
+    })
+  }
+  const anchorDistance = (label: PieceInfoLabel, bboxCenterUv: Vec2) => {
+    const [cx, cy] = canvas(bboxCenterUv)
+    return Math.hypot(label.cx - cx, label.cy - cy)
+  }
+
+  it('derives a u-flipped copy label from its template instead of searching again', () => {
+    const model = mirroredModel(flipU)
+    const [template, copy] = computePieceInfoLabels(model, pieces, 'name', S, undefined, mirroredUvMaps(model, pieces))
+    expect(copy.text).toBe('Arm')
+    // A u-flip reflects the label axis: angle θ becomes 180° − θ (folded back upright).
+    expect(norm180(180 - copy.rotation)).toBeCloseTo(norm180(template.rotation), 3)
+    // Not the bbox-centre fallback, and a mirror is an isometry: the copy label sits exactly
+    // as far from its own bbox centre as the template's does from its own.
+    const copyDistance = anchorDistance(copy, [.275, .325])
+    expect(copyDistance).toBeGreaterThan(1)
+    expect(copyDistance).toBeCloseTo(anchorDistance(template, [.225, .325]), 3)
+    expect(pillCornersInside(copy, flipU)).toBe(true)
+  })
+
+  it('derives a v-flipped copy label the same way', () => {
+    const model = mirroredModel(flipV)
+    const [template, copy] = computePieceInfoLabels(model, pieces, 'name', S, undefined, mirroredUvMaps(model, pieces))
+    // A v-flip negates the label angle (folded back upright).
+    expect(norm180(-copy.rotation)).toBeCloseTo(norm180(template.rotation), 3)
+    const copyDistance = anchorDistance(copy, [.225, .325])
+    expect(copyDistance).toBeGreaterThan(1)
+    expect(copyDistance).toBeCloseTo(anchorDistance(template, [.225, .325]), 3)
+    expect(pillCornersInside(copy, flipV)).toBe(true)
+  })
+
+  it('labels a copy like its template: name drops the copy suffix, id keeps the displayId', () => {
+    const model = mirroredModel(flipU)
+    const maps = mirroredUvMaps(model, pieces)
+    const [, named] = computePieceInfoLabels(model, pieces, 'name', S, undefined, maps)
+    // The copy is auto-named "Arm copy 2" at import; the label shows the template's name.
+    expect(named.text).toBe('Arm')
+    const [, ids] = computePieceInfoLabels(model, pieces, 'id', S, undefined, maps)
+    // displayId is read off the piece itself (imports already share it with the template).
+    expect(ids.text).toBe('#2')
   })
 })

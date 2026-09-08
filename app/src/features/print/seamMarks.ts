@@ -48,7 +48,6 @@ export function computeSeamMarks(
   getConnected: (uvIdx: number) => number[],
   allowanceCm: number,
   offsetX: number, offsetY: number,
-  pieceName: string,
   pieceNames: string[],
 ): SeamMark[] {
   const marks: SeamMark[] = []
@@ -94,9 +93,9 @@ export function computeSeamMarks(
 }
 
 /** Converts marks to SVG DOM elements (dot, tick, and label), each wrapped in a <g>. */
-export function seamMarkSvg(marks: SeamMark[], ns: string): SVGElement[] {
-  const elements: SVGElement[] = []
-  marks.forEach((mark, idx) => {
+export function seamMarkSvg(marks: SeamMark[], ns: string): Element[] {
+  const elements: Element[] = []
+  marks.forEach((mark) => {
     const g = document.createElementNS(ns, 'g')
 
     const dot = document.createElementNS(ns, 'circle')

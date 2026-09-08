@@ -33,7 +33,27 @@ export interface FabricColor {
   id: string
   name: string
   value: string
+  /** Optional fur simulation settings; missing = FabricFurSettings defaults. */
+  fur?: FabricFurSettings
 }
+
+/** Per-fabric fur simulation inputs. All fields have reference defaults when absent. */
+export interface FabricFurSettings {
+  /** Length of the longer fur strands in centimeters (0–1.6; reference free limit ~1.3). */
+  pileLengthCm: number
+  /** Percentage of longest strands rendered, 0–100. Default 100 (a full coat, matching the clone). */
+  density: number
+  /** Strand clumping, -2..2 (higher = clumped "wet" look). Default 0. */
+  structure: number
+  /** Bend angle of strands towards fur direction, 0–90 degrees. Default 45. */
+  bendDeg: number
+  /** Fake directional lighting baked into the coat (NdotL into vertex colour). Default true; false renders a flat, unlit coat. */
+  lighting?: boolean
+}
+
+/** Display fallback when a fabric has no fur yet. Density 100 renders a full coat (the clone's no-cut
+ *  look); the reference product's 75 now reads as a deliberately thinner coat via the percentile cut. */
+export const DEFAULT_FUR_SETTINGS: FabricFurSettings = { pileLengthCm: 0, density: 100, structure: 0, bendDeg: 45, lighting: true }
 
 export interface DecorationAsset {
   id: string
@@ -86,7 +106,11 @@ export interface SourceMesh {
 
 export interface CutGraph { edges: string[] }
 export interface PieceSet { pieces: PatternPiece[] }
-export interface MaterialPlan { fabrics: FabricColor[] }
+export interface MaterialPlan {
+  fabrics: FabricColor[]
+  /** When false, painting targets a single piece instead of its whole template family. Missing = true. */
+  symmetricAssignment?: boolean
+}
 export interface DecorationLayer { assets: DecorationAsset[]; elements: DecorationElement[] }
 export type PrintOrientation = 'portrait' | 'landscape'
 export type PrintLinePattern = 'solid' | 'dashed' | 'dotted'
@@ -226,7 +250,7 @@ export function createProject(name: string, model: ProjectModel, pattern: Patter
     },
     cutGraph: { edges: seamEdgesFromModel(model) },
     pieceSet: { pieces: pattern },
-    materialPlan: { fabrics: [{ id: 'fabric-1', name: 'Main fabric', value: '#d96b4f' }] },
+    materialPlan: { fabrics: [{ id: 'fabric-1', name: 'Main fabric', value: '#d96b4f' }], symmetricAssignment: true },
     decorationLayer: { assets: [], elements: [] },
     productionProfile: { allowanceMm: 6, paper: 'A4', advanced: structuredClone(DEFAULT_ADVANCED_PRINT_SETTINGS) },
   }

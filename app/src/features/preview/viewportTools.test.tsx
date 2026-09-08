@@ -64,9 +64,18 @@ describe('viewport defaults and layout', () => {
 
   it('drives every moved control through the icon-only ViewportTool', () => {
     const strip = appSource.slice(appSource.indexOf('className="viewport-tools"'))
-    const labels = ['Mirror: ', 'Show info', 'Stretch heatmap', 'Grid ', 'Dimensions ', 'Rotate mode']
+    const labels = ['Mirror: ', 'Show info', 'Stretch heatmap', 'Scene', 'Dimensions ', 'Rotate mode', 'Symmetry: ', 'Fur quality']
     labels.forEach((label) => expect(strip).toContain(label))
     expect(strip.match(/<ViewportTool/g)).toHaveLength(labels.length)
+  })
+
+  it('merges grid and backdrop into one scene flyout', () => {
+    // The two former standalone buttons now live inside a single Scene menu's children.
+    const strip = appSource.slice(appSource.indexOf('className="viewport-tools"'))
+    expect(strip).toContain('Scene: grid')
+    expect(strip).toContain('viewport-tool-menu scene')
+    expect(strip).toContain('setShowGrid')
+    expect(strip).toContain('setBackdropIndex')
   })
 
   it('shows a "not available" notice when the archived stretch heatmap is clicked', () => {
@@ -77,10 +86,29 @@ describe('viewport defaults and layout', () => {
     expect(appSource).not.toContain('setShowQuality')
   })
 
+  it('offers the stretch heatmap button only in the Cutter viewport', () => {
+    // Preview gates the button behind an opt-in flag; only the Cutter's viewport passes it.
+    expect(appSource).toContain('{showStretchHeatmap && <ViewportTool')
+    expect(readFileSync(sourcePath(join('features', 'workbench', 'tools', 'CutTool.tsx')), 'utf8')).toContain('showStretchHeatmap')
+  })
+
   it('no longer paints the untoggleable CSS grid over the viewport', () => {
     const css = readFileSync(sourcePath('App.css'), 'utf8')
     const viewport = css.slice(css.indexOf('.viewport:after'), css.indexOf('.empty-preview'))
     expect(viewport).toContain('radial-gradient')
     expect(viewport).not.toContain('linear-gradient')
+  })
+
+  it('gates the whole coat on one viewport Show fur toggle and keeps seams under it', () => {
+    // Fur is a single global display switch (no per-fabric enable): the coat renders only while
+    // showFur is on, and the sewn-seam overlay is hidden whenever a coat is present, so seams sit
+    // under the fur. The old seam-lift / x-ray path is gone from the source.
+    expect(appSource).toContain('const [showFur, setShowFur] = useState(true)')
+    expect(appSource).toContain('const furActive = showFur && !neutralColor && !seamEdges && shouldRenderFurShell(fabrics)')
+    const seamLine = appSource.split('\n').find((line) => line.includes('geometry={seamGeometry.regular}')) ?? ''
+    expect(seamLine).toContain('!seamEdges && !furShell')
+    expect(appSource).not.toContain('seamLift')
+    expect(appSource).not.toContain('smoothedNormals')
+    expect(appSource).toContain('Show fur:')
   })
 })

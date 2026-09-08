@@ -7,6 +7,7 @@ export type DocumentCommand =
   | { type: 'update-piece'; pieceId: number; changes: Partial<PatternPiece> }
   | { type: 'replace-pieces'; pieces: PatternPiece[] }
   | { type: 'replace-materials'; fabrics: FabricColor[]; pieces?: PatternPiece[] }
+  | { type: 'set-material-symmetry'; enabled: boolean }
   | { type: 'replace-decoration'; assets: DecorationAsset[]; elements: DecorationElement[] }
   | { type: 'replace-cut-result'; model: ProjectModel; edges: string[]; pieces: PatternPiece[]; elements: DecorationElement[] }
   | { type: 'set-scale'; modelToPhysicalScale: number }
@@ -22,7 +23,8 @@ export function executeDocumentCommand(current: StudioDocument, command: Documen
     return { ...current, pieceSet: { pieces } }
   }
   if (command.type === 'replace-pieces') return { ...current, pieceSet: { pieces: command.pieces } }
-  if (command.type === 'replace-materials') return { ...current, materialPlan: { fabrics: command.fabrics }, ...(command.pieces ? { pieceSet: { pieces: command.pieces } } : {}) }
+  if (command.type === 'replace-materials') return { ...current, materialPlan: { ...current.materialPlan, fabrics: command.fabrics }, ...(command.pieces ? { pieceSet: { pieces: command.pieces } } : {}) }
+  if (command.type === 'set-material-symmetry') return { ...current, materialPlan: { ...current.materialPlan, symmetricAssignment: command.enabled } }
   if (command.type === 'replace-decoration') return { ...current, decorationLayer: { assets: command.assets, elements: command.elements } }
   if (command.type === 'replace-cut-result') return { ...current, sourceMesh: { ...current.sourceMesh, model: command.model }, cutGraph: { edges: command.edges }, pieceSet: { pieces: command.pieces }, decorationLayer: { ...current.decorationLayer, elements: command.elements } }
   if (command.type === 'set-scale') return { ...current, sourceMesh: { ...current.sourceMesh, modelToPhysicalScale: command.modelToPhysicalScale } }

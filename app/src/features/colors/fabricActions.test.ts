@@ -41,4 +41,16 @@ describe('fabric actions', () => {
     expect(result[1].colorId).toBe('fabric-2')
     expect(result[2].colorId).toBe('fabric-1')
   })
+
+  it('asymmetric paint changes only the clicked piece', () => {
+    const result = paintPiece(pattern, 1, 'fabric-1', false)
+    expect(result[0].colorId).toBe('fabric-2')
+    expect(result[1].colorId).toBe('fabric-1')
+    expect(result[2].colorId).toBe('fabric-1')
+  })
+
+  it('paintPiece stays symmetric by default', () => {
+    const result = paintPiece(pattern, 1, 'fabric-1')
+    expect(result.map((piece) => piece.colorId)).toEqual(['fabric-1', 'fabric-1', 'fabric-1'])
+  })
 })

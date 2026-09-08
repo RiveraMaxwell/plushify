@@ -1,4 +1,4 @@
-import { DEFAULT_ADVANCED_PRINT_SETTINGS, meshEdgeKey, representativePieceId, seamEdgesFromModel, type AdvancedPrintSettings, type CurrentStudioDocument, type DecorationAsset, type DecorationElement, type PatternPiece, type PrintLineSettings, type ProjectModel, type SourceMesh, type StudioDocument, type Vec2, type Vec3 } from '../types/project'
+import { DEFAULT_ADVANCED_PRINT_SETTINGS, meshEdgeKey, representativePieceId, seamEdgesFromModel, type AdvancedPrintSettings, type CurrentStudioDocument, type DecorationAsset, type DecorationElement, type FabricColor, type PatternPiece, type PrintLineSettings, type ProjectModel, type SourceMesh, type StudioDocument, type Vec2, type Vec3 } from '../types/project'
 import { classifyMirroredPieces } from '../geometry/mirror'
 
 /** Repairs only schema 3. Foreign-format aliases are decoded by compatibility adapters. */
@@ -9,7 +9,7 @@ export function normalizeProject(document: StudioDocument): CurrentStudioDocumen
   const assets = normalizeAssets(decorationLayer.assets)
   return { ...document,
     sourceMesh: { model, coordinateFrame: normalizeFrame(sourceMesh.coordinateFrame), modelToPhysicalScale: positiveNumber(sourceMesh.modelToPhysicalScale) ?? 1, previewOrientation: normalizePreviewOrientation(sourceMesh.previewOrientation) },
-    cutGraph: { edges: normalizeSeamEdges(cutGraph.edges, model) }, pieceSet: { pieces: pattern }, materialPlan: { fabrics: materialPlan.fabrics },
+    cutGraph: { edges: normalizeSeamEdges(cutGraph.edges, model) }, pieceSet: { pieces: pattern }, materialPlan: { fabrics: materialPlan.fabrics.map(normalizeFur), symmetricAssignment: materialPlan.symmetricAssignment !== false },
     decorationLayer: { assets, elements: normalizeInstances(decorationLayer.elements, assets, pattern) },
     productionProfile: { allowanceMm: nonNegativeNumber(productionProfile.allowanceMm) ?? 6, paper: productionProfile.paper ?? 'A4', advanced: normalizeAdvancedPrint(productionProfile.advanced) },
   }
@@ -138,6 +138,19 @@ function normalizePreviewOrientation(value: unknown): SourceMesh['previewOrienta
   if (!value || typeof value !== 'object') return undefined
   const item = value as Record<string, unknown>
   return vector(item.up) && vector(item.front) ? { up: item.up, front: item.front } : undefined
+}
+
+/** Normalizes optional per-fabric fur settings: missing stays missing, present values are clamped to reference ranges. */
+export function normalizeFur(fabric: FabricColor): FabricColor {
+  if (!fabric.fur) return fabric
+  const fur = fabric.fur
+  return { ...fabric, fur: {
+    pileLengthCm: clamp(nonNegativeNumber(fur.pileLengthCm) ?? 0, 0, 1.6),
+    density: clamp(finiteNumber(fur.density) ?? 100, 0, 100),
+    structure: clamp(finiteNumber(fur.structure) ?? 0, -2, 2),
+    bendDeg: clamp(finiteNumber(fur.bendDeg) ?? 45, 0, 90),
+    lighting: typeof fur.lighting === 'boolean' ? fur.lighting : undefined,
+  } }
 }
 
 function imageSource(value: unknown): string | undefined { return typeof value === 'string' && /^data:image\/(png|svg\+xml)[;,]/i.test(value) ? value : undefined }

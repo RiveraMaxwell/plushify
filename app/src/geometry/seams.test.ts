@@ -119,7 +119,7 @@ f 4/21 3/22 7/23 8/24
     expect(collapsed.degenerateFaces.length).toBeGreaterThan(0)
     // One dead face used to take the whole model to Infinity, which hides where the problem is.
     expect(collapsed.score).toBeLessThan(Number.POSITIVE_INFINITY)
-    expect(collapsed.degenerateFaces.every((faceId) => !Number.isFinite(collapsed.averageAreaRatio)) || collapsed.score === Number.POSITIVE_INFINITY || collapsed.degenerateFaces.every((faceId) => collapsed.score < Number.POSITIVE_INFINITY)).toBe(true)
+    expect(collapsed.degenerateFaces.every(() => !Number.isFinite(collapsed.averageAreaRatio)) || collapsed.score === Number.POSITIVE_INFINITY || collapsed.degenerateFaces.every(() => collapsed.score < Number.POSITIVE_INFINITY)).toBe(true)
   })
 
   it('does not redden the surviving faces when a piece cannot be flattened', () => {

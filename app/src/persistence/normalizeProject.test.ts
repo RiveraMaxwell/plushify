@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createProject, type PatternPiece, type ProjectModel } from '../types/project'
+import { toStoredDocument } from './migrateDocument'
 import { normalizeMarkingData, normalizeProject } from './normalizeProject'
 
 const png = 'data:image/png;base64,cG5n'
@@ -87,5 +88,39 @@ describe('normalizeProject schema-3 documents', () => {
     const normalized = normalizeProject({ ...project, pieceSet: { pieces: [{ ...pattern[0] }, { ...pattern[1], includeInPrint: false }] } })
 
     expect(normalized.pieceSet.pieces.map((piece) => piece.includeInPrint)).toEqual([true, false])
+  })
+
+  it('defaults symmetric assignment to enabled', () => {
+    expect(normalizeProject(project).materialPlan.symmetricAssignment).toBe(true)
+  })
+
+  it('preserves an explicit symmetric assignment off', () => {
+    const stored = { ...project, materialPlan: { fabrics: project.materialPlan.fabrics, symmetricAssignment: false } }
+    expect(normalizeProject(stored).materialPlan.symmetricAssignment).toBe(false)
+  })
+
+  it('round-trips symmetric assignment through a stored document', () => {
+    const stored = { ...project, materialPlan: { fabrics: project.materialPlan.fabrics, symmetricAssignment: false } }
+    const restored = normalizeProject(JSON.parse(JSON.stringify(toStoredDocument(stored))))
+    expect(restored.materialPlan.symmetricAssignment).toBe(false)
+  })
+
+  it('leaves fabrics without fur settings untouched and defaults preserved for consumers', () => {
+    // Old documents round-trip byte-stable: normalize never invents fur data.
+    // Part 3's UI applies DEFAULT_FUR_SETTINGS (0cm/100/0/45°) when fur is absent.
+    expect(normalizeProject(project).materialPlan.fabrics[0].fur).toBeUndefined()
+  })
+
+  it('preserves valid fur settings and clamps bad values', () => {
+    const stored = { ...project, materialPlan: { fabrics: [{ ...project.materialPlan.fabrics[0], fur: { pileLengthCm: 1.2, density: 80, structure: 3, bendDeg: -10 } }], symmetricAssignment: true } }
+    expect(normalizeProject(stored).materialPlan.fabrics[0].fur).toEqual({ pileLengthCm: 1.2, density: 80, structure: 2, bendDeg: 0 })
+  })
+
+  it('preserves the fur lighting flag and leaves it absent when unset', () => {
+    const off = { ...project, materialPlan: { fabrics: [{ ...project.materialPlan.fabrics[0], fur: { pileLengthCm: 1, density: 75, structure: 0, bendDeg: 45, lighting: false } }], symmetricAssignment: true } }
+    expect(normalizeProject(off).materialPlan.fabrics[0].fur).toEqual({ pileLengthCm: 1, density: 75, structure: 0, bendDeg: 45, lighting: false })
+    // A fur object that never set lighting keeps it absent, so the renderer uses the default (on).
+    const unset = { ...project, materialPlan: { fabrics: [{ ...project.materialPlan.fabrics[0], fur: { pileLengthCm: 1, density: 75, structure: 0, bendDeg: 45 } }], symmetricAssignment: true } }
+    expect(normalizeProject(unset).materialPlan.fabrics[0].fur!.lighting).toBeUndefined()
   })
 })

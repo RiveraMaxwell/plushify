@@ -22,8 +22,9 @@ export function removeFabric(colors: FabricColor[], pattern: PatternPiece[], col
   }
 }
 
-/** Paints a piece and every copy that shares its template. */
-export function paintPiece(pattern: PatternPiece[], pieceId: number, colorId: string): PatternPiece[] {
+/** Paints a piece; with symmetric (default) also every copy sharing its template. */
+export function paintPiece(pattern: PatternPiece[], pieceId: number, colorId: string, symmetric = true): PatternPiece[] {
+  if (!symmetric) return pattern.map((piece) => (piece.id === pieceId ? { ...piece, colorId } : piece))
   const representativeId = representativePieceId(pattern, pieceId)
   return pattern.map((piece) => (representativePieceId(pattern, piece.id) === representativeId ? { ...piece, colorId } : piece))
 }

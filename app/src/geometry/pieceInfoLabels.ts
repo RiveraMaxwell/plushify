@@ -1,5 +1,6 @@
 import { type PatternPiece, type ProjectModel, type Vec2 } from '../types/project'
 import { largestInscribedCircle } from '../features/print/printLayout'
+import { applyUvMap, isMirroredCopy, type UvLinearMap } from './uvMirror'
 
 export type PieceInfoMode = 'id' | 'name'
 
@@ -56,10 +57,18 @@ function rectFullyInside(
 ): boolean {
   const rad = rotation * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad)
   const halfW = w / 2, halfH = h / 2
+  // Symmetric sample grid (clamped indices, not accumulated floats): an accumulating
+  // `u += step` walk is asymmetric when half/step isn't integral, which makes this check
+  // give different answers for a rect and its mirror image — breaking label reuse on
+  // mirrored copies, where an isometric image of a fitting rect must also fit.
+  const stepsW = Math.ceil(halfW / step), stepsH = Math.ceil(halfH / step)
+  const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value))
   const points: [number, number][] = []
-  for (let u = -halfW; u <= halfW + 1e-9; u += step)
-    for (let v = -halfH; v <= halfH + 1e-9; v += step)
+  for (let i = -stepsW; i <= stepsW; i++)
+    for (let j = -stepsH; j <= stepsH; j++) {
+      const u = clamp(i * step, halfW), v = clamp(j * step, halfH)
       points.push([cx + u * cos - v * sin, cy + u * sin + v * cos])
+    }
   return points.every(([x, y]) => insideFootprint(x, y, triangles))
 }
 
@@ -192,9 +201,17 @@ function findPlacement(
 export function computePieceInfoLabels(
   model: ProjectModel, pattern: PatternPiece[], mode: PieceInfoMode, size: number,
   measureText: MeasureText = defaultMeasureText,
+  mirrorMaps?: Map<number, UvLinearMap>,
 ): PieceInfoLabel[] {
   const labels: PieceInfoLabel[] = []
-  pattern.forEach((piece) => {
+  /** Placement + UV reference point of each placed piece, so mirrored copies can reuse it. */
+  const placed = new Map<number, { cx: number; cy: number; rotation: number; uvCenter: Vec2 }>()
+  // Copies are named "Piece N copy M" at import; label them like their template ("Piece N").
+  const byId = new Map(pattern.map((piece) => [piece.id, piece]))
+  const labelText = (piece: PatternPiece) =>
+    mode === 'id' ? `#${piece.displayId}` : byId.get(piece.templateId ?? piece.id)?.name ?? piece.name
+
+  const collect = (piece: PatternPiece) => {
     const triangles: [number, number][][] = []
     let minX = Number.POSITIVE_INFINITY, maxX = Number.NEGATIVE_INFINITY
     let minY = Number.POSITIVE_INFINITY, maxY = Number.NEGATIVE_INFINITY
@@ -208,15 +225,62 @@ export function computePieceInfoLabels(
         minY = Math.min(minY, y); maxY = Math.max(maxY, y)
       })
     })
-    if (!triangles.length || !Number.isFinite(minX)) return
-    const fontSize = PIECE_LABEL_RATIO * Math.min(maxX - minX, maxY - minY)
+    if (!triangles.length || !Number.isFinite(minX)) return undefined
+    return { triangles, bbox: { minX, minY, maxX, maxY } }
+  }
+
+  // Pass 1: every piece that is not a mirror copy with a usable map gets the full placement search.
+  pattern.forEach((piece) => {
+    if (isMirroredCopy(piece) && mirrorMaps?.has(piece.id)) return
+    const geo = collect(piece)
+    if (!geo) return
+    const fontSize = PIECE_LABEL_RATIO * Math.min(geo.bbox.maxX - geo.bbox.minX, geo.bbox.maxY - geo.bbox.minY)
     if (fontSize < PIECE_LABEL_MIN_FONT) return
-    const text = mode === 'id' ? `#${piece.displayId}` : piece.name
+    const text = labelText(piece)
     const textWidth = measureText(text, fontSize)
     const pillW = Math.min(textWidth + fontSize, fontSize * 8)
     const pillH = fontSize * 1.35
-    const { cx, cy, rotation } = findPlacement(pillW, pillH, fontSize, { minX, minY, maxX, maxY }, triangles)
-    labels.push({ pieceId: piece.id, text, fontSize, cx, cy, rotation, pillW, pillH, triangles })
+    const { cx, cy, rotation } = findPlacement(pillW, pillH, fontSize, geo.bbox, geo.triangles)
+    labels.push({ pieceId: piece.id, text, fontSize, cx, cy, rotation, pillW, pillH, triangles: geo.triangles })
+    placed.set(piece.id, { cx, cy, rotation, uvCenter: [((geo.bbox.minX + geo.bbox.maxX) / 2) / size, 1 - ((geo.bbox.minY + geo.bbox.maxY) / 2) / size] })
   })
+
+  if (mirrorMaps?.size) {
+    // Pass 2: mirrored copies reuse their template's placement through the measured UV mirror map
+    // (p' = M·(p − c) + c'), skipping the outline / inscribed-circle / grid search per copy. A
+    // piece set of copy&flip pieces costs one placement search total, not one per copy.
+    // ponytail: trusts the averaged mirror fit; a noisy map is caught by the rectFullyInside
+    // check and falls back to a full search.
+    mirrorMaps.forEach((map, copyId) => {
+      const piece = byId.get(copyId)
+      const from = piece?.templateId !== undefined ? placed.get(piece.templateId) : undefined
+      if (!piece || !from || !isMirroredCopy(piece)) return
+      const geo = collect(piece)
+      if (!geo) return
+      const fontSize = PIECE_LABEL_RATIO * Math.min(geo.bbox.maxX - geo.bbox.minX, geo.bbox.maxY - geo.bbox.minY)
+      if (fontSize < PIECE_LABEL_MIN_FONT) return
+      const text = labelText(piece)
+      const textWidth = measureText(text, fontSize)
+      const pillW = Math.min(textWidth + fontSize, fontSize * 8)
+      const pillH = fontSize * 1.35
+      const copyUvCenter: Vec2 = [((geo.bbox.minX + geo.bbox.maxX) / 2) / size, 1 - ((geo.bbox.minY + geo.bbox.maxY) / 2) / size]
+      const anchorUv: Vec2 = [from.cx / size, 1 - from.cy / size]
+      const mapped = applyUvMap(map, [anchorUv[0] - from.uvCenter[0], anchorUv[1] - from.uvCenter[1]])
+      const cx = (mapped[0] + copyUvCenter[0]) * size
+      const cy = (1 - (mapped[1] + copyUvCenter[1])) * size
+      const rad = from.rotation * Math.PI / 180
+      const [dx, dy] = applyUvMap(map, [Math.cos(rad), -Math.sin(rad)])
+      let rotation = Math.atan2(-dy, dx) * 180 / Math.PI
+      // Fold to an upright angle: same label axis as the template, glyphs never upside down
+      // (a horizontal label on a u-flipped copy stays horizontal, not 180°-rotated).
+      if (rotation > 90) rotation -= 180
+      if (rotation < -90) rotation += 180
+      if (!rectFullyInside(cx, cy, pillW, pillH, rotation, Math.max(fontSize / 3, 2), geo.triangles)) {
+        labels.push({ pieceId: piece.id, text, fontSize, ...findPlacement(pillW, pillH, fontSize, geo.bbox, geo.triangles), pillW, pillH, triangles: geo.triangles })
+        return
+      }
+      labels.push({ pieceId: piece.id, text, fontSize, cx, cy, rotation, pillW, pillH, triangles: geo.triangles })
+    })
+  }
   return labels
 }

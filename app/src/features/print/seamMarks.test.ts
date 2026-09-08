@@ -41,13 +41,13 @@ describe('computeSeamMarks', () => {
   const displayIds = ['1', '2']
 
   it('marks vertices where the connected set changes', () => {
-    const marks = computeSeamMarks(loops, getR, 0.6, 0, 0, 'Body', displayIds)
+    const marks = computeSeamMarks(loops, getR, 0.6, 0, 0, displayIds)
     expect(marks.length).toBeGreaterThanOrEqual(2)
     marks.forEach((m) => { expect(m.x).toBeGreaterThanOrEqual(0); expect(m.y).toBeGreaterThanOrEqual(0) })
   })
 
   it('emits no marks when the set never changes (uniform loop)', () => {
-    const marks = computeSeamMarks(loops, () => [0, 1], 0.6, 0, 0, 'Body', displayIds)
+    const marks = computeSeamMarks(loops, () => [0, 1], 0.6, 0, 0, displayIds)
     expect(marks.length).toBe(0)
   })
 })

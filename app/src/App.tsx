@@ -54,6 +54,8 @@ import { piecesPatternLayout } from './features/workbench/tools/piecesPatternLay
 import { usePiecesToolController, type PieceFocusRequest } from './features/workbench/tools/usePiecesToolController'
 import { useCutToolController } from './features/workbench/tools/useCutToolController'
 import { useDocumentSession } from './hooks/useDocumentSession'
+import { useDocumentHistory } from './hooks/useDocumentHistory'
+import { captureSnapshot } from './persistence/documentHistory'
 import { useUnsavedChangesGuard } from './hooks/useUnsavedChangesGuard'
 import './App.css'
 
@@ -732,7 +734,7 @@ function Editor() {
   const location = useLocation()
   const importNotice = (location.state as { importNotice?: string } | null)?.importNotice
   const cutTool = tool === 'Cutter'
-  const { document: project, dispatch, dispatchSoon, undo, redo, canUndo, canRedo, saveState, isDirty } = useDocumentSession(documentId)
+  const { document: project, dispatch, dispatchSoon, undo, redo, canUndo, canRedo, saveState, isDirty, loadSnapshotDocument } = useDocumentSession(documentId)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
@@ -752,6 +754,8 @@ function Editor() {
     return () => window.removeEventListener('keydown', onKey)
   }, [undo, redo])
   useUnsavedChangesGuard(isDirty)
+  // Mounted above the early returns (rules of hooks): `project` may still be undefined while loading.
+  const history = useDocumentHistory(project?.id, loadSnapshotDocument)
   const decoration = useDecorationToolController(project?.pieceSet?.pieces, project?.decorationLayer?.assets, project?.decorationLayer?.elements, dispatch, dispatchSoon)
   const materials = useMaterialsToolController(project?.materialPlan?.fabrics, project?.pieceSet?.pieces, dispatchSoon, project?.materialPlan?.symmetricAssignment !== false)
   const pieces = usePiecesToolController(project?.pieceSet?.pieces, dispatch)
@@ -812,7 +816,7 @@ function Editor() {
   const infoTitle = activeTool.inspectorTitle
   const overview = overviewDimensions && <section className="overview-statistics"><h3>Statistics</h3><div className="editor-stats"><Metric value={pieces.representatives.length} label="unique pieces" /><Metric value={activeProject.materialPlan?.fabrics.length ?? 0} label="colors" /><Metric value={`${formatDimension(overviewDimensions.length)} × ${formatDimension(overviewDimensions.width)} × ${formatDimension(overviewDimensions.height)} cm`} label="length × width × height" /><Metric value={overviewPrintPages} label={`pages (${activeProject.productionProfile.paper} + cover)`} /></div></section>
   const inspector = <><ToolHelp tool={tool} /><InspectorHost tool={tool} nodes={{
-    Showcase: <DocumentToolInspector documentName={activeProject.name} editingName={editingProjectName} nameDraft={projectNameDraft} importNotice={importNotice} overview={overview} onNameDraftChange={setProjectNameDraft} onBeginRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(true) }} onSaveName={() => void saveProjectName()} onCancelRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(false) }} onOpenExport={() => { setExportError(''); setExportOpen(true) }} />,
+    Showcase: <DocumentToolInspector documentName={activeProject.name} editingName={editingProjectName} nameDraft={projectNameDraft} importNotice={importNotice} overview={overview} onNameDraftChange={setProjectNameDraft} onBeginRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(true) }} onSaveName={() => void saveProjectName()} onCancelRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(false) }} onOpenExport={() => { setExportError(''); setExportOpen(true) }} history={{ snapshots: history.snapshots, busy: history.busy, onCapture: () => { void captureSnapshot(activeProject, 'manual').then(() => history.refresh()) }, onRestore: (id) => void history.restore(id), onRemove: (id) => void history.remove(id) }} />,
     Cutter: <><>{hasCutData && <CutToolWorkspace model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} selectedPieceId={pieces.selectedPieceId} onSelect={pieces.focusPiece} />}</><div className="editor-info-content">{hasCutData ? <CutToolInspector documentName={activeProject.name} model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} savedEdges={cut.savedEdges} draft={cut.draft!.edges} changed={cut.changed} canUndo={cut.canUndo} canRedo={cut.canRedo} applying={cut.applying} error={cut.error} onUndo={cut.undo} onRedo={cut.redo} onReset={cut.reset} onApply={() => void cut.apply()} playAnimation={cut.playAnimation} onTogglePlayAnimation={() => cut.setPlayAnimation((on) => !on)} knifeEnabled={cut.knifeEnabled} autoSeam={cut.autoSeam} onToggleKnife={cut.toggleKnife} onToggleAutoSeam={(checked) => cut.setAutoSeam(checked)} /> : <p className="support">Cut editing is unavailable until this compatibility document has been migrated to schema-3.</p>}</div></>,
     Pattern: <div className="editor-info-content pattern-info-content"><h2>{infoTitle}</h2><PiecesToolInspector pieces={activeProject.pieceSet!.pieces} openPieceId={pieces.openPieceId} previews={patternLayout?.pieces} flipY={patternLayout?.flipY} onToggle={pieces.togglePieceMenu} onChangeName={(name) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { name })} onChangeIncludeInPrint={(includeInPrint) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { includeInPrint })} onChangeCopyCount={pieces.updateCopyCount} onChangeDirection={(direction) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { direction })} onFinishName={pieces.finishPieceName} onMovePiece={(fromTemplateId, toTemplateId) => dispatch({ type: 'replace-pieces', pieces: movePieceBlocks(activeProject.pieceSet!.pieces, fromTemplateId, toTemplateId) })} onBulkUpdate={(templateIds, changes) => dispatch({ type: 'replace-pieces', pieces: activeProject.pieceSet!.pieces.map((piece) => (piece.templateId ?? piece.id) === piece.id && templateIds.includes(piece.id) ? { ...piece, ...changes } : piece) })} /></div>,
 

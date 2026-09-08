@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { deleteProject, listProjects } from '../persistence/database'
+import { deleteSnapshotsForProject } from '../persistence/documentHistory'
 import { duplicateProject as duplicateSavedProject } from '../persistence/duplicateProject'
 import type { StudioDocument } from '../types/project'
 
@@ -12,6 +13,7 @@ export function useProjects() {
   }, [])
   useEffect(() => { void refresh() }, [refresh])
   const remove = useCallback(async (id: string) => {
+    await deleteSnapshotsForProject(id)
     await deleteProject(id)
     await refresh()
   }, [refresh])

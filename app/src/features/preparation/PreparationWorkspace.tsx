@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ComponentType } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ProcessedObj } from '../../geometry/obj'
 import { getImportDraft, saveImportDraft, saveProject } from '../../persistence/database'
 import type { ImportDraft, ProjectModel } from '../../types/project'
@@ -9,6 +9,7 @@ import { Header } from '../layout/Header'
 import { LoadingScreen } from '../loading/LoadingScreen'
 import { PreparationPanel } from './PreparationPanel'
 import { analyzeImportDraft, beginImportDraft, convertImportDraft, reviseImportDraft, type ImportDraftLifecyclePorts } from './importDraftLifecycle'
+import { SAMPLE_OBJ_URL, SAMPLE_OBJ_FILE_NAME, sampleProjectName } from './sampleProject'
 
 interface PreparationWorkspaceProps {
   PreviewComponent: ComponentType<{ model?: ProjectModel; hint?: string; hideCameraPanel?: boolean; orientationGuide?: boolean; standRotation?: [number, number, number, number] }>
@@ -32,6 +33,38 @@ export function PreparationWorkspace({ PreviewComponent }: PreparationWorkspaceP
       setLoadingDraft(false)
     })
   }, [draftId])
+
+  const [searchParams] = useSearchParams()
+  const sampleRequested = searchParams.get('sample') === '1'
+  const triedSample = useRef(false)
+  const namedSample = useRef(false)
+
+  useEffect(() => {
+    if (!sampleRequested || draftId || draft || triedSample.current) return
+    triedSample.current = true
+    void (async () => {
+      setProcessing(true)
+      try {
+        const response = await fetch(SAMPLE_OBJ_URL)
+        if (!response.ok) throw new Error(`Sample could not be loaded (${response.status}).`)
+        const text = await response.text()
+        const file = new File([text], SAMPLE_OBJ_FILE_NAME, { type: 'text/plain' })
+        await loadFile(file)
+      } catch (reason) {
+        setError(reason instanceof Error ? reason.message : 'The sample project could not be loaded.')
+      } finally {
+        setProcessing(false)
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sampleRequested, draftId, draft])
+
+  useEffect(() => {
+    if (!sampleRequested || !draft || namedSample.current) return
+    namedSample.current = true
+    void updateDraft({ projectName: sampleProjectName() })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sampleRequested, draft])
 
   async function loadFile(file?: File) {
     if (!file) return

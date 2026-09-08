@@ -544,6 +544,9 @@ button { border:0; cursor:pointer; }.compact { padding-top:32px; }.back { color:
 
 .dashboard-search input { padding:7px 10px; color:var(--ink); background:var(--cream); border:1px solid var(--line); border-radius:6px; font:14px 'DM Mono',monospace; width:220px; }
 .dashboard-search input:focus { outline:2px solid var(--coral); outline-offset:1px; }
+.dashboard-actions .secondary { padding:10px 16px; color:var(--ink); background:transparent; border:1px solid var(--line); border-radius:6px; cursor:pointer; font:500 13px 'Manrope',sans-serif; }
+.dashboard-actions .secondary:hover { border-color:var(--coral); color:var(--coral); }
+
 
 
 

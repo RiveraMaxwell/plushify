@@ -34,7 +34,9 @@ import { confirmAction } from './features/layout/confirmAction'
 import { filterByName } from './features/layout/filterProjects'
 import { SaveStatus } from './features/layout/SaveStatus'
 import { WorkbenchLayout } from './features/workbench/WorkbenchLayout'
-import { toolForOldView, workspaceTool, type WorkspaceToolId } from './features/workbench/toolRegistry'
+import { WORKSPACE_TOOLS, toolForOldView, workspaceTool, type WorkspaceToolId } from './features/workbench/toolRegistry'
+import { useEditorShortcuts } from './features/workbench/useEditorShortcuts'
+import { KeyboardHelpOverlay } from './features/workbench/KeyboardHelpOverlay'
 import { InspectorHost, ViewportHost } from './features/workbench/ToolHosts'
 import { DocumentToolInspector, DocumentToolViewport } from './features/workbench/tools/DocumentTool'
 import { ProductionToolViewport } from './features/workbench/tools/ProductionTool'
@@ -768,6 +770,17 @@ function Editor() {
     const orientation = project.sourceMesh.previewOrientation ? `${project.sourceMesh.previewOrientation.up.join('|')}/${project.sourceMesh.previewOrientation.front.join('|')}` : 'default'
     return `${project.sourceMesh.model.faces.length}:${project.pieceSet.pieces.length}:${project.materialPlan.fabrics.map((fabric) => `${fabric.id}=${fabric.value}`).join(',')}:${orientation}`
   }, [project])
+  const [panelCollapsed, setPanelCollapsed] = useState(false)
+  const [viewportFocused, setViewportFocused] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const chooseTool = (nextTool: WorkspaceToolId) => { if (nextTool === tool) return; setSceneReady(nextTool === 'Print'); setSearchParams({ tool: nextTool }) }
+  useEditorShortcuts({
+    toolCount: WORKSPACE_TOOLS.length,
+    isTyping: () => false,
+    onTool: (index) => chooseTool(WORKSPACE_TOOLS[index].id),
+    onFocusViewport: () => setViewportFocused((value) => !value),
+    onToggleHelp: () => setHelpOpen((value) => !value),
+  })
   if (project === undefined) return <LoadingScreen />
   if (project === null) return <Navigate to="/" replace />
   const activeProject = project
@@ -796,7 +809,6 @@ function Editor() {
   const printView = tool === 'Print'
   const infoTitle = activeTool.inspectorTitle
   const overview = overviewDimensions && <section className="overview-statistics"><h3>Statistics</h3><div className="editor-stats"><Metric value={pieces.representatives.length} label="unique pieces" /><Metric value={activeProject.materialPlan?.fabrics.length ?? 0} label="colors" /><Metric value={`${formatDimension(overviewDimensions.length)} × ${formatDimension(overviewDimensions.width)} × ${formatDimension(overviewDimensions.height)} cm`} label="length × width × height" /><Metric value={overviewPrintPages} label={`pages (${activeProject.productionProfile.paper} + cover)`} /></div></section>
-  const chooseTool = (nextTool: WorkspaceToolId) => { if (nextTool === tool) return; setSceneReady(nextTool === 'Print'); setSearchParams({ tool: nextTool }) }
   const inspector = <InspectorHost tool={tool} nodes={{
     Showcase: <DocumentToolInspector documentName={activeProject.name} editingName={editingProjectName} nameDraft={projectNameDraft} importNotice={importNotice} overview={overview} onNameDraftChange={setProjectNameDraft} onBeginRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(true) }} onSaveName={() => void saveProjectName()} onCancelRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(false) }} onOpenExport={() => { setExportError(''); setExportOpen(true) }} />,
     Cutter: <><>{hasCutData && <CutToolWorkspace model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} selectedPieceId={pieces.selectedPieceId} onSelect={pieces.focusPiece} />}</><div className="editor-info-content">{hasCutData ? <CutToolInspector documentName={activeProject.name} model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} savedEdges={cut.savedEdges} draft={cut.draft!.edges} changed={cut.changed} canUndo={cut.canUndo} canRedo={cut.canRedo} applying={cut.applying} error={cut.error} onUndo={cut.undo} onRedo={cut.redo} onReset={cut.reset} onApply={() => void cut.apply()} playAnimation={cut.playAnimation} onTogglePlayAnimation={() => cut.setPlayAnimation((on) => !on)} knifeEnabled={cut.knifeEnabled} autoSeam={cut.autoSeam} onToggleKnife={cut.toggleKnife} onToggleAutoSeam={(checked) => cut.setAutoSeam(checked)} /> : <p className="support">Cut editing is unavailable until this compatibility document has been migrated to schema-3.</p>}</div></>,
@@ -815,7 +827,7 @@ Showcase: hasCalibrationData ? <DocumentToolViewport Preview={Preview} model={ac
     Size: hasCalibrationData ? <CalibrationToolViewport project={activeProject} controller={calibration} Preview={Preview as React.ComponentType<CalibrationPreviewProps>} onReady={() => setSceneReady(true)} /> : null,
     Print: hasProductionData ? <ProductionToolViewport project={{ name: activeProject.name, sourceMesh: activeProject.sourceMesh!, pieceSet: activeProject.pieceSet!, materialPlan: activeProject.materialPlan!, productionProfile: activeProject.productionProfile! }} onProfileChange={(profile) => dispatchSoon({ type: 'set-production-profile', profile })} /> : null,
   }} fallback={hasCalibrationData ? <Preview key={tool} onReady={() => setSceneReady(true)} model={activeProject.sourceMesh!.model} pattern={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} enablePan /> : <Preview key={tool} onReady={() => setSceneReady(true)} enablePan />} />
-  return <RotateProvider orientation={activeProject.sourceMesh.previewOrientation} onOrientationChange={(previewOrientation) => dispatchSoon({ type: 'set-preview-orientation', previewOrientation })}><>{!sceneReady && !printView && <LoadingScreen />}<WorkbenchLayout activeTool={activeTool} onChooseTool={chooseTool} inspector={inspector} viewport={viewport} />{!printView && <div className="editor-hud"><button className="hud-button" type="button" aria-label="Undo (Ctrl/Cmd+Z)" title="Undo (Ctrl/Cmd+Z)" disabled={!canUndo} onClick={undo}>↶</button><button className="hud-button" type="button" aria-label="Redo (Ctrl/Cmd+Shift+Z)" title="Redo (Ctrl/Cmd+Shift+Z)" disabled={!canRedo} onClick={redo}>↷</button><SaveStatus state={saveState} /></div>}{exportOpen && <ExportProjectDialog project={activeProject} busy={exportBusy} error={exportError} onCancel={() => setExportOpen(false)} onExport={() => void exportProject()} />}</></RotateProvider>
+  return <RotateProvider orientation={activeProject.sourceMesh.previewOrientation} onOrientationChange={(previewOrientation) => dispatchSoon({ type: 'set-preview-orientation', previewOrientation })}><>{!sceneReady && !printView && <LoadingScreen />}<WorkbenchLayout activeTool={activeTool} onChooseTool={chooseTool} inspector={inspector} viewport={viewport} panelHidden={panelCollapsed} onTogglePanel={() => { if (viewportFocused) setViewportFocused(false); else setPanelCollapsed((value) => !value) }} viewportFocus={viewportFocused} />{!printView && <div className="editor-hud"><button className="hud-button" type="button" aria-label={viewportFocused ? 'Exit focus view (F)' : 'Focus viewport (F)'} title={viewportFocused ? 'Exit focus view (F)' : 'Focus viewport (F)'} aria-pressed={viewportFocused} onClick={() => setViewportFocused((value) => !value)}>⛶</button><button className="hud-button" type="button" aria-label="Keyboard shortcuts (? or /)" title="Keyboard shortcuts (? or /)" onClick={() => setHelpOpen(true)}>?</button><button className="hud-button" type="button" aria-label="Undo (Ctrl/Cmd+Z)" title="Undo (Ctrl/Cmd+Z)" disabled={!canUndo} onClick={undo}>↶</button><button className="hud-button" type="button" aria-label="Redo (Ctrl/Cmd+Shift+Z)" title="Redo (Ctrl/Cmd+Shift+Z)" disabled={!canRedo} onClick={redo}>↷</button><SaveStatus state={saveState} /></div>}{helpOpen && <KeyboardHelpOverlay onClose={() => setHelpOpen(false)} />}{exportOpen && <ExportProjectDialog project={activeProject} busy={exportBusy} error={exportError} onCancel={() => setExportOpen(false)} onExport={() => void exportProject()} />}</></RotateProvider>
 }
 
 function OldProjectRedirect() {

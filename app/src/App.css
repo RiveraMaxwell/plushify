@@ -551,6 +551,14 @@ button { border:0; cursor:pointer; }.compact { padding-top:32px; }.back { color:
 .save-status-saved { color:#72b8aa; }
 .save-status-saving { color:#e6c36a; }
 .save-status-dirty { color:#ff9a7a; }
+.shortcut-backdrop { position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:24px; background:rgba(3,6,5,.82); backdrop-filter:blur(12px); animation:dialog-fade .18s ease both; }
+.shortcut-overlay { width:min(560px,100%); max-height:calc(100vh - 48px); overflow:auto; padding:28px; color:var(--ink); background:linear-gradient(145deg,#1d2824,#111715); border:1px solid #4a5e57; border-radius:12px; }
+.shortcut-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.shortcut-head h2 { margin:0; font:500 24px 'Newsreader',serif; color:#eef3ef; }
+.shortcut-group h3 { font:700 10px 'DM Mono',monospace; text-transform:uppercase; letter-spacing:.08em; color:#c99381; margin:16px 0 8px; }
+.shortcut-row { display:flex; align-items:center; gap:14px; padding:6px 0; }
+.shortcut-row kbd { min-width:150px; font:700 12px 'DM Mono',monospace; color:#101513; background:var(--cream); border-radius:5px; padding:3px 8px; text-align:center; }
+.shortcut-row span { color:#cbd6d0; font-size:14px; }
 
 .hud-button { width:28px; height:28px; font:700 15px 'DM Mono',monospace; color:#e8efe9; background:#1c2824; border:1px solid #3b5049; border-radius:6px; cursor:pointer; display:grid; place-items:center; }
 .hud-button:hover:not(:disabled) { background:#293a35; border-color:#66827a; }

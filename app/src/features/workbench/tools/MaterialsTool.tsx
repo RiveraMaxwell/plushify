@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { ColorsEditor } from '../../colors/ColorsEditor'
 import { addFabric, removeFabric } from '../../colors/fabricActions'
+import { moveItem } from '../../layout/moveList'
 import type { DocumentCommand } from '../../../hooks/useDocumentSession'
 import type { FabricColor, PatternPiece, ProjectModel, Vec2, Vec3 } from '../../../types/project'
 
@@ -12,7 +13,8 @@ export function MaterialsToolInspector({ colors, pieces, activeColorId, onActiva
     dispatch({ type: 'replace-materials', fabrics: next.colors, pieces: next.pattern })
   }
   // Symmetry is toggled from the viewport tool button (see MaterialsToolViewport -> Preview), not here.
-  return <ColorsEditor colors={colors} activeColorId={activeColorId} furEditing={furEditing} onActivate={onActivate} onAdd={() => dispatch({ type: 'replace-materials', fabrics: addFabric(colors) })} onChange={change} onRemove={remove} />
+  const reorder = (fromIndex: number, toIndex: number) => dispatch({ type: 'replace-materials', fabrics: moveItem(colors, fromIndex, toIndex) })
+  return <ColorsEditor colors={colors} activeColorId={activeColorId} furEditing={furEditing} onActivate={onActivate} onAdd={() => dispatch({ type: 'replace-materials', fabrics: addFabric(colors) })} onChange={change} onRemove={remove} onReorder={reorder} />
 }
 
 interface MaterialsPreviewProps { model?: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; enablePan: boolean; hint?: string; modelToPhysicalScale?: number; symmetricAssignment?: boolean; onToggleSymmetry?: (enabled: boolean) => void; onSurfaceClick?: (pieceId: number, uv: Vec2, position: Vec3) => void; onReady: () => void }

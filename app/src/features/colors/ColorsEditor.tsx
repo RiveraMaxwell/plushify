@@ -9,6 +9,7 @@ interface ColorsEditorProps {
   onAdd: () => void
   onChange: (colorId: string, changes: Partial<Omit<FabricColor, 'id'>>) => void
   onRemove: (colorId: string) => void
+  onReorder?: (fromIndex: number, toIndex: number) => void
 }
 
 const FUR_SLIDERS: Array<[label: string, key: Exclude<keyof FabricFurSettings, 'lighting'>, min: number, max: number, step: number, format: (value: number) => string]> = [
@@ -18,11 +19,12 @@ const FUR_SLIDERS: Array<[label: string, key: Exclude<keyof FabricFurSettings, '
   ['Bend', 'bendDeg', 0, 90, 1, (value) => `${value}°`],
 ]
 
-export function ColorsEditor({ colors, activeColorId, furEditing, onActivate, onAdd, onChange, onRemove }: ColorsEditorProps) {
+export function ColorsEditor({ colors, activeColorId, furEditing, onActivate, onAdd, onChange, onRemove, onReorder }: ColorsEditorProps) {
   const pendingColor = useRef<{ colorId: string; value: string } | undefined>(undefined)
   const frame = useRef<ReturnType<typeof requestAnimationFrame> | undefined>(undefined)
   // One fabric's option panel open at a time, mirroring the pattern tool's piece list.
   const [openFabricId, setOpenFabricId] = useState<string>()
+  const dragIndex = useRef<number | undefined>(undefined)
 
   useEffect(() => () => { if (frame.current !== undefined) cancelAnimationFrame(frame.current) }, [])
 
@@ -46,7 +48,25 @@ export function ColorsEditor({ colors, activeColorId, furEditing, onActivate, on
         const panelId = `fabric-option-${fabric.id}`
         const rowClass = `fabric-row${fabric.id === activeColorId ? ' active' : ''}${open ? ' open' : ''}`
         // The whole row is the open/close trigger; the swatch, brush and remove stop the click so they keep their own behaviour.
-        return <article className={rowClass} key={fabric.id} onClick={() => toggleOpen(fabric.id)}>
+        return <article className={rowClass} key={fabric.id} onClick={() => toggleOpen(fabric.id)}
+          onDragOver={(event) => { if (dragIndex.current !== undefined) { event.preventDefault(); event.currentTarget.classList.add('drag-over') } }}
+          onDragLeave={(event) => event.currentTarget.classList.remove('drag-over')}
+          onDrop={(event) => {
+            event.preventDefault()
+            event.currentTarget.classList.remove('drag-over')
+            const from = dragIndex.current
+            dragIndex.current = undefined
+            if (from !== undefined && from !== index) onReorder?.(from, index)
+          }}>
+          <span
+            className="fabric-drag"
+            draggable={Boolean(onReorder)}
+            aria-hidden="true"
+            title="Drag to reorder fabrics"
+            onClick={(event) => event.stopPropagation()}
+            onDragStart={(event) => { dragIndex.current = index; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(index)) }}
+            onDragEnd={() => { dragIndex.current = undefined }}
+          >⠿</span>
           <span className="fabric-number">{String(index + 1).padStart(2, '0')}</span>
           <label className="fabric-swatch" style={{ backgroundColor: fabric.value }} aria-label={`Change ${fabric.name} color`} onClick={(event) => event.stopPropagation()}>
             <input type="color" value={fabric.value} onInput={(event) => scheduleColorChange(fabric.id, event.currentTarget.value)} />

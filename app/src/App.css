@@ -546,6 +546,12 @@ button { border:0; cursor:pointer; }.compact { padding-top:32px; }.back { color:
 .dashboard-search input:focus { outline:2px solid var(--coral); outline-offset:1px; }
 .dashboard-actions .secondary { padding:10px 16px; color:var(--ink); background:transparent; border:1px solid var(--line); border-radius:6px; cursor:pointer; font:500 13px 'Manrope',sans-serif; }
 .dashboard-actions .secondary:hover { border-color:var(--coral); color:var(--coral); }
+.editor-hud { position:fixed; top:14px; right:18px; z-index:40; display:flex; gap:8px; align-items:center; }
+.save-status { font:700 10px 'DM Mono',monospace; text-transform:uppercase; letter-spacing:.08em; padding:4px 9px; border-radius:999px; background:#1c2824; border:1px solid #3b5049; color:#aebcb7; }
+.save-status-saved { color:#72b8aa; }
+.save-status-saving { color:#e6c36a; }
+.save-status-dirty { color:#ff9a7a; }
+
 
 
 

@@ -32,6 +32,7 @@ import { ProjectImportWorkspace } from './features/preparation/ProjectImportWork
 import { Header } from './features/layout/Header'
 import { confirmAction } from './features/layout/confirmAction'
 import { filterByName } from './features/layout/filterProjects'
+import { SaveStatus } from './features/layout/SaveStatus'
 import { WorkbenchLayout } from './features/workbench/WorkbenchLayout'
 import { toolForOldView, workspaceTool, type WorkspaceToolId } from './features/workbench/toolRegistry'
 import { InspectorHost, ViewportHost } from './features/workbench/ToolHosts'
@@ -726,7 +727,7 @@ function Editor() {
   const location = useLocation()
   const importNotice = (location.state as { importNotice?: string } | null)?.importNotice
   const cutTool = tool === 'Cutter'
-  const { document: project, dispatch, dispatchSoon } = useDocumentSession(documentId)
+  const { document: project, dispatch, dispatchSoon, saveState } = useDocumentSession(documentId)
   const decoration = useDecorationToolController(project?.pieceSet?.pieces, project?.decorationLayer?.assets, project?.decorationLayer?.elements, dispatch, dispatchSoon)
   const materials = useMaterialsToolController(project?.materialPlan?.fabrics, project?.pieceSet?.pieces, dispatchSoon, project?.materialPlan?.symmetricAssignment !== false)
   const pieces = usePiecesToolController(project?.pieceSet?.pieces, dispatch)
@@ -794,7 +795,7 @@ Showcase: hasCalibrationData ? <DocumentToolViewport Preview={Preview} model={ac
     Size: hasCalibrationData ? <CalibrationToolViewport project={activeProject} controller={calibration} Preview={Preview as React.ComponentType<CalibrationPreviewProps>} onReady={() => setSceneReady(true)} /> : null,
     Print: hasProductionData ? <ProductionToolViewport project={{ name: activeProject.name, sourceMesh: activeProject.sourceMesh!, pieceSet: activeProject.pieceSet!, materialPlan: activeProject.materialPlan!, productionProfile: activeProject.productionProfile! }} onProfileChange={(profile) => dispatchSoon({ type: 'set-production-profile', profile })} /> : null,
   }} fallback={hasCalibrationData ? <Preview key={tool} onReady={() => setSceneReady(true)} model={activeProject.sourceMesh!.model} pattern={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} enablePan /> : <Preview key={tool} onReady={() => setSceneReady(true)} enablePan />} />
-  return <RotateProvider orientation={activeProject.sourceMesh.previewOrientation} onOrientationChange={(previewOrientation) => dispatchSoon({ type: 'set-preview-orientation', previewOrientation })}><>{!sceneReady && !printView && <LoadingScreen />}<WorkbenchLayout activeTool={activeTool} onChooseTool={chooseTool} inspector={inspector} viewport={viewport} />{exportOpen && <ExportProjectDialog project={activeProject} busy={exportBusy} error={exportError} onCancel={() => setExportOpen(false)} onExport={() => void exportProject()} />}</></RotateProvider>
+  return <RotateProvider orientation={activeProject.sourceMesh.previewOrientation} onOrientationChange={(previewOrientation) => dispatchSoon({ type: 'set-preview-orientation', previewOrientation })}><>{!sceneReady && !printView && <LoadingScreen />}<WorkbenchLayout activeTool={activeTool} onChooseTool={chooseTool} inspector={inspector} viewport={viewport} />{!printView && <div className="editor-hud"><SaveStatus state={saveState} /></div>}{exportOpen && <ExportProjectDialog project={activeProject} busy={exportBusy} error={exportError} onCancel={() => setExportOpen(false)} onExport={() => void exportProject()} />}</></RotateProvider>
 }
 
 function OldProjectRedirect() {

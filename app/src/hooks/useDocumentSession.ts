@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { getProject, saveProject } from '../persistence/database'
+import { captureSnapshot } from '../persistence/documentHistory'
 import type { CoordinateFrame, DecorationAsset, DecorationElement, FabricColor, PatternPiece, ProductionProfile, ProjectModel, StudioDocument } from '../types/project'
 import { pushHistory } from './historyStack'
 
@@ -39,6 +40,9 @@ export type SaveState = 'saving' | 'saved' | 'dirty'
 
 const SAVE_DEBOUNCE_MS = 180
 const HISTORY_BURST_MS = 400
+const AUTO_SNAPSHOT_INTERVAL_MS = 60_000
+// Module-level so the capture cadence survives remounts of the hook within one tab.
+const lastAutoSnapshotAt = new Map<string, number>()
 
 export function useDocumentSession(documentId?: string) {
   const [document, setDocument] = useState<StudioDocument | null | undefined>()
@@ -90,7 +94,16 @@ export function useDocumentSession(documentId?: string) {
     writesInFlight.current += 1
     setSaveState('saving')
     saveQueue.current = saveQueue.current.then(async () => {
-      try { await saveProject(next); lastPersisted.current = next }
+      try {
+        await saveProject(next)
+        lastPersisted.current = next
+        const now = Date.now()
+        const last = lastAutoSnapshotAt.get(next.id) ?? 0
+        if (now - last >= AUTO_SNAPSHOT_INTERVAL_MS) {
+          lastAutoSnapshotAt.set(next.id, now)
+          void captureSnapshot(next, 'auto').catch(() => { /* non-fatal: snapshots must never break autosave */ })
+        }
+      }
       catch { /* a failed write surfaces as the dirty state below */ }
       finally { writesInFlight.current -= 1 }
     })
@@ -158,6 +171,16 @@ export function useDocumentSession(documentId?: string) {
     bump()
   }, [persist])
 
+  const loadSnapshotDocument = useCallback((snapshotDoc: StudioDocument) => {
+    lastAutoSnapshotAt.set(snapshotDoc.id, Date.now()) // don't immediately re-capture what we just restored
+    cancelPendingWrites()
+    past.current = []
+    future.current = []
+    commit(snapshotDoc)
+    persist(snapshotDoc)
+    bump()
+  }, [persist])
+
   useEffect(() => () => {
     if (saveTimer.current) clearTimeout(saveTimer.current)
     if (burstTimer.current) clearTimeout(burstTimer.current)
@@ -171,6 +194,7 @@ export function useDocumentSession(documentId?: string) {
     dispatchSoon: useCallback((command: DocumentCommand) => apply(command, true), [apply]),
     undo,
     redo,
+    loadSnapshotDocument,
     canUndo: past.current.length > 0,
     canRedo: future.current.length > 0,
     saveState,

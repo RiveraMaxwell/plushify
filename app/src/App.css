@@ -542,6 +542,9 @@ button { border:0; cursor:pointer; }.compact { padding-top:32px; }.back { color:
 @media(max-width:520px) { .import-studio.has-review .import-review-content { padding:18px; }.import-studio.has-review .import-preview-grid { height:auto; grid-template-columns:1fr; grid-template-rows:auto; }.import-studio.has-review .import-preview-grid > *,.import-studio.has-review .import-preview-grid .viewport,.import-studio.has-review .import-preview-grid .map-workspace { height:auto; aspect-ratio:1; }.import-studio.has-review .project-import-actions { grid-template-columns:1fr; } }
 
 
+.dashboard-search input { padding:7px 10px; color:var(--ink); background:var(--cream); border:1px solid var(--line); border-radius:6px; font:14px 'DM Mono',monospace; width:220px; }
+.dashboard-search input:focus { outline:2px solid var(--coral); outline-offset:1px; }
+
 
 
 

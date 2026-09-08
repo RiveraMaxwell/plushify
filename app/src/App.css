@@ -564,6 +564,16 @@ button { border:0; cursor:pointer; }.compact { padding-top:32px; }.back { color:
 .tool-help p { margin:8px 0 0; font-size:13px; line-height:1.55; color:#cbd6d0; }
 .fabric-drag { cursor:grab; color:#5b6f68; padding:0 2px; user-select:none; }
 .fabric-row.drag-over { outline:1px dashed #72b8aa; outline-offset:-2px; }
+.piece-row-actions { display:flex; align-items:center; gap:4px; padding:2px 6px 0; }
+.piece-drag { cursor:grab; color:#5b6f68; user-select:none; }
+.piece-move { width:20px; height:20px; font:700 11px 'DM Mono',monospace; color:#9fd0c0; background:#1c2824; border:1px solid #3b5049; border-radius:4px; cursor:pointer; }
+.piece-move:disabled { opacity:.3; cursor:default; }
+.piece-menu.drag-over { outline:1px dashed #72b8aa; outline-offset:-2px; }
+.piece-bulk-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 12px 12px; padding:8px; background:#101614; border:1px solid #33483f; border-radius:8px; }
+.piece-bulk-bar span { font:700 10px 'DM Mono',monospace; text-transform:uppercase; letter-spacing:.06em; color:#e6c36a; margin-right:4px; }
+.piece-bulk-bar button { padding:5px 9px; font:700 10px 'DM Mono',monospace; text-transform:uppercase; color:#eef3ef; background:#1c2824; border:1px solid #3b5049; border-radius:5px; cursor:pointer; }
+.piece-bulk-bar button:hover { background:#293a35; }
+.piece-bulk-clear { color:#aebcb7; }
 
 .hud-button { width:28px; height:28px; font:700 15px 'DM Mono',monospace; color:#e8efe9; background:#1c2824; border:1px solid #3b5049; border-radius:6px; cursor:pointer; display:grid; place-items:center; }
 .hud-button:hover:not(:disabled) { background:#293a35; border-color:#66827a; }

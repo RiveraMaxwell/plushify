@@ -25,6 +25,8 @@ export interface StoredScene {
   name: string
   /** The whole package blob, kept out of project documents so snapshots never clone megabytes. */
   zip: Blob
+  /** The extracted scene.glb — this is what the viewport actually renders. The loader cannot read a ZIP. */
+  glb: Blob
   config: SceneConfig
   createdAt: string
 }

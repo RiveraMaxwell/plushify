@@ -24,7 +24,7 @@ export interface SceneConfig {
 export interface ScenePackage {
   config: SceneConfig
   /** Raw GLB bytes; the caller turns them into a blob URL for the loader. */
-  geometry: Uint8Array
+  geometry: Uint8Array<ArrayBuffer>
 }
 
 /**
@@ -45,7 +45,9 @@ export function parseScenePackage(bytes: Uint8Array): ScenePackage {
   }
   const geometry = files['scene.glb'] ?? files['scene.gltf']
   if (!geometry) throw new Error('This scene package has no scene.glb.')
-  return { config: config as SceneConfig, geometry }
+  // Copy into a fresh Uint8Array so the element buffer is a real ArrayBuffer (not ArrayBufferLike),
+  // which is what Blob and the GLB loader accept downstream.
+  return { config: config as SceneConfig, geometry: new Uint8Array(geometry) }
 }
 
 /**

@@ -40,7 +40,19 @@ export function SceneProvider({ children }: { children: ReactNode }) {
   const [customScales, setCustomScales] = useState<Record<string, number>>({})
   const [importErrors, setImportErrors] = useState<string[]>([])
 
-  useEffect(() => { void listScenes().then(setScenes) }, [])
+  useEffect(() => {
+    // ponytail: rows written before the glb column existed carry only the zip, so the GLB is
+    // re-extracted on load. Cost is one unzip per stale row, once. Upgrade path is a Dexie
+    // version upgrade that backfills the column in IndexedDB instead of at read time.
+    void listScenes().then(async (rows) => {
+      const repaired = await Promise.all(rows.map(async (row) => {
+        if (row.glb) return row
+        const pkg = parseScenePackage(new Uint8Array(await row.zip.arrayBuffer()))
+        return { ...row, glb: new Blob([pkg.geometry], { type: 'model/gltf-binary' }) }
+      }))
+      setScenes(repaired)
+    })
+  }, [])
 
   const importScene = useCallback(async (file: File) => {
     try {
@@ -53,6 +65,7 @@ export function SceneProvider({ children }: { children: ReactNode }) {
         id: `scene-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         name: pkg.config.name || file.name.replace(/\.zip$/i, ''),
         zip: new Blob([buffer], { type: 'application/zip' }),
+        glb: new Blob([pkg.geometry], { type: 'model/gltf-binary' }),
         config: pkg.config,
         createdAt: new Date().toISOString(),
       }
@@ -82,6 +95,7 @@ export function SceneProvider({ children }: { children: ReactNode }) {
         id: `preset:${id}`,
         name: preset.name,
         zip: new Blob([buffer], { type: 'application/zip' }),
+        glb: new Blob([pkg.geometry], { type: 'model/gltf-binary' }),
         config: pkg.config,
         createdAt: new Date().toISOString(),
       }

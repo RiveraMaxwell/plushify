@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { ImportDraft, MeshFace, PatternPiece, StoredStudioDocument, StudioDocument } from '../types/project'
 import { migrateDocument, toStoredDocument, type Schema2Document } from './migrateDocument'
+import type { SceneConfig } from '../features/preview/scenePackage'
 
 interface ConsolidatedPiece extends PatternPiece {
   flat?: boolean
@@ -19,10 +20,20 @@ interface StoredSnapshot {
   document: unknown // StudioDocument persisted via Dexie structured storage
 }
 
+export interface StoredScene {
+  id: string
+  name: string
+  /** The whole package blob, kept out of project documents so snapshots never clone megabytes. */
+  zip: Blob
+  config: SceneConfig
+  createdAt: string
+}
+
 class RiverifyDatabase extends Dexie {
   projects!: EntityTable<StoredStudioDocument, 'id'>
   importDrafts!: EntityTable<ImportDraft, 'id'>
   documentSnapshots!: EntityTable<StoredSnapshot, 'id'>
+  scenes!: EntityTable<StoredScene, 'id'>
 
   constructor() {
     super('riverify')
@@ -43,6 +54,8 @@ class RiverifyDatabase extends Dexie {
       transaction.table('projects').toCollection().modify((project: unknown) => Object.assign(project as object, toStoredDocument(migrateDocument(project)))))
     // Version 10 only introduces documentSnapshots; existing rows are untouched, so no upgrade body.
     this.version(10).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status', documentSnapshots: 'id, projectId, capturedAt' })
+    // Version 11 only introduces scenes; existing rows are untouched, so no upgrade body.
+    this.version(11).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status', documentSnapshots: 'id, projectId, capturedAt', scenes: 'id, createdAt' })
   }
 }
 
@@ -80,6 +93,18 @@ export async function listImportDrafts(): Promise<ImportDraft[]> {
 
 export async function deleteImportDraft(id: string): Promise<void> {
   await database.importDrafts.delete(id)
+}
+
+export async function saveScene(scene: StoredScene): Promise<void> {
+  await database.scenes.put(scene)
+}
+
+export async function listScenes(): Promise<StoredScene[]> {
+  return database.scenes.orderBy('createdAt').reverse().toArray()
+}
+
+export async function deleteScene(id: string): Promise<void> {
+  await database.scenes.delete(id)
 }
 
 function migratePattern(project: Schema2Document): void {

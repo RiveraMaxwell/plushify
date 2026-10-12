@@ -78,6 +78,18 @@ describe('viewport defaults and layout', () => {
     expect(strip).toContain('setBackdropIndex')
   })
 
+  it('offers presets, imported scenes and a per-prop size slider', () => {
+    // The flyout is the scene library's only entry point: Default presets, shipped presets,
+    // imported packages with a delete button, and a resize slider for each marked prop.
+    const strip = appSource.slice(appSource.indexOf('className="viewport-tools"'))
+    expect(strip).toContain('scene.presets.map(')
+    expect(strip).toContain('scenes.map(')
+    expect(strip).toContain('choosePreset(preset.id)')
+    expect(strip).toContain('scene-scale-row')
+    expect(strip).toContain('accept=".zip"')
+    expect(strip).toContain('scene-import-error')
+  })
+
   it('shows a "not available" notice when the archived stretch heatmap is clicked', () => {
     // The feature was archived: the button stays, but it only opens a notice popup.
     expect(appSource).toContain("currently heatmap doesn't available")

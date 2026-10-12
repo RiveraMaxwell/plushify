@@ -588,26 +588,16 @@ button { border:0; cursor:pointer; }.compact { padding-top:32px; }.back { color:
 .hud-button { width:28px; height:28px; font:700 15px 'DM Mono',monospace; color:#e8efe9; background:#1c2824; border:1px solid #3b5049; border-radius:6px; cursor:pointer; display:grid; place-items:center; }
 .hud-button:hover:not(:disabled) { background:#293a35; border-color:#66827a; }
 .hud-button:disabled { opacity:.35; cursor:default; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* Scene flyout: the section labels span the row, as do the full-width import button and errors. */
+.viewport-tool-menu.scene .scene-section-label { grid-column:1/-1; padding:4px 0 0; color:#5f716b; font:700 7px 'DM Mono',monospace; text-transform:uppercase; letter-spacing:.08em; }
+/* Imported scenes: a name button with a compact delete button beside it. */
+.viewport-tool-menu.scene .scene-row { grid-column:1/-1; display:flex; gap:3px; }
+.viewport-tool-menu.scene .scene-row button:first-child { flex:1; min-width:0; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.viewport-tool-menu.scene .scene-row .scene-delete { flex:0 0 22px; color:#b7543f; }
+.viewport-tool-menu.scene .scene-import { grid-column:1/-1; }
+.viewport-tool-menu.scene .scene-file-input { display:none; }
+/* Resizable props: label on the left, percentage on the right, slider between. */
+.viewport-tool-menu.scene .scene-scale-row { grid-column:1/-1; min-height:26px; padding:5px 7px; display:flex; align-items:center; gap:6px; color:#82958e; background:#111816; font:700 7px 'DM Mono',monospace; text-transform:uppercase; }
+.viewport-tool-menu.scene .scene-scale-row input[type="range"] { flex:1; accent-color:#72b8aa; }
+.viewport-tool-menu.scene .scene-scale-row output { flex:0 0 32px; text-align:right; color:#dce5e1; }
+.viewport-tool-menu.scene .scene-import-error { grid-column:1/-1; padding:4px 7px; color:#e08b7a; font:700 7px 'DM Mono',monospace; text-transform:none; }

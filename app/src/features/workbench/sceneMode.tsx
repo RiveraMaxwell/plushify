@@ -105,7 +105,7 @@ export function SceneProvider({ children }: { children: ReactNode }) {
 
   const activeScene = useMemo(() => scenes.find((scene) => scene.id === activeSceneId) ?? null, [activeSceneId, scenes])
   const value: SceneLibrary = {
-    scenes, activeSceneId, activeScene, presets, backdropIndex, customScales, importErrors,
+    scenes, activeSceneId, activeScene, presets: PRESETS, backdropIndex, customScales, importErrors,
     importScene, selectScene: setActiveSceneId, choosePreset, setBackdropIndex, deleteScene: removeScene, setCustomScale,
   }
   return <SceneContext.Provider value={value}>{children}</SceneContext.Provider>

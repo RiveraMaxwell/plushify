@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { strToU8, zipSync } from 'fflate'
-import { parseScenePackage, validateScenePackage, type SceneConfig } from './scenePackage'
+import { parseScenePackage, validateScenePackage, type SceneConfig, type SceneMarker } from './scenePackage'
 
 function packageZip(config: unknown, glb = new Uint8Array([1, 2, 3])) {
   return zipSync({
@@ -58,7 +58,7 @@ describe('validateScenePackage', () => {
   })
 
   it('rejects a custom object with no name', () => {
-    const unnamed = { position: [1, 0, 0], rotation: [0, 0, 0, 1], baseScale: 1 } as Omit<typeof validConfig.customObjects[number], 'name'>
+    const unnamed: Omit<SceneMarker, 'name'> = { position: [1, 0, 0], rotation: [0, 0, 0, 1], baseScale: 1 }
     const pkg = parseScenePackage(packageZip({ ...validConfig, customObjects: [unnamed] }))
     expect(validateScenePackage(pkg)).toContainEqual(expect.stringMatching(/name/i))
   })

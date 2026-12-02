@@ -41,13 +41,19 @@ export interface FabricColor {
 export interface FabricFurSettings {
   /** Length of the longer fur strands in centimeters (0–1.6; reference free limit ~1.3). */
   pileLengthCm: number
-  /** Percentage of longest strands rendered, 0–100. Default 75. */
+  /** Percentage of longest strands rendered, 0–100. Default 100 (a full coat, matching the clone). */
   density: number
   /** Strand clumping, -2..2 (higher = clumped "wet" look). Default 0. */
   structure: number
   /** Bend angle of strands towards fur direction, 0–90 degrees. Default 45. */
   bendDeg: number
+  /** Fake directional lighting baked into the coat (NdotL into vertex colour). Default true; false renders a flat, unlit coat. */
+  lighting?: boolean
 }
+
+/** Display fallback when a fabric has no fur yet. Density 100 renders a full coat (the clone's no-cut
+ *  look); the reference product's 75 now reads as a deliberately thinner coat via the percentile cut. */
+export const DEFAULT_FUR_SETTINGS: FabricFurSettings = { pileLengthCm: 0, density: 100, structure: 0, bendDeg: 45, lighting: true }
 
 export interface DecorationAsset {
   id: string
@@ -139,9 +145,13 @@ export interface AdvancedPrintSettings {
 export interface ProductionProfile {
   allowanceMm: number
   paper: 'A4' | 'A3' | 'Letter' | 'Legal'
+  /** Bolt width in cm for fabric forecasts. Optional so older schema-3 docs stay compatible. */
+  fabricWidthCm?: number
   /** Optional so existing schema-3 documents remain source-compatible. */
   advanced?: AdvancedPrintSettings
 }
+
+export const DEFAULT_FABRIC_WIDTH_CM = 150
 
 export const DEFAULT_ADVANCED_PRINT_SETTINGS: AdvancedPrintSettings = {
   orientation: 'portrait',
@@ -208,6 +218,23 @@ export function createImportDraft(sourceName: string, sourceText: string): Impor
   }
 }
 
+/**
+ * A scene package owned by the project — the Blender add-on's zip (scene.json + scene.glb) kept as a
+ * data URL, the same way decoration artwork is kept, so it travels with the document: snapshots,
+ * undo, duplicate and both `.riverify` containers carry it without a second store to keep in sync.
+ *
+ * ponytail: the document is what autosave rewrites, so a multi-megabyte scene costs base64 on every
+ * save and is cloned by each snapshot. Upgrade path is a blob row keyed by `id` plus nothing but a
+ * reference here, at the price of a store to keep in sync.
+ */
+export interface ProjectScene {
+  id: string
+  name: string
+  /** `data:application/zip;base64,…` — the exact scene package the add-on wrote. */
+  package: string
+  createdAt: string
+}
+
 export interface StoredStudioDocument {
   schemaVersion: 3
   id: string
@@ -222,6 +249,10 @@ export interface StoredStudioDocument {
   productionProfile: ProductionProfile
   /** PNG data URL of the 3D model snapshot, captured by ModelSnapshot and used as the dashboard thumbnail. */
   thumbnail?: string
+  /** Scene packages imported into this project; the Size workspace loads one of them by default. */
+  scenes?: ProjectScene[]
+  /** The scene the viewport shows, or null for none. Missing means the first, so an older project picks one up. */
+  sceneId?: string | null
 }
 
 /** The sole application document shape. Schema-1/2 DTOs stay in persistence adapters. */
@@ -246,7 +277,7 @@ export function createProject(name: string, model: ProjectModel, pattern: Patter
     pieceSet: { pieces: pattern },
     materialPlan: { fabrics: [{ id: 'fabric-1', name: 'Main fabric', value: '#d96b4f' }], symmetricAssignment: true },
     decorationLayer: { assets: [], elements: [] },
-    productionProfile: { allowanceMm: 6, paper: 'A4', advanced: structuredClone(DEFAULT_ADVANCED_PRINT_SETTINGS) },
+    productionProfile: { allowanceMm: 6, paper: 'A4', fabricWidthCm: DEFAULT_FABRIC_WIDTH_CM, advanced: structuredClone(DEFAULT_ADVANCED_PRINT_SETTINGS) },
   }
 }
 

@@ -50,5 +50,9 @@ describe('PreparationWorkspace', () => {
 
     expect(await screen.findByTestId('preview')).toHaveTextContent('model ready')
     expect(screen.getByTestId('preview').closest('.import-studio')).not.toHaveClass('without-preview')
+    expect(screen.getByTestId('preview').closest('.import-studio')).toHaveClass('has-review')
+    expect(screen.getAllByRole('button', { name: /create working document/i })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: /next/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /back/i })).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MaterialsToolInspector } from './MaterialsTool'
 import type { FabricColor, PatternPiece } from '../../../types/project'
@@ -15,8 +15,6 @@ function renderInspector(overrides: Partial<Parameters<typeof MaterialsToolInspe
       onActivate={vi.fn()}
       dispatch={vi.fn()}
       dispatchSoon={vi.fn()}
-      symmetricAssignment
-      onToggleSymmetry={vi.fn()}
       {...overrides}
     />,
   )
@@ -25,15 +23,21 @@ function renderInspector(overrides: Partial<Parameters<typeof MaterialsToolInspe
 describe('MaterialsToolInspector', () => {
   afterEach(cleanup)
 
-  it('renders the symmetry switch reflecting document state', () => {
-    const view = renderInspector({ symmetricAssignment: false })
-    expect(view.getByRole('checkbox', { name: 'Symmetrical fabric assignment' })).not.toBeChecked()
+  it('renders the fabric editor', () => {
+    renderInspector()
+    expect(screen.getByRole('button', { name: 'Show Main options' })).toBeInTheDocument()
   })
 
-  it('reports toggle changes through onToggleSymmetry', () => {
-    const onToggleSymmetry = vi.fn()
-    const view = renderInspector({ onToggleSymmetry })
-    fireEvent.click(view.getByRole('checkbox', { name: 'Symmetrical fabric assignment' }))
-    expect(onToggleSymmetry).toHaveBeenCalledWith(false)
+  it('no longer renders the symmetry checkbox (it moved to the viewport tool button)', () => {
+    renderInspector()
+    expect(screen.queryByRole('checkbox', { name: 'Symmetrical fabric assignment' })).toBeNull()
+  })
+
+  it('routes fabric edits through dispatchSoon', () => {
+    const dispatchSoon = vi.fn()
+    renderInspector({ dispatchSoon })
+    fireEvent.click(screen.getByRole('button', { name: 'Show Main options' }))
+    fireEvent.input(screen.getByRole('textbox', { name: 'Fabric 1 name' }), { target: { value: 'Shell' } })
+    expect(dispatchSoon).toHaveBeenCalledWith({ type: 'replace-materials', fabrics: [{ ...colors[0], name: 'Shell' }] })
   })
 })

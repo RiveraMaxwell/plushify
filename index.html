@@ -6,11 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Riverify</title>
     <style>
-      #startup-loader{position:fixed;inset:0;display:grid;place-items:center;color:#e9e6dd;background:radial-gradient(circle at 50% 42%,rgba(65,105,96,.28),transparent 22rem),#0c1110;font-family:monospace}#startup-loader div{display:flex;flex-direction:column;align-items:center}#startup-loader b{width:58px;height:58px;display:grid;place-items:center;color:#101513;background:#ef7d60;border-radius:50% 50% 42% 58%;font:36px Georgia,serif}#startup-loader span{margin-top:25px;color:#8b9a95;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+      #startup-loader{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(65,105,96,.28),transparent 22rem),#0c1110}#startup-loader .water-loader{position:relative;width:52px;height:52px;overflow:hidden;border-radius:50%}#startup-loader .logo-r{position:absolute;top:50%;left:50%;z-index:1;transform:translate(-50%,-50%);font:800 27px Arial,sans-serif;color:#7a2800;user-select:none}#startup-loader .water{position:absolute;left:-50%;bottom:-200%;z-index:2;width:200%;height:200%;border-radius:42%;background:#ff7a18;box-shadow:inset 0 8px 10px rgba(255,180,80,.35),inset 0 -10px 15px rgba(150,45,0,.3);transition:bottom .65s cubic-bezier(.4,0,.2,1);animation:startup-water-spin 4s linear infinite}#startup-loader .water::before,#startup-loader .water::after{content:"";position:absolute;width:100%;height:100%}#startup-loader .water::before{top:-8px;left:0;border-radius:45%;background:rgba(255,180,80,.45);animation:startup-wave 2s linear infinite}#startup-loader .water::after{top:5px;left:0;border-radius:48%;background:rgba(190,55,0,.35);animation:startup-wave-dark 2.8s linear infinite}@keyframes startup-water-spin{to{transform:rotate(360deg)}}@keyframes startup-wave{0%,100%{transform:rotate(0deg) scaleX(1)}50%{transform:rotate(180deg) scaleX(1.08)}}@keyframes startup-wave-dark{0%{transform:rotate(360deg) scaleX(1.05)}50%{transform:rotate(180deg) scaleX(.95)}100%{transform:rotate(0deg) scaleX(1.05)}}@media (prefers-reduced-motion:reduce){#startup-loader .water,#startup-loader .water::before,#startup-loader .water::after{animation:none;transition:none}}
     </style>
   </head>
   <body>
-    <div id="root"><main id="startup-loader" role="status" aria-live="polite"><div><b aria-hidden="true">R</b><span>loading....</span></div></main></div>
+    <div id="root"><main id="startup-loader" role="status" aria-live="polite" aria-label="Loading"><div class="water-loader"><div class="logo-r" aria-hidden="true">R</div><div class="water" id="startup-water"></div></div></main></div>
+    <script>
+      (function(){var water=document.getElementById("startup-water"),levels=[-200,-150,-50],current=Math.floor(Math.random()*levels.length);water.style.bottom=levels[current]+"%";if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var id=setInterval(function(){if(!water.isConnected){clearInterval(id);return}var next=Math.floor(Math.random()*(levels.length-1));current=next>=current?next+1:next;water.style.bottom=levels[current]+"%"},1000)})();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

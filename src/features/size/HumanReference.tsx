@@ -1,6 +1,7 @@
 import { useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
-import { Box3, DoubleSide, MeshStandardMaterial, Vector3, type Mesh } from 'three'
+import { Box3, Vector3, type Mesh } from 'three'
+import { referenceMaterial } from './humanShading'
 
 export function HumanReference({ height, x }: { height: number; x: number }) {
   const unit = height / 1.8
@@ -12,14 +13,7 @@ export function HumanReference({ height, x }: { height: number; x: number }) {
     clone.traverse((node) => {
       if ('isMesh' in node && node.isMesh) {
         const mesh = node as Mesh
-        mesh.material = new MeshStandardMaterial({
-          color: '#8da39b',
-          roughness: 0.78,
-          side: DoubleSide,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        })
+        mesh.material = referenceMaterial()
       }
     })
     const box = new Box3().setFromObject(clone)

@@ -1,5 +1,6 @@
-import { DEFAULT_ADVANCED_PRINT_SETTINGS, meshEdgeKey, representativePieceId, seamEdgesFromModel, type AdvancedPrintSettings, type CurrentStudioDocument, type DecorationAsset, type DecorationElement, type FabricColor, type PatternPiece, type PrintLineSettings, type ProjectModel, type SourceMesh, type StudioDocument, type Vec2, type Vec3 } from '../types/project'
+import { DEFAULT_ADVANCED_PRINT_SETTINGS, DEFAULT_FABRIC_WIDTH_CM, meshEdgeKey, representativePieceId, seamEdgesFromModel, type AdvancedPrintSettings, type CurrentStudioDocument, type DecorationAsset, type DecorationElement, type FabricColor, type PatternPiece, type PrintLineSettings, type ProjectModel, type SourceMesh, type StudioDocument, type Vec2, type Vec3 } from '../types/project'
 import { classifyMirroredPieces } from '../geometry/mirror'
+import { isProjectScene, sceneIdFor } from '../features/preview/projectScenes'
 
 /** Repairs only schema 3. Foreign-format aliases are decoded by compatibility adapters. */
 export function normalizeProject(document: StudioDocument): CurrentStudioDocument {
@@ -7,11 +8,16 @@ export function normalizeProject(document: StudioDocument): CurrentStudioDocumen
   const model = sourceMesh.model
   const pattern = normalizePatternData(pieceSet.pieces, model)
   const assets = normalizeAssets(decorationLayer.assets)
+  // The project's scenes: packages that are not shaped like one are dropped, and the pointer is
+  // resolved here so nothing downstream has to cope with a stale or missing id.
+  const scenes = (Array.isArray(document.scenes) ? document.scenes : []).filter(isProjectScene)
+    .map((scene) => ({ id: scene.id, name: scene.name, package: scene.package, createdAt: scene.createdAt }))
   return { ...document,
+    scenes, sceneId: sceneIdFor(scenes, document.sceneId),
     sourceMesh: { model, coordinateFrame: normalizeFrame(sourceMesh.coordinateFrame), modelToPhysicalScale: positiveNumber(sourceMesh.modelToPhysicalScale) ?? 1, previewOrientation: normalizePreviewOrientation(sourceMesh.previewOrientation) },
     cutGraph: { edges: normalizeSeamEdges(cutGraph.edges, model) }, pieceSet: { pieces: pattern }, materialPlan: { fabrics: materialPlan.fabrics.map(normalizeFur), symmetricAssignment: materialPlan.symmetricAssignment !== false },
     decorationLayer: { assets, elements: normalizeInstances(decorationLayer.elements, assets, pattern) },
-    productionProfile: { allowanceMm: nonNegativeNumber(productionProfile.allowanceMm) ?? 6, paper: productionProfile.paper ?? 'A4', advanced: normalizeAdvancedPrint(productionProfile.advanced) },
+    productionProfile: { allowanceMm: nonNegativeNumber(productionProfile.allowanceMm) ?? 6, paper: productionProfile.paper ?? 'A4', fabricWidthCm: positiveNumber(productionProfile.fabricWidthCm) ?? DEFAULT_FABRIC_WIDTH_CM, advanced: normalizeAdvancedPrint(productionProfile.advanced) },
   }
 }
 
@@ -146,9 +152,10 @@ export function normalizeFur(fabric: FabricColor): FabricColor {
   const fur = fabric.fur
   return { ...fabric, fur: {
     pileLengthCm: clamp(nonNegativeNumber(fur.pileLengthCm) ?? 0, 0, 1.6),
-    density: clamp(finiteNumber(fur.density) ?? 75, 0, 100),
+    density: clamp(finiteNumber(fur.density) ?? 100, 0, 100),
     structure: clamp(finiteNumber(fur.structure) ?? 0, -2, 2),
     bendDeg: clamp(finiteNumber(fur.bendDeg) ?? 45, 0, 90),
+    lighting: typeof fur.lighting === 'boolean' ? fur.lighting : undefined,
   } }
 }
 

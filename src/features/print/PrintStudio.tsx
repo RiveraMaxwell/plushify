@@ -299,8 +299,8 @@ function SeamMarks({ marks }: { marks: SeamMark[] }) {
   </g>
 }
 
-function PatternPage({ page, width, height, settings }: { page: PrintPage; width: number; height: number; settings: AdvancedPrintSettings }) {
-  const clipId = `print-page-${page.index}`, margin = settings.marginMm / 10
+export function PatternPage({ page, width, height, settings, idSuffix }: { page: PrintPage; width: number; height: number; settings: AdvancedPrintSettings; idSuffix?: string }) {
+  const clipId = `print-page-${idSuffix ?? ''}${page.index}`, margin = settings.marginMm / 10
   // Reserve enough room for the page-number annotation.
   const annotationInset = Math.min(.35, Math.max(.3, margin / 2))
   return <article className="print-sheet pattern-sheet" style={sheetStyle(width, height)}><svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Pattern page ${page.index}`}>

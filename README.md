@@ -23,7 +23,6 @@ The app stores documents in the browser's IndexedDB database. Use a private brow
 - `src/types/project.ts` defines the schema-3 document subdocuments: source mesh, cut graph, piece set, material plan, decoration layer, and production profile.
 - `src/geometry/` and `src/workers/` provide typed geometry operations and module-worker RPC.
 - `src/persistence/` owns IndexedDB, migration, raw exchange, and checksummed Riverify archives.
-- `src/compat/plushify/` is an import-only, one-way historical adapter. Normal feature code must not depend on it.
 
 ## Terminology
 

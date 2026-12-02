@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { Environment, Html, OrbitControls } from '@react-three/drei'
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Matrix4, MOUSE, Quaternion, ShapeGeometry, SRGBColorSpace, Vector3 } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
-import { createFurShell, shouldRenderFurShell } from './features/preview/furShell'
-import { furPreviewEnabled as FUR_PREVIEW_ENABLED } from './features/colors/furPreview'
+import { createFurShell, shouldRenderFurShell, MAX_SHELLS, DEFAULT_SHELLS, FUR_PREVIEW_FLUFF, DEFAULT_SHADE_FLOOR } from './features/preview/furShell'
+import { createFurMaterial, createFurUniforms } from './features/preview/furMaterial'
+import { createFurNoiseTexture } from './features/preview/furNoise'
+import { resolveFurNap } from './features/preview/furNapDirection'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useProjects } from './hooks/useProjects'
 import { useImportDrafts } from './hooks/useImportDrafts'
@@ -19,17 +21,26 @@ import { createComparisonLayout } from './features/size/comparisonLayout'
 import { displaySize, fromCentimeters, toCentimeters, unitLabel, type SizeUnit } from './features/size/sizeUnits'
 import { createPrintLayout } from './features/print/printLayout'
 import { modelIntersectionPoint } from './geometry/edgePicking'
-import { applyUvMap, mirroredUvMaps } from './geometry/uvMirror'
+import { mirroredUvMaps } from './geometry/uvMirror'
 import { nearestFaceVertex } from './geometry/seamPath'
 import { unfoldTargets } from './geometry/unfold'
 import { computePieceInfoLabels, type PieceInfoMode } from './geometry/pieceInfoLabels'
 import { LoadingScreen } from './features/loading/LoadingScreen'
 import { RotateProvider, useRotateMode } from './features/workbench/rotateMode'
+import { EMPTY_SCENE_LIBRARY, SceneProvider, useSceneMode } from './features/workbench/sceneMode'
+import { SceneCustomScales, SceneModel, ScenePlushSpots, SceneShading, SceneSpotMarkers, sceneUnitInModelUnits } from './features/preview/SceneModel'
+import { sceneMarkerDisplayName, type SceneAxis } from './features/preview/scenePackage'
 import { PreparationWorkspace } from './features/preparation/PreparationWorkspace'
 import { ProjectImportWorkspace } from './features/preparation/ProjectImportWorkspace'
 import { Header } from './features/layout/Header'
+import { confirmAction } from './features/layout/confirmAction'
+import { filterByName } from './features/layout/filterProjects'
+import { SaveStatus } from './features/layout/SaveStatus'
 import { WorkbenchLayout } from './features/workbench/WorkbenchLayout'
-import { toolForOldView, workspaceTool, type WorkspaceToolId } from './features/workbench/toolRegistry'
+import { WORKSPACE_TOOLS, toolForOldView, workspaceTool, type WorkspaceToolId } from './features/workbench/toolRegistry'
+import { useEditorShortcuts } from './features/workbench/useEditorShortcuts'
+import { KeyboardHelpOverlay } from './features/workbench/KeyboardHelpOverlay'
+import { movePieceBlocks } from './features/layout/moveList'
 import { InspectorHost, ViewportHost } from './features/workbench/ToolHosts'
 import { DocumentToolInspector, DocumentToolViewport } from './features/workbench/tools/DocumentTool'
 import { ProductionToolViewport } from './features/workbench/tools/ProductionTool'
@@ -45,6 +56,9 @@ import { piecesPatternLayout } from './features/workbench/tools/piecesPatternLay
 import { usePiecesToolController, type PieceFocusRequest } from './features/workbench/tools/usePiecesToolController'
 import { useCutToolController } from './features/workbench/tools/useCutToolController'
 import { useDocumentSession } from './hooks/useDocumentSession'
+import { useDocumentHistory } from './hooks/useDocumentHistory'
+import { captureSnapshot } from './persistence/documentHistory'
+import { useUnsavedChangesGuard } from './hooks/useUnsavedChangesGuard'
 import './App.css'
 
 type CameraView = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'
@@ -102,7 +116,7 @@ function NavigationGizmo({ axes, onChoose }: { axes: GizmoAxis[]; onChoose: (vie
   </div>
 }
 
-function Model({ model, pattern, fabrics, markingAssets = [], markings = [], showDirections = false, selectedPieceId, blinkingPieceId, blinkOn, pieceInfoMode, seamEdges, pathStartVertex, pathPreviewEdges, pathPreviewRemove, neutralColor, modelToPhysicalScale, unfold = 0, knifeSegment, onKnifeClick, onKnifeHover, onChoosePathVertex, onHoverPathVertex, onSelect, onSurfaceClick, onSurfaceMove }: { model: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; markingAssets?: MarkingAsset[]; markings?: PatternMarking[]; showDirections?: boolean; selectedPieceId?: number; blinkingPieceId?: number; blinkOn?: boolean; pieceInfoMode?: PieceInfoMode; seamEdges?: string[]; pathStartVertex?: number; pathPreviewEdges?: string[]; pathPreviewRemove?: boolean; neutralColor?: string; modelToPhysicalScale?: number; unfold?: number; knifeSegment?: [Vec3, Vec3]; onKnifeClick?: (position: Vec3, faceId: number) => void; onKnifeHover?: (position?: Vec3) => void; onChoosePathVertex?: (vertexId: number) => void; onHoverPathVertex?: (vertexId?: number) => void; onSelect?: (id: number) => void; onSurfaceClick?: (pieceId: number, uv: Vec2, position: Vec3) => void; onSurfaceMove?: (pieceId: number, uv: Vec2, position: Vec3) => void }) {
+function Model({ model, pattern, fabrics, markingAssets = [], markings = [], showDirections = false, selectedPieceId, blinkingPieceId, blinkOn, pieceInfoMode, seamEdges, pathStartVertex, pathPreviewEdges, pathPreviewRemove, neutralColor, modelToPhysicalScale, unfold = 0, knifeSegment, onKnifeClick, onKnifeHover, onChoosePathVertex, onHoverPathVertex, onSelect, onSurfaceClick, onSurfaceMove, furQuality = DEFAULT_SHELLS, showFur = true, furShadeFloor = DEFAULT_SHADE_FLOOR }: { model: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; markingAssets?: MarkingAsset[]; markings?: PatternMarking[]; showDirections?: boolean; selectedPieceId?: number; blinkingPieceId?: number; blinkOn?: boolean; pieceInfoMode?: PieceInfoMode; seamEdges?: string[]; pathStartVertex?: number; pathPreviewEdges?: string[]; pathPreviewRemove?: boolean; neutralColor?: string; modelToPhysicalScale?: number; unfold?: number; knifeSegment?: [Vec3, Vec3]; onKnifeClick?: (position: Vec3, faceId: number) => void; onKnifeHover?: (position?: Vec3) => void; onChoosePathVertex?: (vertexId: number) => void; onHoverPathVertex?: (vertexId?: number) => void; onSelect?: (id: number) => void; onSurfaceClick?: (pieceId: number, uv: Vec2, position: Vec3) => void; onSurfaceMove?: (pieceId: number, uv: Vec2, position: Vec3) => void; furQuality?: number; showFur?: boolean; furShadeFloor?: number }) {
 
   const basePositions = useMemo(() => new Float32Array(model.faces.flatMap((face) => face.vertices.flatMap((id) => model.vertices[id]))), [model])
   const unfoldTargetPositions = useMemo(() => unfoldTargets(model), [model])
@@ -130,13 +144,12 @@ function Model({ model, pattern, fabrics, markingAssets = [], markings = [], sho
     const separator = entry.indexOf(':')
     return separator < 0 ? [] : [[Number(entry.slice(0, separator)), entry.slice(separator + 1)] as const]
   })), [fabricSignature])
-  const furActive = FUR_PREVIEW_ENABLED && !neutralColor && !seamEdges && shouldRenderFurShell(fabrics)
-  const furShell = useMemo(() => {
-    if (!furActive || !modelToPhysicalScale || !fabrics) return undefined
-    const source = fabrics.find((fabric) => (fabric.fur?.pileLengthCm ?? 0) > 0)
-    return source ? createFurShell(model, source.fur!, modelToPhysicalScale) : undefined
-  }, [fabrics, furActive, model, modelToPhysicalScale])
-  const furColor = fabrics?.find((fabric) => (fabric.fur?.pileLengthCm ?? 0) > 0)?.value ?? '#de543b'
+  const furActive = showFur && !neutralColor && !seamEdges && shouldRenderFurShell(fabrics)
+  const furShell = useMemo(() => furActive && modelToPhysicalScale ? createFurShell(model, pattern, fabrics, modelToPhysicalScale, FUR_PREVIEW_FLUFF, furShadeFloor) : undefined, [fabrics, furActive, model, modelToPhysicalScale, pattern, furShadeFloor])
+  const furShells = Math.max(2, Math.min(MAX_SHELLS, Math.round(furQuality)))
+  // One noise texture + one patched material per mounted Model; the shell count is a uniform write, not a rebuild.
+  const furUniforms = useMemo(() => createFurUniforms(createFurNoiseTexture(), DEFAULT_SHELLS), [])
+  const furMaterial = useMemo(() => createFurMaterial(furUniforms), [furUniforms])
   const colors = useMemo(() => new Float32Array(model.faces.flatMap((face) => {
     const resolvedId = pattern ? representativePieceId(pattern, face.pieceId) : face.pieceId
     const value = (blinkOn && resolvedId === blinkingPieceId ? '#fff2a6' : neutralColor ?? fabricValues.get(resolvedId) ?? fabricSignature) || '#de543b'
@@ -159,7 +172,16 @@ function Model({ model, pattern, fabrics, markingAssets = [], markings = [], sho
   useEffect(() => () => { editableEdges.regular.dispose(); editableEdges.seams.dispose() }, [editableEdges])
   useEffect(() => () => pathPreview.dispose(), [pathPreview])
   useEffect(() => () => knifePreview.dispose(), [knifePreview])
+  const invalidate = useThree((state) => state.invalidate)
+  // Quality is a uniform write + an instance count, never a geometry rebuild; demand frameloop needs an explicit invalidate.
+  useEffect(() => {
+    furUniforms.uShellCount.value = furShells
+    furUniforms.uNoiseJit.value = 0.5 / Math.max(1, furShells - 1)
+    if (furShell) furShell.instanceCount = furShells
+    invalidate()
+  }, [furShell, furShells, furUniforms, invalidate])
   useEffect(() => () => { furShell?.dispose() }, [furShell])
+  useEffect(() => () => { furUniforms.uNoiseTex.value.dispose(); furMaterial.dispose() }, [furUniforms, furMaterial])
   const markingTexture = useMarkingTexture(markingAssets, markings)
   // The Pattern tool opts in through context, so the shared Preview needs no extra prop.
   const directionOverlay = useDirectionOverlay()
@@ -173,8 +195,11 @@ function Model({ model, pattern, fabrics, markingAssets = [], markings = [], sho
           Shape is conveyed by the seam and edge overlays instead of by shading. */}
       <meshBasicMaterial vertexColors side={DoubleSide} toneMapped={false} fog={false} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
     </mesh>
-    {furShell && <mesh geometry={furShell} raycast={() => null}><meshBasicMaterial color={furColor} vertexColors transparent depthWrite={false} toneMapped={false} fog={false} side={DoubleSide} /></mesh>}
-    {!seamEdges && <><lineSegments geometry={seamGeometry.regular} renderOrder={2}><lineBasicMaterial color="#FF6969" transparent opacity={0.78} depthWrite={false} toneMapped={false} /></lineSegments><lineSegments geometry={seamGeometry.selected} renderOrder={3}><lineBasicMaterial color="#ffd869" depthWrite={false} toneMapped={false} /></lineSegments></>}
+    {furShell && <mesh geometry={furShell} material={furMaterial} frustumCulled={false} raycast={() => null} />}
+    {/* The sewn-seam overlay is a design aid for the flat fabric view. It sits under the coat: hidden
+        whenever a fur shell is present, shown when there is no coat (or the viewport Show fur toggle
+        is off). It depth-tests normally, so far-side seams stay occluded by the body — no x-ray. */}
+    {!seamEdges && !furShell && <><lineSegments geometry={seamGeometry.regular} renderOrder={2}><lineBasicMaterial color="#FF6969" transparent opacity={0.78} depthWrite={false} toneMapped={false} /></lineSegments><lineSegments geometry={seamGeometry.selected} renderOrder={3}><lineBasicMaterial color="#ffd869" depthWrite={false} toneMapped={false} /></lineSegments></>}
     {seamEdges && <><lineSegments geometry={editableEdges.regular} renderOrder={3}><lineBasicMaterial color={edgeColor} transparent opacity={.72} depthWrite={false} toneMapped={false} /></lineSegments><lineSegments geometry={editableEdges.seams} renderOrder={4}><lineBasicMaterial color="#FF6969" depthWrite={false} toneMapped={false} /></lineSegments></>}
     {pathStartVertex !== undefined && <mesh position={model.vertices[pathStartVertex]} renderOrder={7} raycast={() => null}><sphereGeometry args={[.005, 10, 10]} /><meshBasicMaterial color="#00FF00" depthTest={false} toneMapped={false} /></mesh>}
     {pathPreviewEdges?.length && <lineSegments geometry={pathPreview} renderOrder={6}><lineBasicMaterial color={pathPreviewRemove ? '#FFB700' : '#00FF00'} depthTest={false} depthWrite={false} toneMapped={false} /></lineSegments>}
@@ -297,6 +322,14 @@ function SceneReady({ onReady }: { onReady: () => void }) {
   return null
 }
 
+/** The viewport runs frameloop="demand" when idle, so swapping the backdrop/fog colour (a value change, not a
+ *  geometry rebuild) needs an explicit invalidate to repaint — same reason the fur-quality control invalidates. */
+function BackdropSync({ color }: { color: string }) {
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => { invalidate() }, [color, invalidate])
+  return null
+}
+
 /**
  * One icon-only viewport display toggle in the strip beside the camera panel.
  *
@@ -315,7 +348,33 @@ export function ViewportTool({ icon, label, active, onClick, children }: { icon:
   </div>
 }
 
-function Preview({ model, pattern, fabrics, markingAssets, markings, selectedPieceId, focusRequest, seamEdges, pathStartVertex, pathPreviewEdges, pathPreviewRemove, neutralColor, orientationGuide, continuousRotate = false, hideCameraPanel = false, enablePan = false, showPieceInfoControl = false, showStretchHeatmap = false, showRotateMode = false, unfoldTrigger = 0, knifeSegment, cutMirrorEnabled, onToggleCutMirror, onKnifeClick, onKnifeHover, onChoosePathVertex, onHoverPathVertex, onSelect, onSurfaceClick, onSurfaceMove, onReady, measurementPoints, compareScale, humanHeightCm = 180, onHumanHeightChange, modelToPhysicalScale, boundsScale, coordinateFrame, sizeUnit = 'cm', roundedSize = false, hint, standRotation }: { model?: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; markingAssets?: MarkingAsset[]; markings?: PatternMarking[]; selectedPieceId?: number; focusRequest?: PieceFocusRequest; seamEdges?: string[]; pathStartVertex?: number; pathPreviewEdges?: string[]; pathPreviewRemove?: boolean; neutralColor?: string; orientationGuide?: boolean; continuousRotate?: boolean; hideCameraPanel?: boolean; enablePan?: boolean; showPieceInfoControl?: boolean; showStretchHeatmap?: boolean; showRotateMode?: boolean; unfoldTrigger?: number; knifeSegment?: [Vec3, Vec3]; cutMirrorEnabled?: boolean; onToggleCutMirror?: () => void; onKnifeClick?: (position: Vec3, faceId: number) => void; onKnifeHover?: (position?: Vec3) => void; onChoosePathVertex?: (vertexId: number) => void; onHoverPathVertex?: (vertexId?: number) => void; onSelect?: (id: number) => void; onSurfaceClick?: (pieceId: number, uv: Vec2, position: Vec3) => void; onSurfaceMove?: (pieceId: number, uv: Vec2, position: Vec3) => void; onReady?: () => void; measurementPoints?: Vec3[]; compareScale?: number; humanHeightCm?: number; onHumanHeightChange?: (height: number) => void; modelToPhysicalScale?: number; boundsScale?: number; coordinateFrame?: CoordinateFrame; sizeUnit?: SizeUnit; roundedSize?: boolean; hint?: string; standRotation?: [number, number, number, number] }) {
+/** The axes a marked prop can be measured along, in the order the reference control offers them. */
+const SCENE_AXES: readonly SceneAxis[] = ['x', 'y', 'z']
+
+/** Shell-count presets for the viewport Fur quality control; any other value is "Custom". */
+const FUR_QUALITY_PRESETS = [{ name: 'Draft', shells: 8 }, { name: 'Normal', shells: DEFAULT_SHELLS }, { name: 'High', shells: 48 }] as const
+
+/** Viewport backdrop options (a fur-evaluation aid): Dark is the product default; Grey/Light let a coat's
+ *  silhouette read, since a dark coat vanishes against near-black. The fog follows the chosen colour so the
+ *  ground fades into the horizon with no seam. Ephemeral (never persisted), like the grid toggle.
+ *
+ *  `shadeFloor` is the ambient term of the fur's baked NdotL (see furShell.ts) — a rough stand-in for
+ *  environment bounce, so a coat on the Light backdrop reads as lit by a bright studio and one on Dark
+ *  as lit by a dim black-box. Grey keeps today's hard-coded 0.42. */
+const VIEWPORT_BACKDROPS = [
+  { name: 'Dark', color: '#050807', shadeFloor: 0.30 },
+  { name: 'Grey', color: '#23262c', shadeFloor: 0.42 },
+  { name: 'Light', color: '#c9ccd1', shadeFloor: 0.70 },
+] as const
+
+/**
+ * The tools that work in a custom scene. A scene is a physical-scale setting — the document showcase and
+ * the scale calibration use it; the cut/pattern/material tools render against the plain backdrop, so
+ * their viewports stay uncluttered and no package is fetched for them.
+ */
+const SCENE_TOOLS: readonly WorkspaceToolId[] = ['Showcase', 'Size']
+
+function Preview({ model, pattern, fabrics, markingAssets, markings, selectedPieceId, focusRequest, seamEdges, pathStartVertex, pathPreviewEdges, pathPreviewRemove, neutralColor, orientationGuide, continuousRotate = false, hideCameraPanel = false, enablePan = false, showPieceInfoControl = false, showStretchHeatmap = false, showRotateMode = false, unfoldTrigger = 0, knifeSegment, cutMirrorEnabled, onToggleCutMirror, symmetricAssignment, onToggleSymmetry, onKnifeClick, onKnifeHover, onChoosePathVertex, onHoverPathVertex, onSelect, onSurfaceClick, onSurfaceMove, onReady, measurementPoints, compareScale, humanHeightCm = 180, onHumanHeightChange, modelToPhysicalScale, boundsScale, coordinateFrame, sizeUnit = 'cm', roundedSize = false, hint, standRotation }: { model?: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; markingAssets?: MarkingAsset[]; markings?: PatternMarking[]; selectedPieceId?: number; focusRequest?: PieceFocusRequest; seamEdges?: string[]; pathStartVertex?: number; pathPreviewEdges?: string[]; pathPreviewRemove?: boolean; neutralColor?: string; orientationGuide?: boolean; continuousRotate?: boolean; hideCameraPanel?: boolean; enablePan?: boolean; showPieceInfoControl?: boolean; showStretchHeatmap?: boolean; showRotateMode?: boolean; unfoldTrigger?: number; knifeSegment?: [Vec3, Vec3]; cutMirrorEnabled?: boolean; onToggleCutMirror?: () => void; symmetricAssignment?: boolean; onToggleSymmetry?: (enabled: boolean) => void; onKnifeClick?: (position: Vec3, faceId: number) => void; onKnifeHover?: (position?: Vec3) => void; onChoosePathVertex?: (vertexId: number) => void; onHoverPathVertex?: (vertexId?: number) => void; onSelect?: (id: number) => void; onSurfaceClick?: (pieceId: number, uv: Vec2, position: Vec3) => void; onSurfaceMove?: (pieceId: number, uv: Vec2, position: Vec3) => void; onReady?: () => void; measurementPoints?: Vec3[]; compareScale?: number; humanHeightCm?: number; onHumanHeightChange?: (height: number) => void; modelToPhysicalScale?: number; boundsScale?: number; coordinateFrame?: CoordinateFrame; sizeUnit?: SizeUnit; roundedSize?: boolean; hint?: string; standRotation?: [number, number, number, number] }) {
   const rotateMode = useRotateMode()
   const resolvedStandRotation = standRotation ?? rotateMode?.standRotation
   // Shift the stand pivot so the rotated model's lowest corner always touches the ground (y=0).
@@ -337,15 +396,42 @@ function Preview({ model, pattern, fabrics, markingAssets, markings, selectedPie
   const [showBounds, setShowBounds] = useState(true)
   // Grid (ground plane + gridHelper) starts hidden: the plush is the subject, the floor is opt-in.
   const [showGrid, setShowGrid] = useState(false)
+  // Backdrop + scene selection live in SceneProvider so they survive tool switches (Preview remounts
+  // per tool via key={tool}). Built-in presets there are session-only previews; only imports are saved.
+  const scene = useSceneMode() ?? EMPTY_SCENE_LIBRARY
+  const { scenes, sceneId, importErrors, importScene, selectScene, choosePreset, presetId, deleteScene, setBackdropIndex, setCustomSize, setCustomAxis, customSizes, customAxes, customBases, reportCustomBase, plushPositionOverride, selectPlushPosition, scenesEnabled, centimetresPerUnit } = scene
+  const activeScene = scene.activeScene
+  const backdropIndex = scene.backdropIndex
+  const backdrop = VIEWPORT_BACKDROPS[backdropIndex]
+  const sceneActive = Boolean(activeScene)
+  const sceneFileRef = useRef<HTMLInputElement>(null)
+  // The provider owns the blob URL: it unzips the project's active scene once per selection, so the
+  // viewport only ever sees a URL. Nothing here has to know a package is a zip.
+  const sceneUrl = activeScene?.url ?? null
+  // Grid + backdrop share one "Scene" flyout; this opens it. Both stay ephemeral (never persisted).
+  const [sceneMenuOpen, setSceneMenuOpen] = useState(false)
   const [showPieceInfo, setShowPieceInfo] = useState(false)
   const [pieceInfoMode, setPieceInfoMode] = useState<PieceInfoMode>('id')
+  // Fur shell quality is a global, ephemeral preview setting (like the grid toggle) - never persisted.
+  const [furQuality, setFurQuality] = useState(DEFAULT_SHELLS)
+  const [furQualityOpen, setFurQualityOpen] = useState(false)
+  // Fur is one global display switch (like the grid): on renders the coat, off hides it and reveals
+  // the sewn-seam overlay underneath. Per-fabric fur settings stay authored regardless.
+  const [showFur, setShowFur] = useState(true)
+  const furAvailable = shouldRenderFurShell(fabrics)
+  const furQualityLabel = FUR_QUALITY_PRESETS.find((preset) => preset.shells === furQuality)?.name ?? 'Custom'
   const [cameraCommand, setCameraCommand] = useState<CameraCommand>()
   const [blink, setBlink] = useState<{ pieceId: number; on: boolean }>()
   const [gizmoAxes, setGizmoAxes] = useState(() => cameraGizmoAxes(new Quaternion()))
   const [showHumanSize, setShowHumanSize] = useState(false)
+  // Which custom object's reference-size popup is open, by marker name. The controls sit in the
+  // viewport corner, a scene-active counterpart of the human reference control, not in the Scene
+  // flyout — the flyout is the scene library's entry point and nothing else.
+  const [openReference, setOpenReference] = useState<string | null>(null)
   const [unfold, setUnfold] = useState(0)
   const [hintVisible, setHintVisible] = useState(Boolean(hint))
   const humanSizeControl = useRef<HTMLDivElement>(null)
+  const sizeControls = useRef<HTMLDivElement>(null)
   const modelFrame = useMemo(() => model ? getModelFrame(model) : undefined, [model])
   const pieceFrame = useMemo(() => model && pattern && focusRequest?.pieceId !== undefined ? getPieceFrame(model, pattern, focusRequest.pieceId) : undefined, [focusRequest, model, pattern])
   const modelSize = useMemo(() => model ? modelBoundsSize(model) : undefined, [model])
@@ -354,6 +440,33 @@ function Preview({ model, pattern, fabrics, markingAssets, markings, selectedPie
   const frame = comparison?.frame ?? modelFrame
   const plushX = comparison?.plushX ?? 0
   const humanX = comparison?.humanX ?? 0
+  // The scene marker is the surface the plush stands on, so the anchor supplies the XZ + facing;
+  // the model's own frame offset still has to lift its centre-origin base onto that surface (the
+  // importer normalises every mesh around its centre), or the plush sinks half its height into the
+  // marker, and the marker's own position is in scene units, so it is scaled into model units first.
+  // ponytail: the comparison layout's plushX is still dropped while a scene is active, so
+  // a custom scene plus compareScale (human reference) stays unsupported. Upgrade path: compose
+  // plushX too instead of only the frame offset.
+  // Every place the plush can stand: the scene's default plush position first, then its alternates.
+  const plushSpots = activeScene ? [
+    ...(activeScene.config.plush && !Array.isArray(activeScene.config.plush) ? [activeScene.config.plush] : []),
+    ...(activeScene.config.plushPositions ?? []),
+  ] : []
+  // The plush stands on a clicked spot when there is one, otherwise on the scene's default.
+  const plushAnchor = plushSpots.find((spot) => spot.name === plushPositionOverride) ?? plushSpots[0]
+  // One control per name: a package may list the same marker twice, and the GLB holds one node for
+  // it, so a second row would be a second React key driving the same prop.
+  const customObjectNames = [...new Set(activeScene?.config.customObjects?.map((object) => object.name).filter((name): name is string => Boolean(name)) ?? [])]
+  const modelOffset: Vec3 = modelFrame?.offset ?? [0, 0, 0]
+  // The scene is authored in metres and the plush in the model's own units, both drawn in this one
+  // world — this is the bridge, and it is applied to the scene as a whole (the group below) so prop
+  // sizes, marker positions and radii all arrive in model units. A prop sized to 180 cm is then the
+  // same physical size as a plush calibrated to 180 cm.
+  const sceneUnit = sceneUnitInModelUnits(centimetresPerUnit)
+  const modelGroupPosition: Vec3 = plushAnchor
+    ? [plushAnchor.position[0] * sceneUnit + modelOffset[0], plushAnchor.position[1] * sceneUnit + modelOffset[1], plushAnchor.position[2] * sceneUnit + modelOffset[2]]
+    : [modelOffset[0] + plushX, modelOffset[1], modelOffset[2]]
+  const modelGroupQuaternion = plushAnchor ? plushAnchor.rotation : undefined
   useEffect(() => {
     setHintVisible(Boolean(hint))
     if (!hint) return
@@ -365,6 +478,16 @@ function Preview({ model, pattern, fabrics, markingAssets, markings, selectedPie
     if (Number.isFinite(centimeters) && centimeters > 0) onHumanHeightChange?.(Math.min(250, Math.max(50, centimeters)))
   }
   const stepHumanHeight = (direction: -1 | 1) => updateHumanHeight(String(fromCentimeters(humanHeightCm, sizeUnit) + direction))
+  // Prop sizing takes the same input as the human reference: a size, along the prop's chosen axis,
+  // in the project's unit.
+  const updateCustomSize = (name: string, raw: string) => {
+    const centimetres = toCentimeters(Number(raw), sizeUnit)
+    if (Number.isFinite(centimetres) && centimetres > 0) setCustomSize(name, centimetres)
+  }
+  const stepCustomSize = (name: string, direction: -1 | 1) => {
+    const current = customSizes[name] ?? customBases[name]
+    if (current !== undefined) updateCustomSize(name, String(fromCentimeters(current, sizeUnit) + direction))
+  }
   const [animating, setAnimating] = useState(false)
   // Each unfoldTrigger bump plays a one-shot round trip: 3D -> flat -> 3D.
   useEffect(() => {
@@ -391,6 +514,14 @@ function Preview({ model, pattern, fabrics, markingAssets, markings, selectedPie
     window.addEventListener('keydown', cancel)
     return () => { window.removeEventListener('pointerdown', close); window.removeEventListener('keydown', cancel) }
   }, [showHumanSize])
+  useEffect(() => {
+    if (!openReference) return
+    const close = (event: PointerEvent) => { if (!sizeControls.current?.contains(event.target as Node)) setOpenReference(null) }
+    const cancel = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpenReference(null) }
+    window.addEventListener('pointerdown', close)
+    window.addEventListener('keydown', cancel)
+    return () => { window.removeEventListener('pointerdown', close); window.removeEventListener('keydown', cancel) }
+  }, [openReference])
   const chooseView = (view: CameraView) => { setAutoRotate(false); setCameraCommand({ id: Date.now(), view }) }
   useEffect(() => {
     if (!focusRequest || !modelFrame) return
@@ -408,7 +539,7 @@ function Preview({ model, pattern, fabrics, markingAssets, markings, selectedPie
   }, [focusRequest, groundedStandPivotY, modelFrame, pieceFrame, plushX, resolvedStandRotation])
   const updateGizmo = useCallback((axes: GizmoAxis[]) => setGizmoAxes(axes), [])
 
-  return <section className={`viewport${compareScale ? ' size-preview' : ''}${onSurfaceClick || onChoosePathVertex ? ' surface-interactive' : ''}`} aria-label="3D model preview" onContextMenu={enablePan ? (event) => event.preventDefault() : undefined}>{model && frame && modelFrame ? <><Canvas dpr={[1, 1.5]} frameloop={continuousRotate || autoRotate || animating ? 'always' : 'demand'} camera={{ position: [1.7, 1.2, 1.7], fov: 42 }}><color attach="background" args={['#050807']} /><fog attach="fog" args={['#050807', frame.floorSize * 1.2, frame.floorSize * 3]} /><ambientLight intensity={0.75} /><directionalLight position={[3, 5, 4]} intensity={3.4} color="#ffe5d2" /><directionalLight position={[-3, 1, -2]} intensity={1.2} color="#70a99c" /><group position={[modelFrame.offset[0] + plushX, modelFrame.offset[1], modelFrame.offset[2]]}><group position={[modelFrame.center[0], groundedStandPivotY, modelFrame.center[2]]} quaternion={resolvedStandRotation}><group position={[-modelFrame.center[0], 0, -modelFrame.center[2]]}><Model model={model} pattern={pattern} fabrics={fabrics} markingAssets={markingAssets} markings={markings} selectedPieceId={selectedPieceId} blinkingPieceId={blink?.pieceId} blinkOn={blink?.on} pieceInfoMode={showPieceInfoControl && showPieceInfo ? pieceInfoMode : undefined} seamEdges={seamEdges} pathStartVertex={pathStartVertex} pathPreviewEdges={pathPreviewEdges} pathPreviewRemove={pathPreviewRemove} neutralColor={neutralColor} modelToPhysicalScale={modelToPhysicalScale} unfold={unfold} knifeSegment={knifeSegment} onKnifeClick={onKnifeClick} onKnifeHover={onKnifeHover} onChoosePathVertex={onChoosePathVertex} onHoverPathVertex={onHoverPathVertex} onSelect={onSelect} onSurfaceClick={onSurfaceClick} onSurfaceMove={onSurfaceMove} />{boundsScale && showBounds && <ModelBounds model={model} modelToPhysicalScale={boundsScale} coordinateFrame={coordinateFrame ?? { right: [1, 0, 0], up: [0, 1, 0], front: [0, 0, 1] }} unit={sizeUnit} rounded={roundedSize} />}</group></group></group>{orientationGuide && <OrientationGuide size={frame.floorSize} />}{humanHeight > 0 && <HumanReference height={humanHeight} x={humanX} />}{measurementPoints && <MeasurementGuide points={measurementPoints} />}{showGrid && <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}><planeGeometry args={[frame.floorSize, frame.floorSize]} /><meshStandardMaterial color="#17201d" roughness={0.94} /></mesh>}{showGrid && <gridHelper args={[frame.floorSize, 20, "#40564f", "#24332e"]} position={[0, 0.002, 0]} raycast={() => null} />}<CameraRig autoRotate={continuousRotate || autoRotate} enablePan={enablePan} closeZoom={seamEdges ? 3 : 1} command={cameraCommand} frame={frame} onInterrupt={() => { if (!continuousRotate) setAutoRotate(false) }} onCameraChange={updateGizmo} />{onReady && <SceneReady onReady={onReady} />}<Environment preset="night" /></Canvas>{!hideCameraPanel && <><div className="camera-panel" aria-label="Camera views"><span>Focus</span><NavigationGizmo axes={gizmoAxes} onChoose={chooseView} /><button className={autoRotate ? 'microwave active' : 'microwave'} type="button" aria-pressed={autoRotate} onClick={() => setAutoRotate((active) => !active)}><b>↻</b>{autoRotate ? 'Stop microwave' : 'Microwave'}</button></div><div className="viewport-tools" aria-label="Viewport display options">{onToggleCutMirror && <ViewportTool icon="⇋" label={`Mirror: ${cutMirrorEnabled ? 'on' : 'off'}`} active={Boolean(cutMirrorEnabled)} onClick={onToggleCutMirror} />}{showPieceInfoControl && <ViewportTool icon="i" label="Show info" active={showPieceInfo} onClick={() => setShowPieceInfo((visible) => !visible)}>{showPieceInfo && <div className="viewport-tool-menu" aria-label="Pattern information mode">{(['id', 'name'] as PieceInfoMode[]).map((mode) => <button key={mode} className={pieceInfoMode === mode ? 'active' : ''} type="button" aria-pressed={pieceInfoMode === mode} onClick={() => setPieceInfoMode(mode)}>{mode}</button>)}</div>}</ViewportTool>}{showStretchHeatmap && <ViewportTool icon="◐" label="Stretch heatmap" active={heatmapNoticeVisible} onClick={() => setHeatmapNoticeVisible(true)}>{heatmapNoticeVisible && <div className="viewport-tool-menu" aria-label="Stretch heatmap notice"><span>currently heatmap doesn't available</span><button type="button" onClick={() => setHeatmapNoticeVisible(false)}>✕</button></div>}</ViewportTool>}<ViewportTool icon="▦" label={`Grid ${showGrid ? 'on' : 'off'}`} active={showGrid} onClick={() => setShowGrid((visible) => !visible)} />{boundsScale && <ViewportTool icon="□" label={`Dimensions ${showBounds ? 'on' : 'off'}`} active={showBounds} onClick={() => setShowBounds((visible) => !visible)} />}{showRotateMode && rotateMode && <ViewportTool icon="⟳" label="Rotate mode" active={rotateMode.rotateActive} onClick={rotateMode.toggleRotate}>{rotateMode.rotateActive && <div className="viewport-tool-menu axes" aria-label="Rotate model">{(['x', 'y', 'z'] as const).map((axis) => <button key={axis} type="button" className={`rotate-axis-btn rotate-axis-${axis}`} aria-label={`Rotate ${axis} +90°`} onClick={() => rotateMode.rotate(axis)}>{axis.toUpperCase()}</button>)}</div>}</ViewportTool>}</div></>}{orientationGuide && <div className="orientation-label">Front of plushie <b>→ +Z</b></div>}{humanHeight > 0 && <div className="human-size-control" ref={humanSizeControl}><button className="human-label" type="button" aria-expanded={showHumanSize} aria-controls="human-size-popup" onClick={() => setShowHumanSize((visible) => !visible)}>Human reference <b>{formatDimension(fromCentimeters(humanHeightCm, sizeUnit))} {unitLabel(sizeUnit)}</b><span aria-hidden="true">{showHumanSize ? '×' : '↕'}</span></button>{showHumanSize && <div className="human-size-popup" id="human-size-popup"><small>Reference height</small><div className="dimension-spinbutton"><div className="dimension-spin-value"><input autoFocus aria-label={`Human height in ${sizeUnit === 'cm' ? 'centimeters' : 'inches'}`} type="number" min={sizeUnit === 'cm' ? 50 : 19.7} max={sizeUnit === 'cm' ? 250 : 98.4} step="1" value={displaySize(fromCentimeters(humanHeightCm, sizeUnit), roundedSize)} onChange={(event) => updateHumanHeight(event.target.value)} /><b>{unitLabel(sizeUnit)}</b></div><div className="dimension-spin-actions"><button type="button" aria-label="Decrease human height" onClick={() => stepHumanHeight(-1)}>−</button><button type="button" aria-label="Increase human height" onClick={() => stepHumanHeight(1)}>+</button></div></div></div>}</div>}</> : <div className="empty-preview"><div className="preview-orbit"><span /></div><p>Model preview</p><small>Your mesh will appear here after validation.</small></div>}{hint && hintVisible && <div className="viewport-hint">{hint}</div>}<div className="viewport-note">Left drag orbit{enablePan ? ' / Right drag pan' : ''} / Scroll zoom</div></section>
+  return <section className={`viewport${compareScale ? ' size-preview' : ''}${onSurfaceClick || onChoosePathVertex ? ' surface-interactive' : ''}`} aria-label="3D model preview" onContextMenu={enablePan ? (event) => event.preventDefault() : undefined}>{model && frame && modelFrame ? <><Canvas dpr={[1, 2]} frameloop={continuousRotate || autoRotate || animating ? 'always' : 'demand'} camera={{ position: [1.7, 1.2, 1.7], fov: 42 }}>{!sceneActive && <color attach="background" args={[backdrop.color]} />}{!sceneActive && <fog attach="fog" args={[backdrop.color, frame.floorSize * 1.2, frame.floorSize * 3]} />}{!sceneActive && <BackdropSync color={backdrop.color} />}{sceneActive && sceneUrl && <Suspense fallback={null}><group scale={sceneUnit}><SceneModel url={sceneUrl} /><SceneShading url={sceneUrl} /><SceneSpotMarkers url={sceneUrl} markers={plushSpots} occupiedName={plushAnchor?.name ?? null} /><SceneCustomScales url={sceneUrl} names={customObjectNames} customSizes={customSizes} customAxes={customAxes} reportCustomBase={reportCustomBase} centimetresPerUnit={centimetresPerUnit} />{plushSpots.length > 1 && <ScenePlushSpots markers={plushSpots} onSelect={selectPlushPosition} radius={frame.radius * 0.05 / sceneUnit} />}</group></Suspense>}<ambientLight intensity={0.75} /><directionalLight position={[3, 5, 4]} intensity={3.4} color="#ffe5d2" /><directionalLight position={[-3, 1, -2]} intensity={1.2} color="#70a99c" /><group position={modelGroupPosition} quaternion={modelGroupQuaternion}><group position={[modelFrame.center[0], groundedStandPivotY, modelFrame.center[2]]} quaternion={resolvedStandRotation}><group position={[-modelFrame.center[0], 0, -modelFrame.center[2]]}><Model model={model} pattern={pattern} fabrics={fabrics} markingAssets={markingAssets} markings={markings} selectedPieceId={selectedPieceId} blinkingPieceId={blink?.pieceId} blinkOn={blink?.on} pieceInfoMode={showPieceInfoControl && showPieceInfo ? pieceInfoMode : undefined} seamEdges={seamEdges} pathStartVertex={pathStartVertex} pathPreviewEdges={pathPreviewEdges} pathPreviewRemove={pathPreviewRemove} neutralColor={neutralColor} modelToPhysicalScale={modelToPhysicalScale} unfold={unfold} knifeSegment={knifeSegment} onKnifeClick={onKnifeClick} onKnifeHover={onKnifeHover} onChoosePathVertex={onChoosePathVertex} onHoverPathVertex={onHoverPathVertex} onSelect={onSelect} onSurfaceClick={onSurfaceClick} onSurfaceMove={onSurfaceMove} furQuality={furQuality} showFur={showFur} furShadeFloor={backdrop.shadeFloor} />{boundsScale && showBounds && <ModelBounds model={model} modelToPhysicalScale={boundsScale} coordinateFrame={coordinateFrame ?? { right: [1, 0, 0], up: [0, 1, 0], front: [0, 0, 1] }} unit={sizeUnit} rounded={roundedSize} />}</group></group></group>{orientationGuide && <OrientationGuide size={frame.floorSize} />}{!sceneActive && humanHeight > 0 && <HumanReference height={humanHeight} x={humanX} />}{measurementPoints && <MeasurementGuide points={measurementPoints} />}{showGrid && <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}><planeGeometry args={[frame.floorSize, frame.floorSize]} /><meshStandardMaterial color="#17201d" roughness={0.94} /></mesh>}{showGrid && <gridHelper args={[frame.floorSize, 20, "#40564f", "#24332e"]} position={[0, 0.002, 0]} raycast={() => null} />}<CameraRig autoRotate={continuousRotate || autoRotate} enablePan={enablePan} closeZoom={seamEdges ? 3 : 1} command={cameraCommand} frame={frame} onInterrupt={() => { if (!continuousRotate) setAutoRotate(false) }} onCameraChange={updateGizmo} />{onReady && <SceneReady onReady={onReady} />}<Environment preset="night" /></Canvas>{!hideCameraPanel && <><div className="camera-panel" aria-label="Camera views"><span>Focus</span><NavigationGizmo axes={gizmoAxes} onChoose={chooseView} /><button className={autoRotate ? 'microwave active' : 'microwave'} type="button" aria-pressed={autoRotate} onClick={() => setAutoRotate((active) => !active)}><b>↻</b>{autoRotate ? 'Stop microwave' : 'Microwave'}</button></div><div className="viewport-tools" aria-label="Viewport display options">{onToggleCutMirror && <ViewportTool icon="⇋" label={`Mirror: ${cutMirrorEnabled ? 'on' : 'off'}`} active={Boolean(cutMirrorEnabled)} onClick={onToggleCutMirror} />}{showPieceInfoControl && <ViewportTool icon="i" label="Show info" active={showPieceInfo} onClick={() => setShowPieceInfo((visible) => !visible)}>{showPieceInfo && <div className="viewport-tool-menu" aria-label="Pattern information mode">{(['id', 'name'] as PieceInfoMode[]).map((mode) => <button key={mode} className={pieceInfoMode === mode ? 'active' : ''} type="button" aria-pressed={pieceInfoMode === mode} onClick={() => setPieceInfoMode(mode)}>{mode}</button>)}</div>}</ViewportTool>}{showStretchHeatmap && <ViewportTool icon="◐" label="Stretch heatmap" active={heatmapNoticeVisible} onClick={() => setHeatmapNoticeVisible(true)}>{heatmapNoticeVisible && <div className="viewport-tool-menu" aria-label="Stretch heatmap notice"><span>currently heatmap doesn't available</span><button type="button" onClick={() => setHeatmapNoticeVisible(false)}>✕</button></div>}</ViewportTool>}<ViewportTool icon="▦" label={`Scene: grid ${showGrid ? 'on' : 'off'}, backdrop ${backdrop.name}${activeScene ? `, scene ${activeScene.name}` : ''}`} active={sceneMenuOpen || showGrid || backdropIndex !== 0 || Boolean(activeScene)} onClick={() => setSceneMenuOpen((open) => !open)}>{sceneMenuOpen && <div className="viewport-tool-menu scene" aria-label="Scene options"><button className={`scene-grid${showGrid ? ' active' : ''}`} type="button" aria-pressed={showGrid} onClick={() => setShowGrid((visible) => !visible)}>Grid {showGrid ? 'on' : 'off'}</button>{VIEWPORT_BACKDROPS.map((option, index) => <button key={option.name} className={backdropIndex === index && !activeScene ? 'active' : ''} type="button" aria-pressed={backdropIndex === index && !activeScene} onClick={() => { setBackdropIndex(index); choosePreset(null) }}>{option.name}</button>)}{scenesEnabled && <><span className="scene-section-label">Presets</span><button className={presetId === null ? 'active' : ''} type="button" aria-pressed={presetId === null} onClick={() => choosePreset(null)}>None</button>{scene.presets.map((preset) => <button key={preset.id} className={presetId === preset.id ? 'active' : ''} type="button" aria-pressed={presetId === preset.id} onClick={() => choosePreset(preset.id)}>{preset.name}</button>)}<span className="scene-section-label">Project scenes</span>{scenes.map((row) => <span key={row.id} className="scene-row"><button className={presetId === null && sceneId === row.id ? 'active' : ''} type="button" aria-pressed={presetId === null && sceneId === row.id} onClick={() => selectScene(row.id)}>{row.name}</button><button className="scene-delete" type="button" aria-label={`Remove ${row.name} from this project`} title={`Remove ${row.name} from this project`} onClick={() => deleteScene(row.id)}>✕</button></span>)}<button className="scene-import" type="button" onClick={() => sceneFileRef.current?.click()}>Import…</button><input ref={sceneFileRef} className="scene-file-input" type="file" accept=".zip" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importScene(file); event.target.value = '' }} />{importErrors.length > 0 && <span className="scene-import-error">{importErrors[0]}</span>}</>}</div>}</ViewportTool>{boundsScale && <ViewportTool icon="□" label={`Dimensions ${showBounds ? 'on' : 'off'}`} active={showBounds} onClick={() => setShowBounds((visible) => !visible)} />}{showRotateMode && rotateMode && <ViewportTool icon="⟳" label="Rotate mode" active={rotateMode.rotateActive} onClick={rotateMode.toggleRotate}>{rotateMode.rotateActive && <div className="viewport-tool-menu axes" aria-label="Rotate model">{(['x', 'y', 'z'] as const).map((axis) => <button key={axis} type="button" className={`rotate-axis-btn rotate-axis-${axis}`} aria-label={`Rotate ${axis} +90°`} onClick={() => rotateMode.rotate(axis)}>{axis.toUpperCase()}</button>)}</div>}</ViewportTool>}{onToggleSymmetry && <ViewportTool icon="◧" label={`Symmetry: ${symmetricAssignment !== false ? 'on' : 'off'}`} active={symmetricAssignment !== false} onClick={() => onToggleSymmetry(symmetricAssignment === false)} />}{furAvailable && <ViewportTool icon="≋" label={`Fur quality: ${furQualityLabel}`} active={furQualityOpen} onClick={() => setFurQualityOpen((open) => !open)}>{furQualityOpen && <div className="viewport-tool-menu" aria-label="Fur quality"><button type="button" className="fur-show-toggle" aria-pressed={showFur} onClick={() => setShowFur((on) => !on)}>Show fur: {showFur ? 'on' : 'off'}</button>{FUR_QUALITY_PRESETS.map((preset) => <button key={preset.name} className={furQuality === preset.shells ? 'active' : ''} type="button" aria-pressed={furQuality === preset.shells} onClick={() => setFurQuality(preset.shells)}>{preset.name}</button>)}<label className="fur-quality-custom"><span>Custom</span><input type="number" min={2} max={MAX_SHELLS} step={1} value={furQuality} aria-label="Custom shell count" onChange={(event) => setFurQuality(Math.max(2, Math.min(MAX_SHELLS, Math.round(Number(event.target.value) || 2))))} /></label></div>}</ViewportTool>}</div></>}{orientationGuide && <div className="orientation-label">Front of plushie <b>→ +Z</b></div>}{!sceneActive && humanHeight > 0 && <div className="human-size-control" ref={humanSizeControl}><button className="human-label" type="button" aria-expanded={showHumanSize} aria-controls="human-size-popup" onClick={() => setShowHumanSize((visible) => !visible)}>Human reference <b>{formatDimension(fromCentimeters(humanHeightCm, sizeUnit))} {unitLabel(sizeUnit)}</b><span aria-hidden="true">{showHumanSize ? '×' : '↕'}</span></button>{showHumanSize && <div className="human-size-popup" id="human-size-popup"><small>Reference height</small><div className="dimension-spinbutton"><div className="dimension-spin-value"><input autoFocus aria-label={`Human height in ${sizeUnit === 'cm' ? 'centimeters' : 'inches'}`} type="number" min={sizeUnit === 'cm' ? 50 : 19.7} max={sizeUnit === 'cm' ? 250 : 98.4} step="1" value={displaySize(fromCentimeters(humanHeightCm, sizeUnit), roundedSize)} onChange={(event) => updateHumanHeight(event.target.value)} /><b>{unitLabel(sizeUnit)}</b></div><div className="dimension-spin-actions"><button type="button" aria-label="Decrease human height" onClick={() => stepHumanHeight(-1)}>−</button><button type="button" aria-label="Increase human height" onClick={() => stepHumanHeight(1)}>+</button></div></div></div>}</div>}{sceneActive && humanHeight > 0 && customObjectNames.length > 0 && <div className="scene-size-controls" ref={sizeControls}>{customObjectNames.map((name, index) => { const axis = customAxes[name] ?? 'y'; const centimetres = customSizes[name] ?? customBases[name]; const label = sceneMarkerDisplayName(name); const popupId = `scene-size-popup-${index}`; return <div key={name} className="scene-size-control"><button className="human-label" type="button" aria-expanded={openReference === name} aria-controls={popupId} onClick={() => setOpenReference((open) => (open === name ? null : name))}>{label} reference <b>{centimetres === undefined ? '—' : `${formatDimension(fromCentimeters(centimetres, sizeUnit))} ${unitLabel(sizeUnit)}`}</b><span aria-hidden="true">{openReference === name ? '×' : '↕'}</span></button>{openReference === name && <div className="human-size-popup" id={popupId}><small>{label} reference</small><div className="scene-size-axis">{SCENE_AXES.map((option) => <button key={option} type="button" className={axis === option ? 'active' : ''} aria-pressed={axis === option} aria-label={`Size ${label} along ${option.toUpperCase()}`} onClick={() => setCustomAxis(name, option)}>{option.toUpperCase()}</button>)}</div><div className="dimension-spinbutton"><div className="dimension-spin-value"><input autoFocus type="number" min={0.1} step="1" value={centimetres === undefined ? '' : displaySize(fromCentimeters(centimetres, sizeUnit), roundedSize)} aria-label={`${label} size in ${sizeUnit === 'cm' ? 'centimeters' : 'inches'} along ${axis.toUpperCase()}`} onChange={(event) => updateCustomSize(name, event.target.value)} /><b>{unitLabel(sizeUnit)}</b></div><div className="dimension-spin-actions"><button type="button" aria-label={'Decrease ' + label} onClick={() => stepCustomSize(name, -1)}>−</button><button type="button" aria-label={'Increase ' + label} onClick={() => stepCustomSize(name, 1)}>+</button></div></div></div>}</div> })}</div>}</> : <div className="empty-preview"><div className="preview-orbit"><span /></div><p>Model preview</p><small>Your mesh will appear here after validation.</small></div>}{hint && hintVisible && <div className="viewport-hint">{hint}</div>}<div className="viewport-note">Left drag orbit{enablePan ? ' / Right drag pan' : ''} / Scroll zoom</div></section>
 }
 
 function OrientationGuide({ size }: { size: number }) {
@@ -516,8 +647,11 @@ function useMarkingTexture(assets: MarkingAsset[], markings: PatternMarking[]) {
 
 /**
  * Paints every piece's grain field into a UV-space canvas so the 3D mesh shows the same
- * repeated arrows as the 2D piece preview. Pattern tool only (`enabled`).
- * ponytail: fixed 1024² texture and per-piece bbox grid — same density heuristic as the preview.
+ * repeated arrows as the 2D piece preview. Pattern tool only (`enabled`). The nap is resolved via
+ * `resolveFurNap` — the exact same function `createFurShell` uses to compute `aComb.xyz` — so the
+ * arrows match the fur the shell bends, including on mirrored copies (the measured mirror map is
+ * applied inside the helper). ponytail: fixed 1024² texture and per-piece bbox grid — same density
+ * heuristic as the preview.
  */
 function useDirectionTexture(model: ProjectModel, pattern: PatternPiece[] | undefined, enabled: boolean) {
   const [texture, setTexture] = useState<CanvasTexture>()
@@ -525,8 +659,7 @@ function useDirectionTexture(model: ProjectModel, pattern: PatternPiece[] | unde
   const signature = enabled && pattern ? pattern.map((piece) => piece.direction ? `${piece.id}:${piece.direction.flat().join(',')}` : piece.mirrored ? `${piece.id}:m` : '').filter(Boolean).join('|') : ''
   useEffect(() => {
     if (!signature || !pattern) { setTexture(undefined); return }
-    // Copies inherit their template's grain direction.
-    const directions = new Map(pattern.flatMap((piece) => piece.direction ? [[piece.id, piece.direction] as const] : []))
+    const piecesById = new Map(pattern.map((piece) => [piece.id, piece]))
     // A mirrored copy's grain is its template's, carried through the copy's own UV mirror map.
     // The mirror axis is auto-detected per mesh, so this must be measured, not assumed to be a u-flip.
     const uvMaps = mirroredUvMaps(model, pattern)
@@ -539,8 +672,10 @@ function useDirectionTexture(model: ProjectModel, pattern: PatternPiece[] | unde
     context.lineCap = 'round'
     context.lineJoin = 'round'
     pattern.forEach((piece) => {
-      const direction = directions.get(piece.templateId ?? piece.id)
-      if (!direction) return
+      // Same nap resolution as the fur shell (which projects this through the face Jacobian into
+      // world space and stores it in aComb.xyz). undefined = no arrow drawn (matches no bend).
+      const nap = resolveFurNap(piece.id, piecesById, uvMaps)
+      if (!nap) return
 
       const triangles = piece.faceIds.flatMap((faceId) => {
         const uvs = model.faces[faceId]?.uvs.map((uvId) => model.uvs[uvId])
@@ -554,11 +689,9 @@ function useDirectionTexture(model: ProjectModel, pattern: PatternPiece[] | unde
       const span = Math.max(maxX - minX, maxY - minY)
       if (span <= 0) return
       const step = span / 4.5, length = step * .6, head = length * .32
-      const uvMap = uvMaps.get(piece.id)
-      const grain: Vec2 = [direction[1][0] - direction[0][0], direction[1][1] - direction[0][1]]
-      const [du, dv] = uvMap ? applyUvMap(uvMap, grain) : grain
-      // Negate v because canvas y grows downward, matching the UV -> pixel mapping above.
-      const angle = Math.atan2(-dv, du)
+      // nap is unit length in the copy's own UV frame. Negate v because canvas y grows downward,
+      // matching the UV -> pixel mapping above.
+      const angle = Math.atan2(-nap[1], nap[0])
       const dx = Math.cos(angle), dy = Math.sin(angle)
       context.save()
       context.beginPath()
@@ -657,10 +790,12 @@ function Credits() {
 
 function Dashboard() {
   const navigate = useNavigate()
-  const { projects, loading, remove } = useProjects()
+  const { projects, loading, remove, duplicate } = useProjects()
   const { drafts, loading: draftsLoading, remove: removeDraft } = useImportDrafts()
+  const [projectQuery, setProjectQuery] = useState('')
+  const visibleProjects = filterByName(projects, projectQuery)
   if (loading || draftsLoading) return <LoadingScreen />
-  return <main className="app-shell"><Header /><section className="workspace dashboard"><div className="dashboard-head"><div><h1>Turn your 3D model into plush.</h1></div><div className="dashboard-actions"><Link className="project-import" to="/import">Import project</Link><button className="primary" onClick={() => navigate('/new')}>New project <span>+</span></button></div></div>{drafts.length > 0 && <div className="project-section"><div className="section-title"><h2>Preparation drafts</h2><span>{drafts.length} resumable</span></div><div className="project-grid">{drafts.map((draft) => <article className="project-card" key={draft.id}><Link to={`/prepare/${draft.id}`}><div className="project-thumb"><span>{draft.issueIds.length}</span><small>findings</small></div><div className="project-details"><h3>{draft.projectName}</h3><p>{draft.status.replace('-', ' ')}</p></div></Link><button className="delete-button" onClick={() => void removeDraft(draft.id)}>Delete</button></article>)}</div></div>}<div className="project-section"><div className="section-title"><h2>Recent projects</h2><span>{projects.length} saved locally</span></div>{projects.length ? <div className="project-grid">{projects.map((project) => <article className="project-card" key={project.id}><Link to={`/workspace/${project.id}?tool=Showcase`}><div className="project-thumb">{project.thumbnail ? <img className="project-thumb-image" src={project.thumbnail} alt="" /> : <><span>{project.pieceSet?.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id).length ?? 0}</span><small>pieces</small></>}</div><div className="project-details"><h3>{project.name}</h3><p>Updated {new Date(project.updatedAt).toLocaleDateString()}</p></div></Link><button className="delete-button" onClick={() => void remove(project.id)}>Delete</button></article>)}</div> : <div className="empty-projects"><span>Nothing on the cutting table yet.</span><Link to="/new">Create a project</Link></div>}</div></section></main>
+  return <main className="app-shell"><Header /><section className="workspace dashboard"><div className="dashboard-head"><div><h1>Turn your 3D model into plush.</h1></div><div className="dashboard-actions"><Link className="project-import" to="/import">Import project</Link><button className="secondary" onClick={() => navigate('/new?sample=1')}>Load sample <span aria-hidden="true">✦</span></button><button className="primary" onClick={() => navigate('/new')}>New project <span>+</span></button></div></div>{drafts.length > 0 && <div className="project-section"><div className="section-title"><h2>Preparation drafts</h2><span>{drafts.length} resumable</span></div><div className="project-grid">{drafts.map((draft) => <article className="project-card" key={draft.id}><Link to={`/prepare/${draft.id}`}><div className="project-thumb"><span>{draft.issueIds.length}</span><small>findings</small></div><div className="project-details"><h3>{draft.projectName}</h3><p>{draft.status.replace('-', ' ')}</p></div></Link><button className="delete-button" onClick={() => { if (confirmAction(`Delete the preparation draft “${draft.projectName}”? This cannot be undone.`)) void removeDraft(draft.id) }}>Delete</button></article>)}</div></div>}<div className="project-section"><div className="section-title"><h2>Recent projects</h2><label className="dashboard-search"><input type="search" placeholder="Filter by name" value={projectQuery} onChange={(event) => setProjectQuery(event.target.value)} aria-label="Filter projects by name" /></label><span>{projects.length} saved locally</span></div>{projects.length ? <div className="project-grid">{visibleProjects.length ? visibleProjects.map((project) => <article className="project-card" key={project.id}><Link to={`/workspace/${project.id}?tool=Showcase`}><div className="project-thumb">{project.thumbnail ? <img className="project-thumb-image" src={project.thumbnail} alt="" /> : <><span>{project.pieceSet?.pieces.filter((piece) => (piece.templateId ?? piece.id) === piece.id).length ?? 0}</span><small>pieces</small></>}</div><div className="project-details"><h3>{project.name}</h3><p>Updated {new Date(project.updatedAt).toLocaleDateString()}</p></div></Link><button className="delete-button" onClick={() => { void duplicate(project.id) }}>Duplicate</button><button className="delete-button" onClick={() => { if (confirmAction(`Delete “${project.name}”? This cannot be undone.`)) void remove(project.id) }}>Delete</button></article>) : <p className="support">No project matches “{projectQuery}”.</p>}</div> : <div className="empty-projects"><span>Nothing on the cutting table yet.</span><Link to="/new">Create a project</Link></div>}</div></section></main>
 }
 
 function Editor() {
@@ -671,7 +806,28 @@ function Editor() {
   const location = useLocation()
   const importNotice = (location.state as { importNotice?: string } | null)?.importNotice
   const cutTool = tool === 'Cutter'
-  const { document: project, dispatch, dispatchSoon } = useDocumentSession(documentId)
+  const { document: project, dispatch, dispatchSoon, undo, redo, canUndo, canRedo, saveState, isDirty, loadSnapshotDocument } = useDocumentSession(documentId)
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      if (!(event.metaKey || event.ctrlKey) || typing) return
+      const key = event.key.toLowerCase()
+      if (key === 'z') {
+        event.preventDefault()
+        if (event.shiftKey) redo()
+        else undo()
+      } else if (key === 'y') {
+        event.preventDefault()
+        redo()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
+  useUnsavedChangesGuard(isDirty)
+  // Mounted above the early returns (rules of hooks): `project` may still be undefined while loading.
+  const history = useDocumentHistory(project?.id, loadSnapshotDocument)
   const decoration = useDecorationToolController(project?.pieceSet?.pieces, project?.decorationLayer?.assets, project?.decorationLayer?.elements, dispatch, dispatchSoon)
   const materials = useMaterialsToolController(project?.materialPlan?.fabrics, project?.pieceSet?.pieces, dispatchSoon, project?.materialPlan?.symmetricAssignment !== false)
   const pieces = usePiecesToolController(project?.pieceSet?.pieces, dispatch)
@@ -692,6 +848,18 @@ function Editor() {
     const orientation = project.sourceMesh.previewOrientation ? `${project.sourceMesh.previewOrientation.up.join('|')}/${project.sourceMesh.previewOrientation.front.join('|')}` : 'default'
     return `${project.sourceMesh.model.faces.length}:${project.pieceSet.pieces.length}:${project.materialPlan.fabrics.map((fabric) => `${fabric.id}=${fabric.value}`).join(',')}:${orientation}`
   }, [project])
+  const [viewportFocused, setViewportFocused] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const chooseTool = (nextTool: WorkspaceToolId) => { if (nextTool === tool) return; setSceneReady(nextTool === 'Print'); setSearchParams({ tool: nextTool }) }
+  useEditorShortcuts({
+    toolCount: WORKSPACE_TOOLS.length,
+    isTyping: () => false,
+    // The help overlay covers the viewport, so a shortcut that acts on the editor has to dismiss it
+    // first - otherwise pressing the `F` it just documented looks like a no-op.
+    onTool: (index) => { setHelpOpen(false); chooseTool(WORKSPACE_TOOLS[index].id) },
+    onFocusViewport: () => { setHelpOpen(false); setViewportFocused((value) => !value) },
+    onToggleHelp: () => setHelpOpen((value) => !value),
+  })
   if (project === undefined) return <LoadingScreen />
   if (project === null) return <Navigate to="/" replace />
   const activeProject = project
@@ -718,28 +886,31 @@ function Editor() {
     } catch (reason) { setExportError(reason instanceof Error ? reason.message : 'The project archive could not be created.') } finally { setExportBusy(false) }
   }
   const printView = tool === 'Print'
+  // Custom scenes belong to the tools that work at physical scale — the document showcase and the scale
+  // calibration. Everywhere else the viewport is the plain backdrop with the grid, and no package is
+  // fetched or unzipped, so the scene list lives here rather than in the tool registry.
+  const sceneTool = SCENE_TOOLS.includes(tool)
   const infoTitle = activeTool.inspectorTitle
   const overview = overviewDimensions && <section className="overview-statistics"><h3>Statistics</h3><div className="editor-stats"><Metric value={pieces.representatives.length} label="unique pieces" /><Metric value={activeProject.materialPlan?.fabrics.length ?? 0} label="colors" /><Metric value={`${formatDimension(overviewDimensions.length)} × ${formatDimension(overviewDimensions.width)} × ${formatDimension(overviewDimensions.height)} cm`} label="length × width × height" /><Metric value={overviewPrintPages} label={`pages (${activeProject.productionProfile.paper} + cover)`} /></div></section>
-  const chooseTool = (nextTool: WorkspaceToolId) => { setSceneReady(nextTool === 'Print'); setSearchParams({ tool: nextTool }) }
   const inspector = <InspectorHost tool={tool} nodes={{
-    Showcase: <DocumentToolInspector documentName={activeProject.name} editingName={editingProjectName} nameDraft={projectNameDraft} importNotice={importNotice} overview={overview} onNameDraftChange={setProjectNameDraft} onBeginRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(true) }} onSaveName={() => void saveProjectName()} onCancelRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(false) }} onOpenExport={() => { setExportError(''); setExportOpen(true) }} />,
+    Showcase: <DocumentToolInspector documentName={activeProject.name} editingName={editingProjectName} nameDraft={projectNameDraft} importNotice={importNotice} overview={overview} onNameDraftChange={setProjectNameDraft} onBeginRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(true) }} onSaveName={() => void saveProjectName()} onCancelRename={() => { setProjectNameDraft(activeProject.name); setEditingProjectName(false) }} onOpenExport={() => { setExportError(''); setExportOpen(true) }} history={{ snapshots: history.snapshots, busy: history.busy, onCapture: () => { void captureSnapshot(activeProject, 'manual').then(() => history.refresh()) }, onRestore: (id) => void history.restore(id), onRemove: (id) => void history.remove(id) }} />,
     Cutter: <><>{hasCutData && <CutToolWorkspace model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} selectedPieceId={pieces.selectedPieceId} onSelect={pieces.focusPiece} />}</><div className="editor-info-content">{hasCutData ? <CutToolInspector documentName={activeProject.name} model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} savedEdges={cut.savedEdges} draft={cut.draft!.edges} changed={cut.changed} canUndo={cut.canUndo} canRedo={cut.canRedo} applying={cut.applying} error={cut.error} onUndo={cut.undo} onRedo={cut.redo} onReset={cut.reset} onApply={() => void cut.apply()} playAnimation={cut.playAnimation} onTogglePlayAnimation={() => cut.setPlayAnimation((on) => !on)} knifeEnabled={cut.knifeEnabled} autoSeam={cut.autoSeam} onToggleKnife={cut.toggleKnife} onToggleAutoSeam={(checked) => cut.setAutoSeam(checked)} /> : <p className="support">Cut editing is unavailable until this compatibility document has been migrated to schema-3.</p>}</div></>,
-    Pattern: <div className="editor-info-content pattern-info-content"><h2>{infoTitle}</h2><PiecesToolInspector pieces={activeProject.pieceSet!.pieces} openPieceId={pieces.openPieceId} previews={patternLayout?.pieces} flipY={patternLayout?.flipY} onToggle={pieces.togglePieceMenu} onChangeName={(name) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { name })} onChangeIncludeInPrint={(includeInPrint) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { includeInPrint })} onChangeCopyCount={pieces.updateCopyCount} onChangeDirection={(direction) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { direction })} onFinishName={pieces.finishPieceName} /></div>,
+    Pattern: <div className="editor-info-content pattern-info-content"><h2>{infoTitle}</h2><PiecesToolInspector pieces={activeProject.pieceSet!.pieces} openPieceId={pieces.openPieceId} previews={patternLayout?.pieces} flipY={patternLayout?.flipY} onToggle={pieces.togglePieceMenu} onChangeName={(name) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { name })} onChangeIncludeInPrint={(includeInPrint) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { includeInPrint })} onChangeCopyCount={pieces.updateCopyCount} onChangeDirection={(direction) => pieces.selectedPiece && pieces.updatePiece(pieces.selectedPiece.id, { direction })} onFinishName={pieces.finishPieceName} onMovePiece={(fromTemplateId, toTemplateId) => dispatch({ type: 'replace-pieces', pieces: movePieceBlocks(activeProject.pieceSet!.pieces, fromTemplateId, toTemplateId) })} onBulkUpdate={(templateIds, changes) => dispatch({ type: 'replace-pieces', pieces: activeProject.pieceSet!.pieces.map((piece) => (piece.templateId ?? piece.id) === piece.id && templateIds.includes(piece.id) ? { ...piece, ...changes } : piece) })} /></div>,
 
-    Color: <div className="editor-info-content"><h2>{infoTitle}</h2>{hasMaterialData ? <MaterialsToolInspector colors={activeProject.materialPlan!.fabrics} pieces={activeProject.pieceSet!.pieces} activeColorId={materials.activeColorId} onActivate={materials.setActiveColorId} dispatch={dispatch} dispatchSoon={dispatchSoon} symmetricAssignment={activeProject.materialPlan!.symmetricAssignment} onToggleSymmetry={(enabled) => dispatch({ type: 'set-material-symmetry', enabled })} /> : <p className="support">Materials are unavailable until this compatibility document has been migrated to schema-3.</p>}</div>,
+    Color: <div className="editor-info-content"><h2>{infoTitle}</h2>{hasMaterialData ? <MaterialsToolInspector colors={activeProject.materialPlan!.fabrics} pieces={activeProject.pieceSet!.pieces} activeColorId={materials.activeColorId} onActivate={materials.setActiveColorId} dispatch={dispatch} dispatchSoon={dispatchSoon} /> : <p className="support">Materials are unavailable until this compatibility document has been migrated to schema-3.</p>}</div>,
     Marking: <><>{hasDecorationData && <DecorationToolWorkspace model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} assets={activeProject.decorationLayer!.assets} elements={activeProject.decorationLayer!.elements} selectedId={decoration.selectedId} onSelect={decoration.setSelectedId} onChange={decoration.change} onRemove={decoration.remove} />}</><div className="editor-info-content"><h2>{infoTitle}</h2>{hasDecorationData ? <DecorationToolInspector pieces={activeProject.pieceSet!.pieces} assets={activeProject.decorationLayer!.assets} elements={activeProject.decorationLayer!.elements} selectedId={decoration.selectedId} onUpload={decoration.upload} onInsert={decoration.insert} onRemoveAsset={decoration.removeAsset} onSelect={decoration.setSelectedId} onChange={decoration.change} onRemove={decoration.remove} /> : <p className="support">Decoration is unavailable until this compatibility document has been migrated to schema-3.</p>}</div></>,
-    Size: <div className="editor-info-content"><h2>{infoTitle}</h2><CalibrationToolInspector project={project} measurement={calibration.measurement} measureActive={calibration.measureActive} measuring={calibration.measuring} unit={calibration.unit} rounded={calibration.rounded} onUnitChange={calibration.setUnit} onRoundedChange={calibration.setRounded} onToggleMeasurement={calibration.toggleMeasurement} onClearMeasurement={calibration.clearMeasurement} onScaleChange={calibration.setScale} /></div>,
+    Size: <div className="editor-info-content"><CalibrationToolInspector project={project} measurement={calibration.measurement} measureActive={calibration.measureActive} measuring={calibration.measuring} unit={calibration.unit} rounded={calibration.rounded} onUnitChange={calibration.setUnit} onRoundedChange={calibration.setRounded} onToggleMeasurement={calibration.toggleMeasurement} onScaleChange={calibration.setScale} onFabricWidthChange={(fabricWidthCm) => { if (activeProject.productionProfile) dispatchSoon({ type: 'set-production-profile', profile: { ...activeProject.productionProfile, fabricWidthCm } }) }} /></div>,
   }} />
   const viewport = <ViewportHost tool={tool} nodes={{
 Showcase: hasCalibrationData ? <DocumentToolViewport Preview={Preview} model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} previewOrientation={activeProject.sourceMesh!.previewOrientation} thumbnailSignature={thumbnailSignature} onThumbnail={(thumbnail) => dispatchSoon({ type: 'set-thumbnail', thumbnail })} onReady={() => setSceneReady(true)} /> : null,
     Cutter: hasCutData ? <CutToolViewport Preview={Preview} model={cut.draft!.model} pieces={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} focusRequest={pieces.focusRequest} seamEdges={cut.draft!.edges} pathStartVertex={cut.pathStartVertex} pathPreviewEdges={cut.pathPreviewEdges} pathPreviewRemove={cut.pathPreviewRemove} knifeEnabled={cut.knifeEnabled} knifePending={cut.knifePending} knifeSegment={cut.knifeSegment} cutMirrorEnabled={cut.mirrorEnabled} onToggleCutMirror={() => cut.setMirrorEnabled((enabled) => !enabled)} onChoosePathVertex={cut.choosePathVertex} onHoverPathVertex={(vertexId) => cut.setPathHoverVertex((current) => current === vertexId ? current : vertexId)} onKnifeClick={cut.confirmKnife} onKnifeHover={cut.hoverKnife} unfoldTrigger={cut.unfoldTrigger} onReady={() => setSceneReady(true)} /> : null,
     Pattern: hasCalibrationData ? <PiecesToolViewport Preview={Preview} model={activeProject.sourceMesh!.model} pieces={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} selectedPieceId={pieces.selectedPieceId} focusRequest={pieces.focusRequest} onSelect={pieces.openPieceFromPreview} onReady={() => setSceneReady(true)} /> : null,
-    Color: hasMaterialData ? <MaterialsToolViewport Preview={Preview} model={activeProject.sourceMesh!.model} pattern={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} activeColorId={materials.activeColorId} paint={materials.paint} modelToPhysicalScale={activeProject.sourceMesh!.modelToPhysicalScale} onReady={() => setSceneReady(true)} /> : null,
+    Color: hasMaterialData ? <MaterialsToolViewport Preview={Preview} model={activeProject.sourceMesh!.model} pattern={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} activeColorId={materials.activeColorId} paint={materials.paint} modelToPhysicalScale={activeProject.sourceMesh!.modelToPhysicalScale} symmetricAssignment={activeProject.materialPlan!.symmetricAssignment} onToggleSymmetry={(enabled) => dispatch({ type: 'set-material-symmetry', enabled })} onReady={() => setSceneReady(true)} /> : null,
     Marking: hasDecorationData && activeProject.materialPlan ? <Preview key={tool} onReady={() => setSceneReady(true)} model={activeProject.sourceMesh!.model} pattern={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan.fabrics} markingAssets={activeProject.decorationLayer!.assets} markings={activeProject.decorationLayer!.elements} enablePan hint="Compose artwork on the 2D piece map; 3D is a derived preview" /> : null,
     Size: hasCalibrationData ? <CalibrationToolViewport project={activeProject} controller={calibration} Preview={Preview as React.ComponentType<CalibrationPreviewProps>} onReady={() => setSceneReady(true)} /> : null,
     Print: hasProductionData ? <ProductionToolViewport project={{ name: activeProject.name, sourceMesh: activeProject.sourceMesh!, pieceSet: activeProject.pieceSet!, materialPlan: activeProject.materialPlan!, productionProfile: activeProject.productionProfile! }} onProfileChange={(profile) => dispatchSoon({ type: 'set-production-profile', profile })} /> : null,
   }} fallback={hasCalibrationData ? <Preview key={tool} onReady={() => setSceneReady(true)} model={activeProject.sourceMesh!.model} pattern={activeProject.pieceSet!.pieces} fabrics={activeProject.materialPlan!.fabrics} enablePan /> : <Preview key={tool} onReady={() => setSceneReady(true)} enablePan />} />
-  return <RotateProvider orientation={activeProject.sourceMesh.previewOrientation} onOrientationChange={(previewOrientation) => dispatchSoon({ type: 'set-preview-orientation', previewOrientation })}><>{!sceneReady && !printView && <LoadingScreen />}<WorkbenchLayout activeTool={activeTool} onChooseTool={chooseTool} inspector={inspector} viewport={viewport} />{exportOpen && <ExportProjectDialog project={activeProject} busy={exportBusy} error={exportError} onCancel={() => setExportOpen(false)} onExport={() => void exportProject()} />}</></RotateProvider>
+  return <RotateProvider orientation={activeProject.sourceMesh.previewOrientation} onOrientationChange={(previewOrientation) => dispatchSoon({ type: 'set-preview-orientation', previewOrientation })}><SceneProvider scenes={activeProject.scenes ?? []} sceneId={activeProject.sceneId ?? null} store={(selection) => dispatchSoon({ type: 'replace-scenes', ...selection })} enabled={sceneTool} centimetresPerUnit={activeProject.sourceMesh?.modelToPhysicalScale ?? 100}><>{!sceneReady && !printView && <LoadingScreen />}<WorkbenchLayout activeTool={activeTool} onChooseTool={chooseTool} inspector={inspector} viewport={viewport} viewportFocus={viewportFocused} hud={!printView ? <div className="editor-hud"><button className="hud-button" type="button" aria-label={viewportFocused ? 'Show inspector (F)' : 'Hide inspector (F)'} title={viewportFocused ? 'Show inspector (F)' : 'Hide inspector (F)'} aria-pressed={viewportFocused} onClick={() => setViewportFocused((value) => !value)}>⛶</button><button className="hud-button" type="button" aria-label="Keyboard shortcuts (? or /)" title="Keyboard shortcuts (? or /)" onClick={() => setHelpOpen(true)}>?</button><button className="hud-button" type="button" aria-label="Undo (Ctrl/Cmd+Z)" title="Undo (Ctrl/Cmd+Z)" disabled={!canUndo} onClick={undo}>↶</button><button className="hud-button" type="button" aria-label="Redo (Ctrl/Cmd+Shift+Z)" title="Redo (Ctrl/Cmd+Shift+Z)" disabled={!canRedo} onClick={redo}>↷</button><SaveStatus state={saveState} /></div> : undefined} />{helpOpen && <KeyboardHelpOverlay onClose={() => setHelpOpen(false)} />}{exportOpen && <ExportProjectDialog project={activeProject} busy={exportBusy} error={exportError} onCancel={() => setExportOpen(false)} onExport={() => void exportProject()} />}</></SceneProvider></RotateProvider>
 }
 
 function OldProjectRedirect() {

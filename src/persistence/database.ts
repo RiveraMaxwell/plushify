@@ -10,9 +10,19 @@ interface ConsolidatedPiece extends PatternPiece {
   flippedCopies?: number
 }
 
+interface StoredSnapshot {
+  id: string
+  projectId: string
+  name: string
+  capturedAt: string
+  reason: 'auto' | 'manual'
+  document: unknown // StudioDocument persisted via Dexie structured storage
+}
+
 class RiverifyDatabase extends Dexie {
   projects!: EntityTable<StoredStudioDocument, 'id'>
   importDrafts!: EntityTable<ImportDraft, 'id'>
+  documentSnapshots!: EntityTable<StoredSnapshot, 'id'>
 
   constructor() {
     super('riverify')
@@ -31,6 +41,14 @@ class RiverifyDatabase extends Dexie {
       transaction.table('projects').toCollection().modify((project: unknown) => Object.assign(project as object, toStoredDocument(migrateDocument(project)))))
     this.version(9).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status' }).upgrade((transaction) =>
       transaction.table('projects').toCollection().modify((project: unknown) => Object.assign(project as object, toStoredDocument(migrateDocument(project)))))
+    // Version 10 only introduces documentSnapshots; existing rows are untouched, so no upgrade body.
+    this.version(10).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status', documentSnapshots: 'id, projectId, capturedAt' })
+    // Version 11 only introduces scenes; existing rows are untouched, so no upgrade body.
+    this.version(11).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status', documentSnapshots: 'id, projectId, capturedAt', scenes: 'id, createdAt' })
+    // Version 12 drops that scene library: a scene is project data now — the document carries the
+    // packages and the .riverify archive writes them as zip entries — so a second store would only
+    // be one more thing to keep in sync. Scenes imported before this version are not migrated.
+    this.version(12).stores({ projects: 'id, updatedAt, name', importDrafts: 'id, updatedAt, status', documentSnapshots: 'id, projectId, capturedAt', scenes: null })
   }
 }
 

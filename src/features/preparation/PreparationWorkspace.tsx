@@ -112,7 +112,7 @@ export function PreparationWorkspace({ PreviewComponent }: PreparationWorkspaceP
   if (loadingDraft) return <LoadingScreen />
   return (
     <main className="app-shell import-shell">
-      <Header hideActions backLabel="Back to dashboard" />
+      <Header backLabel="Back to dashboard" />
       <section className="workspace compact">
         {processing ? (
           <div className="studio-card import-studio"><LoadingScreen /></div>

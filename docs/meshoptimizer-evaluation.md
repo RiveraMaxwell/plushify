@@ -1,10 +1,10 @@
 # meshoptimizer in Riverify — feasibility deep dive
 
-Status: evaluation, no code changed in `app/src/`
+Status: evaluation; the decode-only step from §5 is implemented (scene loader wiring + dependency + notices)
 Date: 2026-10-17
 Question: can `meshoptimizer` (and the GLB/gltfpack pipeline around it) be added to `/app` without breaking the document, import/export, edge data, or scene IO?
 
-Short answer: **the plush mesh is the document, not an asset.** Every meshoptimizer operation that changes faces, vertices, or their order invalidates data that schema-3 persists by *position*. Measured on the shipped sample, simplification destroys 52% of the cut graph **silently**. The one genuinely safe place is GLB *scene* decoding, and even that is worth almost nothing at the current scene sizes.
+Short answer: **the plush mesh is the document, not an asset.** Every meshoptimizer operation that changes faces, vertices, or their order invalidates data that schema-3 persists by *position*. Measured on the shipped sample, simplification destroys 52% of the cut graph **silently**. For scenes the answer inverted: meshopt *decoding* is wired up (foreign compressed GLBs now load), but compressing our own scenes is a loss — deflate already beats it 2.6× on the shipped asset.
 
 ---
 
@@ -58,7 +58,7 @@ GLB is **not** the plush format and there is no plush exporter:
 
 - Backdrop scenes: `scene.glb` + `scene.json` inside a zip (`scenePackage.ts:67`), stored as a base64 data URL (`projectScenes.ts:12`), or as a `scenes/<id>.zip` archive entry (`riverifyArchive.ts:36`).
 - Human reference: `public/models/human.glb` via drei's `useGLTF` (`HumanReference.tsx:8`).
-- Scene loading uses the **raw** three loader with no decoders wired: `useLoader(GLTFLoader, url)` (`SceneModel.tsx:14`).
+- Scene loading uses the **raw** three loader with a meshopt decoder set: `useLoader(GLTFLoader, url, configureSceneLoader)` (`SceneModel.tsx:24`, §5).
 - Test fixtures use `GLTFExporter` (`SceneModel.test.ts:16`) — tests only.
 
 ### 1.6 Geometry runs in a synchronous worker
@@ -71,9 +71,9 @@ GLB is **not** the plush format and there is no plush exporter:
 
 | Fact | Evidence |
 |---|---|
-| `meshoptimizer@1.1.1` (MIT, Arseny Kapoulkine) is **already in `app/node_modules`** | `app/package-lock.json` |
-| …but only because `@types/three` (a **devDependency**) depends on `~1.1.1` | `app/node_modules/@types/three/package.json` |
-| It is **not** declared in `app/package.json` | `app/package.json` |
+| `meshoptimizer@1.1.1` (MIT, Arseny Kapoulkine) is in `app/node_modules` | `app/package-lock.json` |
+| It reached `node_modules` first as a **devDependency** pull of `@types/three`, which still wants `~1.1.1` | `app/node_modules/@types/three/package.json` |
+| It is **declared** in `app/package.json` now that the scene loader imports its decoder | `app/package.json` |
 | Exports: `encoder`, `decoder`, `simplifier`, `clusterizer` | `app/node_modules/meshoptimizer/package.json` |
 | WASM is embedded as a custom-encoded string inside the JS — **no separate `.wasm` fetch**, but init is async (`ready` promise) | `meshopt_encoder.js`, `meshopt_simplifier.js` |
 | three 0.185's GLTFLoader **does** support `EXT_meshopt_compression` + `setMeshoptDecoder` | `node_modules/three/examples/jsm/loaders/GLTFLoader.js` |
@@ -83,7 +83,7 @@ GLB is **not** the plush format and there is no plush exporter:
 Two consequences:
 
 1. **"meshoptimizer is GLB-based" is half true.** The library itself is format-agnostic — it works on raw typed arrays and knows nothing about OBJ *or* GLB. Only the *glTF extension path* (`EXT_meshopt_compression`, `KHR_mesh_quantization`) is file-format-bound. So there is no bridge to build for the plush; you would call the encoder manually on the document's arrays, which is exactly where the breakage starts.
-2. **The only place the app could consume a meshopt-compressed file today is the scene GLB**, and `SceneModel.tsx` would fail on it (no decoder set) while `HumanReference.tsx` would succeed (drei wires it). Two different loaders for two kinds of GLB is already an inconsistency worth knowing about.
+2. **The place the app consumes a meshopt-compressed file is the scene GLB** — which is now wired (§5). The inconsistency to know about: scenes go through the raw three loader while `HumanReference.tsx` goes through drei's `useGLTF`, which wires its own `MeshoptDecoder` copy. Both can read a compressed file today, but they are two loaders and two decoders for two kinds of GLB.
 
 ---
 
@@ -174,17 +174,43 @@ So quantization is ~1,500× finer than the production tolerances — **it would 
 
 ---
 
-## 5. Where meshoptimizer *would* pay — ranked
+## 5. Scene GLB path — measured, then decided
 
-**A. Compress GLB scene packages with gltfpack (props only).** Real, small. Requires: one decoder wiring in `SceneModel.tsx`, a gltfpack step in the Blender add-on or CI (Blender's exporter cannot write `EXT_meshopt_compression`; only gltfpack/gltf-transform can), and a declared dependency. Payoff is bounded by current sizes: `bed.zip` is 222 KB, `human.glb` 109 KB, and archives already store scenes as zip entries. It touches no document data, so it cannot break the pattern.
+Probe: `_scratch/scene-compression-probe.mjs` (encodes the real `bed.zip` geometry with the npm encoder and compares it against the zip path the app already has).
 
-**B. A future GLB export of the model (a feature that does not exist yet).** This is the honest long-term fit: an exported GLB is a *copy*, not the document, so quantization, simplification and mesh compression are all legitimate there. Build it when the feature exists.
+| bed.zip, as shipped | Bytes |
+|---|---|
+| `scene.glb` raw | 971,276 |
+| `scene.glb` deflated (`zlib`) | 227,277 |
+| the zip entry itself | **221,990** (4.37× on the GLB) |
+| geometry only, raw | 946,454 (positions 323,688 · normals 323,688 · UVs 215,792 · indices 83,286) |
+| geometry only, meshopt | 537,175 (**1.76×**) |
+| GLB if its geometry were meshopt-compressed | ~580,895 (**1.67×**, and meshopt output does not deflate again) |
+| one scene in a `.riverify` today, base64 of the zip | ~296 KB |
+| same scene as a meshopt GLB, base64 | ~775 KB |
 
-**C. Indexed/deduped render geometry.** Technically fine (build an index buffer + a face-order map and change picking to map through it), but it costs an indirection to save memory where there is no measured problem: 27k unlit triangles.
+Per attribute: positions 1.96×, UVs 3.17×, indices 1.59×, **normals 1.29×** — normals are why the aggregate is poor, and a real export-time optimizer would quantize them, which is its own quality decision.
 
-**D. Not the `.riverify` payload.** The raw envelope is JSON; the archive is a ZIP built with `fflate` (`riverifyArchive.ts:1`). meshoptimizer compresses mesh buffers, not JSON — deflate already does this job, and the 25 MB cap (`projectImport.ts:7`) is not being hit.
+**Decision: do not compress our own scenes.** The deflate/zip path the archive and the data URL already use beats meshopt on this asset by 2.6×, and meshopt data does not compress again on top.
 
-**E. Not `clusterize` / meshlets.** No LOD, no culling problem, no ray tracing.
+**Implemented: decode only.** `configureSceneLoader` in `SceneModel.tsx` sets the official decoder on the scene loader, so a package whose `scene.glb` carries `EXT_meshopt_compression` loads instead of failing inside three. That is the whole change — no encoder, no build step, no add-on change, nothing in the document touched, and the dependency is declared and recorded in `THIRD_PARTY_NOTICES.md`.
+
+**Proven with a real compressed file.** `app/src/features/preview/fixtures/meshopt-box.glb` (2 KB) is a box exported through three's exporter and then run through `npx gltf-transform meshopt`, so every `bufferView` carries `EXT_meshopt_compression` and the file lists it, plus `KHR_mesh_quantization`, as *required*. Two tests in `SceneModel.test.ts` use it: the configured loader parses it and yields the box's 24 vertices with the authored marker name intact, and the same bytes through an unconfigured loader fail with `setMeshoptDecoder must be called before loading compressed files`. The second one is what keeps the first honest — it fails if the fixture ever stops being compressed. Regenerate with:
+
+```bash
+# the source box GLB comes from three's GLTFExporter (binary: true) — 2 KB, plain glTF
+npx gltf-transform meshopt meshopt-source.glb app/src/features/preview/fixtures/meshopt-box.glb
+```
+
+### 5.1 The rest, unchanged
+
+**A. A future GLB export of the model (a feature that does not exist yet).** The honest long-term fit: an exported GLB is a *copy*, not the document, so quantization, simplification and compression are all legitimate there — and that is where an encoder would finally be exercised for real. Build it when the feature exists.
+
+**B. Indexed/deduped render geometry.** Technically fine (build an index buffer + a face-order map and change picking to map through it), but it costs an indirection to save memory where there is no measured problem: 27k unlit triangles.
+
+**C. Not the `.riverify` payload.** The raw envelope is JSON; the archive is a ZIP built with `fflate` (`riverifyArchive.ts:1`). meshoptimizer compresses mesh buffers, not JSON — deflate already does this job, and the 25 MB cap (`projectImport.ts:7`) is not being hit.
+
+**D. Not `clusterize` / meshlets.** No LOD, no culling problem, no ray tracing.
 
 ---
 
@@ -204,7 +230,8 @@ Cost of that shape: a schema version, a migration, persistent identity arrays, a
 |---|---|
 | Optimize the plush mesh (reorder / weld / simplify / quantize) | **No** — no measured win, silent document corruption |
 | Compress the plush for storage or transfer | **No** — JSON + ZIP already cover it; meshopt cannot compress JSON |
-| Decode meshopt-compressed scene GLBs | **Only if** scenes get compressed upstream; then one line in `SceneModel.tsx` |
+| Decode meshopt-compressed scene GLBs | **Done** — `configureSceneLoader` in `SceneModel.tsx`; other tooling can now hand us a compressed scene |
+| Compress our own scene GLBs | **No** — deflate/zip beats meshopt 2.6× on the shipped scene (§5) |
 | GLB export of the model (future feature) | **Yes** — the right home for quantization + compression |
 
 Re-evaluate when one of these becomes true: a plush mesh exceeds roughly 200k triangles, scene packages approach the 25 MB raw limit, or a GLB export becomes a product requirement.

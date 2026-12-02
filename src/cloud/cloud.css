@@ -1,0 +1,20 @@
+/* Cloud saves only. Imported by app/src/cloud/*.tsx — deleting that folder removes these rules too. */
+.cloud-panel { margin-top:24px; padding:16px; display:flex; flex-direction:column; gap:10px; border:1px solid var(--line); background:var(--panel); }
+.cloud-panel h3 { margin:0; color:var(--muted); font:700 9px 'DM Mono',monospace; letter-spacing:.14em; text-transform:uppercase; }
+.cloud-panel .support { margin:0; }
+.cloud-field { display:flex; flex-direction:column; gap:6px; color:var(--muted); font:700 9px 'DM Mono',monospace; text-transform:uppercase; }
+.cloud-field input, .cloud-link { width:100%; min-width:0; padding:9px 10px; color:var(--ink); background:#0f1513; border:1px solid var(--line); font:11px 'DM Mono',monospace; }
+.cloud-actions { display:flex; gap:8px; }
+.cloud-actions .cloud-link { flex:1; }
+.cloud-actions button, .cloud-versions button, .cloud-delete, .cloud-preview { padding:9px 12px; color:#b9cbc5; background:transparent; border:1px solid #40534d; font:700 9px 'DM Mono',monospace; text-transform:uppercase; cursor:pointer; }
+.cloud-actions button:hover:not(:disabled), .cloud-versions button:hover:not(:disabled), .cloud-delete:hover:not(:disabled), .cloud-preview:hover:not(:disabled) { color:#111614; background:#72b8aa; }
+.cloud-panel button:disabled { opacity:.55; cursor:default; }
+.cloud-save { margin-top:4px; }
+.cloud-versions { margin:0; padding:0; display:flex; flex-direction:column; gap:6px; list-style:none; color:#b9cbc5; font:11px 'DM Mono',monospace; }
+.cloud-versions li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+.cloud-versions li:last-child { padding-bottom:0; border-bottom:0; }
+.cloud-versions small { color:var(--muted); font-size:8px; text-transform:uppercase; }
+.cloud-notice { color:#b9e5da; }
+.cloud-preview-note { color:#e8c98e; }
+.cloud-delete { margin-top:4px; color:#e8a08e; border-color:#6b4038; }
+.cloud-delete:hover:not(:disabled) { color:#111614; background:#e8a08e; }

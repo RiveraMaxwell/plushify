@@ -6,9 +6,20 @@ import { calibrationCorrection } from './printCalibration'
 import { compileProduction } from './productionCompiler'
 import { seamMarkSvg } from './seamMarks'
 import type { SeamMark } from './seamMarks'
-import { createFullPatternLayout, createPrintLayout, DIRECTION_ARROW, labelNameHalfWidth, labelTransform, PAPER_SIZES, resolvedPrintSettings, type FullPatternLayout, type PaperSize, type PrintPage, type PrintPiece, type ProductionDocument } from './printLayout'
+import { createFullPatternLayout, createPrintLayout, createSparrowPrintLayout, DIRECTION_ARROW, labelNameHalfWidth, labelTransform, PAPER_SIZES, resolvedPrintSettings, type FullPatternLayout, type PaperSize, type PrintLayoutResult, type PrintPage, type PrintPiece, type ProductionDocument } from './printLayout'
 
 import { ModelSnapshot } from '../preview/ModelSnapshot'
+
+const PAGES_PER_ROW = 10
+const CM_TO_PX = 96 / 2.54
+
+/** Zoom percentage at which `pagesPerRow` sheets fit on one preview row. */
+export function pagesPerRowZoom({ containerWidth, pageWidthCm, pagesPerRow = PAGES_PER_ROW }: { containerWidth: number; pageWidthCm: number; pagesPerRow?: number }) {
+  // Nothing to measure against yet (ref not laid out, or a load in flight) — leave the zoom alone.
+  if (!(containerWidth > 0) || !(pageWidthCm > 0)) return 100
+  const perSheet = containerWidth / pagesPerRow
+  return Math.max(1, Math.min(300, Math.round(perSheet / (pageWidthCm * CM_TO_PX) * 100)))
+}
 
 
 export function PrintStudio({ project, onProfileChange }: { project: ProductionDocument; onProfileChange: (profile: ProductionProfile) => void }) {
@@ -20,13 +31,42 @@ export function PrintStudio({ project, onProfileChange }: { project: ProductionD
   const [measuredMm, setMeasuredMm] = useState('100')
 
   const [previewZoom, setPreviewZoom] = useState(70)
+  const [pagesPerRow, setPagesPerRow] = useState(PAGES_PER_ROW)
+  const [nesting, setNesting] = useState(false)
+  const pagesRef = useRef<HTMLDivElement>(null)
   const [calibrationOpen, setCalibrationOpen] = useState(false)
   const [zoomEditing, setZoomEditing] = useState(false)
   const [openCards, setOpenCards] = useState<Record<string, boolean>>({ paper: true, include: false, copyPlan: false, line: false, tiling: false, colorGuide: false })
   const toggleCard = (id: string) => setOpenCards((cards) => ({ ...cards, [id]: !cards[id] }))
   const clampZoom = (zoom: number) => Math.min(300, Math.max(1, Number.isFinite(zoom) ? Math.round(zoom) : 1))
   const commitZoom = (raw: string) => { const next = clampZoom(Number(raw)); setPreviewZoom(next); setZoomEditing(false) }
-  const layout = useMemo(() => createPrintLayout(project, paper), [paper, project])
+  const [layout, setLayout] = useState<PrintLayoutResult>(() => createPrintLayout(project, paper))
+  useEffect(() => {
+    // Sparrow is async and can reject (no strip feasit, worker trap): a failed re-nest keeps the last
+    // good layout on screen rather than blanking a page the user is about to print. `nesting` tells
+    // the user the count on screen is not final while the solve runs.
+    let active = true
+    setNesting(true)
+    void createSparrowPrintLayout(project, paper)
+      .then((next) => { if (active) { setLayout(next); setPagesPerRow(next.blockColumns) } })
+      .catch((error: unknown) => { console.error('Sparrow print nesting failed; keeping the previous layout.', error) })
+      .finally(() => { if (active) setNesting(false) })
+    return () => { active = false }
+  }, [paper, project])
+  const fitRow = () => {
+    // Adopted from `/pre-print`: measure the real `.print-pages` flex container at zoom 100% — CSS
+    // `zoom` scales the container's rendered size, so read it while briefly unzoomed or the answer
+    // depends on the zoom you were already at. clientWidth includes the container's own padding.
+    const container = pagesRef.current
+    const wrapper = container?.parentElement
+    if (!container || !wrapper) return
+    const previousZoom = wrapper.style.zoom
+    wrapper.style.zoom = '100%'
+    const paddingX = parseFloat(getComputedStyle(container).paddingLeft) + parseFloat(getComputedStyle(container).paddingRight)
+    const containerWidth = container.clientWidth - paddingX
+    wrapper.style.zoom = previousZoom
+    setPreviewZoom(pagesPerRowZoom({ containerWidth, pageWidthCm: layout.paper.width, pagesPerRow }))
+  }
   const fullPattern = useMemo(() => createFullPatternLayout(project), [project])
   const issues = useMemo(() => compileProduction(project, paper).issues, [paper, project])
   const correction = calibrationCorrection(Number(measuredMm))
@@ -112,9 +152,9 @@ export function PrintStudio({ project, onProfileChange }: { project: ProductionD
       <button className="primary print-button" type="button" disabled={!layout.pages.length || issues.some((issue) => issue.stage === 'geometry')} onClick={printPattern}>Print / Save PDF <span>↗</span></button>
       <button className="export-button" type="button" disabled={!fullPattern.placements.length} onClick={() => downloadFullPatternSvg(fullPattern, settings, `${safeFileName(project.name)}-full-pattern.svg`)}>Export full pattern <span>.svg</span></button>
     </aside>
-    <section className="print-preview"><header><div className="print-summary">{pageCount} {pageCount === 1 ? 'page' : 'pages'} · {settings.scaleCorrectionPercent.toFixed(2)}% output scale</div><div className="print-preview-controls"><button type="button" aria-label="Zoom out" onClick={() => setPreviewZoom((zoom) => clampZoom(zoom - 10))}>-</button>{zoomEditing ? <input className="print-zoom-input" type="number" min="1" max="300" step="1" value={previewZoom} aria-label="Zoom percentage" autoFocus onBlur={(event) => commitZoom(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') commitZoom((event.target as HTMLInputElement).value); if (event.key === 'Escape') setZoomEditing(false) }} /> : <button type="button" className="print-zoom-value" onClick={() => setZoomEditing(true)}>{previewZoom}%</button>}<button type="button" aria-label="Zoom in" onClick={() => setPreviewZoom((zoom) => clampZoom(zoom + 10))}>+</button><button type="button" aria-label="Reset zoom" onClick={() => setPreviewZoom(70)}>Reset zoom</button></div><small>{paper} · {layout.paper.width} × {layout.paper.height} cm</small></header>
+    <section className="print-preview"><header><div className="print-summary">{nesting ? 'Nesting with Sparrow…' : `${pageCount} ${pageCount === 1 ? 'page' : 'pages'} · ${settings.scaleCorrectionPercent.toFixed(2)}% output scale`}</div><div className="print-preview-controls"><button type="button" aria-label="Zoom out" onClick={() => setPreviewZoom((zoom) => clampZoom(zoom - 10))}>-</button>{zoomEditing ? <input className="print-zoom-input" type="number" min="1" max="300" step="1" value={previewZoom} aria-label="Zoom percentage" autoFocus onBlur={(event) => commitZoom(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') commitZoom((event.target as HTMLInputElement).value); if (event.key === 'Escape') setZoomEditing(false) }} /> : <button type="button" className="print-zoom-value" onClick={() => setZoomEditing(true)}>{previewZoom}%</button>}<button type="button" aria-label="Zoom in" onClick={() => setPreviewZoom((zoom) => clampZoom(zoom + 10))}>+</button><button type="button" aria-label={`Fit ${pagesPerRow} pages per row`} disabled={nesting || !layout.pages.length} onClick={fitRow}>{pagesPerRow} per row</button><button type="button" aria-label="Reset zoom" onClick={() => setPreviewZoom(70)}>Reset zoom</button></div><small>{paper} · {layout.paper.width} × {layout.paper.height} cm</small></header>
       {cover && showModelImage && !coverImage && <ModelSnapshot model={project.sourceMesh.model} pattern={project.pieceSet.pieces} fabrics={project.materialPlan.fabrics} previewOrientation={project.sourceMesh.previewOrientation} onCapture={setCoverImage} />}
-      <div className="print-pages-zoom" style={{ zoom: `${previewZoom}%` }}><div className="print-pages pattern-pages">{cover && <Cover project={project} width={layout.paper.width} height={layout.paper.height} modelImage={showModelImage ? coverImage : undefined} />}{layout.pages.map((page) => <PatternPage key={page.index} page={page} width={layout.paper.width} height={layout.paper.height} settings={settings} />)}</div>
+      <div className="print-pages-zoom" style={{ zoom: `${previewZoom}%` }}><div className="print-pages pattern-pages" ref={pagesRef}>{cover && <Cover project={project} width={layout.paper.width} height={layout.paper.height} modelImage={showModelImage ? coverImage : undefined} />}{layout.pages.map((page) => <PatternPage key={page.index} page={page} width={layout.paper.width} height={layout.paper.height} settings={settings} />)}</div>
 
       <div className="print-pages calibration-pages"><CalibrationPage width={layout.paper.width} height={layout.paper.height} margin={settings.marginMm / 10} /></div></div>
       <div className="preview-calibration"><button type="button" className="preview-calibration-button" aria-expanded={calibrationOpen} onClick={() => setCalibrationOpen((open) => !open)}>{calibrationOpen ? 'Back to sheets' : 'Calibration'}</button>{calibrationOpen && <div className="preview-calibration-popover"><p>Print at 100% / Actual size, measure the 100 mm square, and enter its real-world size if needed.</p><label className="print-number">Measured square<div><input aria-label="Measured calibration square in millimeters" type="number" min="80" max="120" step="0.1" value={measuredMm} onChange={(event) => setMeasuredMm(event.target.value)} /><b>mm</b></div></label><div className="correction-readout"><span>Required adjustment</span><strong>{adjustment === undefined ? '-' : `${adjustment >= 0 ? '+' : ''}${adjustment.toFixed(2)}%`}</strong></div>{correction !== undefined && <p className="calibration-result">New output scale: {correction.toFixed(2)}%. {adjustment === 0 ? 'No change is needed.' : 'Apply this before printing the pattern.'}</p>}<button type="button" className="apply-correction" disabled={!correction} onClick={() => correction && updateSettings({ scaleCorrectionPercent: correction })}>Apply correction</button><button type="button" className="reset-correction" onClick={() => updateSettings({ scaleCorrectionPercent: 100 })}>Reset to 100%</button><button type="button" className="export-button calibration-button" onClick={() => window.print()}>Print calibration test <span>100 mm</span></button></div>}</div>
@@ -264,7 +304,7 @@ function LineRow({ title, value, onChange }: { title: string; value: PrintLineSe
 
 const sheetStyle = (width: number, height: number) => ({ '--print-width': `${width}cm`, '--print-height': `${height}cm`, aspectRatio: `${width}/${height}` }) as CSSProperties
 const dash = (line: PrintLineSettings) => line.pattern === 'dashed' ? '.14 .09' : line.pattern === 'dotted' ? '.01 .09' : 'none'
-function printVariables(settings: AdvancedPrintSettings): CSSProperties {
+export function printVariables(settings: AdvancedPrintSettings): CSSProperties {
   return {
     '--cut-color': settings.cutLine.color, '--cut-width': settings.cutLine.widthMm / 10, '--cut-dash': dash(settings.cutLine),
     '--stitch-color': settings.stitchLine.color, '--stitch-width': settings.stitchLine.widthMm / 10, '--stitch-dash': dash(settings.stitchLine),

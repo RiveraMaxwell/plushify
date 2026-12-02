@@ -28,3 +28,10 @@ dist-ssr
 # public/samples/sample-plush.obj, which the app fetches at runtime.
 hud-*
 tsc-hud.txt
+
+# Sparrow WASM package build outputs. Only the serial `pkg/` bundle ships; the
+# no-SIMD/threaded variants and Cargo target are reproducible build artifacts.
+packages/sparrow-wasm/target/
+packages/sparrow-wasm/pkg-nosimd/
+packages/sparrow-wasm/pkg-threads/
+packages/sparrow-wasm/pkg-threads-nosimd/

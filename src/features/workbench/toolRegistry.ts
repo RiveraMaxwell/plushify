@@ -7,6 +7,8 @@ export interface WorkspaceToolDescriptor {
   railLabel: string
   icon: string
   inspectorTitle: string
+  /** Owns the whole viewport: no inspector column, no 3D scene, no HUD. */
+  outputOnly?: boolean
 }
 
 export function createWorkspaceToolRegistry<T extends WorkspaceToolDescriptor>(tools: readonly T[]): readonly T[] {
@@ -25,7 +27,7 @@ export const WORKSPACE_TOOLS = createWorkspaceToolRegistry([
   { id: 'Color', group: 'Compose', label: 'Assign materials', railLabel: 'Color', icon: '/editor-icons/colors.svg', inspectorTitle: 'Material plan' },
   { id: 'Marking', group: 'Compose', label: 'Compose details', railLabel: 'Marking', icon: '/editor-icons/markings.svg', inspectorTitle: 'Detail composition' },
   { id: 'Size', group: 'Verify', label: 'Calibrate scale', railLabel: 'Size', icon: '/editor-icons/size.svg', inspectorTitle: 'Scale calibration' },
-  { id: 'Print', group: 'Print', label: 'Print', railLabel: 'Print', icon: '/editor-icons/print.svg', inspectorTitle: 'Print' },
+  { id: 'Print', group: 'Print', label: 'Print', railLabel: 'Print', icon: '/editor-icons/print.svg', inspectorTitle: 'Print', outputOnly: true },
 ] as const)
 
 export function workspaceTool(value: string | null | undefined): WorkspaceToolDescriptor {

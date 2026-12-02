@@ -1,0 +1,86 @@
+import { createPrePrintLayout } from '../src/features/print/printLayout.ts'; 
+  
+function makeProject() {  
+  const pieces = Array.from({ length: 10 }, (_, i) = id: i, displayId: i + 1, name: 'Piece ' + (i + 1), faceIds: [i, i + 1], colorId: 'main', rotation: 0, includeInPrint: true }));  
+  return { name: 'integration-test', sourceMesh: { model: { vertices: [[0,0,0],[1,0,0],[1,1,1],[0,1,1]], uvs: [[0,0],[1,0],[1,1],[0,1]], faces: Array.from({ length: 10 }, (_, i) = vertices: [0,1,2], uvs: [0,1,2], pieceId: i, seamMask: 3 })), originalSize: [1,1,1] }, coordinateFrame: { right: [1,0,0], up: [0,1,0], front: [0,0,1] }, modelToPhysicalScale: 2 }, pieceSet: { pieces }, materialPlan: { fabrics: [{ id: 'main', name: 'Main', value: '#c55' }] }, productionProfile: { allowanceMm: 10, paper: 'A4' } }; } 
+  
+async function main() {  
+  try {  
+    const project = makeProject();  
+    const layout = await createPrePrintLayout(project, { paper: 'A4', allowanceMm: 20, marginMm: 8, tileOverlapMm: 6 });  
+    console.log('pages:', layout.pages.length, 'pieces:', layout.pieces.length);  
+    console.log('placed:', layout.pages.reduce((n, p) = + p.placements.length, 0));  
+    console.log('OK');  
+  } catch (e) {  
+    console.error('FAILED:', e.message);  
+    process.exitCode = 1;  
+  }  
+}  
+main(); 
+import { createPrePrintLayout } from '../src/features/print/printLayout.ts'; 
+  
+function makeProject() {  
+  const pieces = Array.from({ length: 10 }, (_, i) = id: i, displayId: i + 1, name: 'Piece ' + (i + 1), faceIds: [i, i + 1], colorId: 'main', rotation: 0, includeInPrint: true }));  
+  return { name: 'integration-test', sourceMesh: { model: { vertices: [[0,0,0],[1,0,0],[1,1,1],[0,1,1]], uvs: [[0,0],[1,0],[1,1],[0,1]], faces: Array.from({ length: 10 }, (_, i) = vertices: [0,1,2], uvs: [0,1,2], pieceId: i, seamMask: 3 })), originalSize: [1,1,1] }, coordinateFrame: { right: [1,0,0], up: [0,1,0], front: [0,0,1] }, modelToPhysicalScale: 2 }, pieceSet: { pieces }, materialPlan: { fabrics: [{ id: 'main', name: 'Main', value: '#c55' }] }, productionProfile: { allowanceMm: 10, paper: 'A4' } }; } 
+  
+async function main() {  
+  try {  
+    const project = makeProject();  
+    const layout = await createPrePrintLayout(project, { paper: 'A4', allowanceMm: 20, marginMm: 8, tileOverlapMm: 6 });  
+    console.log('pages:', layout.pages.length, 'pieces:', layout.pieces.length);  
+    console.log('placed:', layout.pages.reduce((n, p) = + p.placements.length, 0));  
+    console.log('OK');  
+  } catch (e) {  
+    console.error('FAILED:', e.message);  
+    process.exitCode = 1;  
+  }  
+}  
+main(); 
+import { createPrePrintLayout } from '../src/features/print/printLayout.ts'; 
+  
+function makeProject() {  
+  const pieces = Array.from({ length: 10 }, (_, i) = id: i, displayId: i + 1, name: 'Piece ' + (i + import { createPrePrintLayout } from '../src/features/print/printLayout.ts'; 
+  
+function makeProject() {  
+  const pieces = Array.from({ length: 10 }, (_, i) = id: i, displayId: i + 1, name: 'Piece ' + (i + 1), faceIds: [i, i + 1], colorId: 'main', rotation: 0, includeInPrint: true }));  
+  return { name: 'integration-test', sourceMesh: { model: { vertices: [[0,0,0],[1,0,0],[1,1,1],[0,1,1]], uvs: [[0,0],[1,0],[1,1],[0,1]], faces: Array.from({ length: 10 }, (_, i) = vertices: [0,1,2], uvs: [0,1,2], pieceId: i, seamMask: 3 })), originalSize: [1,1,1] }, coordinateFrame: { right: [1,0,0], up: [0,1,0], front: [0,0,1] }, modelToPhysicalScale: 2 }, pieceSet: { pieces }, materialPlan: { fabrics: [{ id: 'main', name: 'Main', value: '#c55' }] }, productionProfile: { allowanceMm: 10, paper: 'A4' } }; } 
+  
+async function main() {  
+  try {  
+    const project = makeProject();  
+    const layout = await createPrePrintLayout(project, { paper: 'A4', allowanceMm: 20, marginMm: 8, tileOverlapMm: 6 });  
+    console.log('pages:', layout.pages.length, 'pieces:', layout.pieces.length);  
+    console.log('placed:', layout.pages.reduce((n, p) = + p.placements.length, 0));  
+    console.log('OK');  
+  } catch (e) {  
+    console.error('FAILED:', e.message);  
+    process.exitCode = 1;  
+  }  
+}  
+main(); 
+import { createPrePrintLayout } from '../src/features/print/printLayout.ts'; 
+  
+function makeProject() {  
+  const pieces = Array.from({ length: 10 }, (_, i) = id: i, displayId: i + 1, name: 'Piece ' + (i + 1), faceIds: [i, i + 1], colorId: 'main', rotation: 0, includeInPrint: true }));  
+  return { name: 'integration-test', sourceMesh: { model: { vertices: [[0,0,0],[1,0,0],[1,1,1],[0,1,1]], uvs: [[0,0],[1,0],[1,1],[0,1]], faces: Array.from({ length: 10 }, (_, i) = vertices: [0,1,2], uvs: [0,1,2], pieceId: i, seamMask: 3 })), originalSize: [1,1,1] }, coordinateFrame: { right: [1,0,0], up: [0,1,0], front: [0,0,1] }, modelToPhysicalScale: 2 }, pieceSet: { pieces }, materialPlan: { fabrics: [{ id: 'main', name: 'Main', value: '#c55' }] }, productionProfile: { allowanceMm: 10, paper: 'A4' } }; } 
+  
+async function main() {  
+  try {  
+    const project = makeProject();  
+    const layout = await createPrePrintLayout(project, { paper: 'A4', allowanceMm: 20, marginMm: 8, tileOverlapMm: 6 });  
+    console.log('pages:', layout.pages.length, 'pieces:', layout.pieces.length);  
+    console.log('placed:', layout.pages.reduce((n, p) = + p.placements.length, 0));  
+    console.log('OK');  
+  } catch (e) {  
+    console.error('FAILED:', e.message);  
+    process.exitCode = 1;  
+  }  
+}  
+main(); 
+import { createPrePrintLayout } from '../src/features/print/printLayout.ts'; 
+  
+function makeProject() {  
+  const pieces = Array.from({ length: 10 }, (_, i) = id: i, displayId: i + 1, name: 'Piece ' + (i + import { createPrePrintLayout } from '../src/features/print/printLayout.ts'; 
+  
+function makeProject() {  
+  const pieces = Array.from({ length: 10 }, (_, i) = id: i, displayId: i + 1, name: 'Piece ' + (i + 

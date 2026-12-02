@@ -2,6 +2,10 @@ import { patternScaleFromCalibration, YARD_CM } from '../size/sizeMath'
 import { DEFAULT_ADVANCED_PRINT_SETTINGS, DEFAULT_FABRIC_WIDTH_CM, pieceCopyPlan, type AdvancedPrintSettings, type MaterialPlan, type PatternPiece, type ProductionProfile, type SourceMesh, type Vec2 } from '../../types/project'
 import { offsetClosedPolygon } from './clipperOffset'
 import { getConnectedPatterns, computeSeamMarks, type SeamMark } from './seamMarks'
+import { nestContours } from './contourNest'
+import { fromSparrowSolution, rejectsInstance, toSparrowInstance, type Piece2D } from '../sparrow/instance'
+import { readSparrowCache, sparrowCacheKey, writeSparrowCache } from '../sparrow/persist'
+import { runSparrow, type SparrowOptions } from '../sparrow/sparrowClient'
 
 export const PAPER_SIZES = { A4: [21, 29.7], A3: [29.7, 42], Letter: [21.59, 27.94], Legal: [21.59, 35.56] } as const
 export const PRINT_MARGIN_CM = 0.8
@@ -16,6 +20,8 @@ export type PrintPiece = { id: number; templateId?: number; flipped?: boolean; i
 
 export type PrintPlacement = { piece: PrintPiece; x: number; y: number }
 export type PrintPage = { index: number; placements: PrintPlacement[]; tile?: { column: number; columns: number; row: number; rows: number } }
+/** What both print paths return, so a caller can hold either one without a cast. */
+export type PrintLayoutResult = { paper: { width: number; height: number }; pages: PrintPage[]; pieces: PrintPiece[] }
 export type FullPatternLayout = { width: number; height: number; placements: PrintPlacement[] }
 export interface ProductionDocument { name: string; sourceMesh: SourceMesh; pieceSet: { pieces: PatternPiece[] }; materialPlan: MaterialPlan; productionProfile: ProductionProfile }
 
@@ -65,6 +71,184 @@ export function createPrintLayout(project: ProductionDocument, paperName: PaperS
   }
   pushPage()
   return { paper: { width, height }, pages, pieces }
+}
+
+export type PrePrintSettings = { paper: PaperSize; allowanceMm: number; marginMm: number; tileOverlapMm: number; blockColumns?: number }
+
+/**
+ * Narrowest legal block: the fewest whole page columns whose usable width still fits the widest piece.
+ * Exported so the width measurements and the layout cannot drift apart.
+ */
+export function legalBlockColumns(pieces: Piece2D[], usableWidth: number, overlap: number): number {
+  const stepX = usableWidth - overlap
+  const widest = Math.max(...pieces.map((p) => Math.max(...p.points.map(([x]) => x)) - Math.min(...p.points.map(([x]) => x))))
+  return Math.max(Math.ceil((widest - overlap) / stepX), 1)
+}
+
+/**
+ * Production Print, sparrow-backed. Same settings the project already carries, so the call site only
+ * names the paper. `ponytail:` the block arm slices the strip by page cell, so a piece spanning more
+ * than one cell gets no `tile` guides — shelf-pack's per-piece tiling model does not map onto a block.
+ * Add per-piece tile metadata when the guides matter more than the 40% page saving.
+ */
+export function createSparrowPrintLayout(project: ProductionDocument, paperName: PaperSize) {
+  const settings = resolvedPrintSettings(project.productionProfile)
+  return createPrePrintLayout(project, {
+    paper: paperName,
+    allowanceMm: allowanceMm(project),
+    marginMm: settings.marginMm,
+    tileOverlapMm: settings.tileOverlapMm,
+  })
+}
+
+/** Builds the polygons sparrow packs: one per already-built full-pattern placement. */
+export function prePrintPieces(full: FullPatternLayout): Piece2D[] {
+  return full.placements.map(({ piece }) => {
+    // `loops[0]` must be the **outer** loop: it is the silhouette sparrow packs and the frame the
+    // page slice measures the piece's bounding box in. A cut piece with a hole (miltank's 34 has a
+    // 5222 cm² outer loop around a 38.6 cm² hole) has its hole emitted first, so taking the loops in
+    // emission order nests the hole, measures the min-corner off the hole, and prints pieces on top
+    // of each other. `computeNestYardSheet` already sorts by area; this path never did.
+    const loops = piece.cutPaths.map(parsePrePrintLoop).filter((loop) => loop.length >= 3).sort((a, b) => Math.abs(loopArea(b)) - Math.abs(loopArea(a)))
+    if (!loops.length) throw new Error(`Piece ${piece.displayId} has no usable cut outline.`)
+    return { key: String(piece.id), points: loops[0], loops }
+  })
+}
+
+/** Sparrow-only print preview. Overrides are applied to a copy; this path never falls back to production packing. */
+export async function createPrePrintLayout(project: ProductionDocument, settings: PrePrintSettings) {
+  const temporaryProject = {
+    ...project,
+    productionProfile: { ...project.productionProfile, allowanceMm: settings.allowanceMm },
+  }
+  const full = createFullPatternLayout(temporaryProject)
+  const pageSettings = { ...resolvedPrintSettings(project.productionProfile), marginMm: settings.marginMm, tileOverlapMm: settings.tileOverlapMm }
+  const [pageWidth] = paperDimensions(settings.paper, pageSettings)
+  const margin = settings.marginMm / 10
+  const usableWidth = pageWidth - margin * 2
+  if (!(usableWidth > 0)) throw new Error('Page margin leaves no usable paper width.')
+  const fullPlacements = full.placements
+  const pieces = prePrintPieces(full)
+  if (!pieces.length) return { paper: { width: pageWidth, height: paperDimensions(settings.paper, pageSettings)[1] }, pages: [], pieces: [] as PrintPiece[], blockColumns: 1, legalColumns: 1 }
+  const overlap = settings.tileOverlapMm / 10
+  const pageHeight = paperDimensions(settings.paper, pageSettings)[1]
+  const usableHeight = pageHeight - margin * 2
+  // Block-shaped strip: wide enough for the widest piece, narrowest legal multiple of a page. A
+  // single-page-wide strip errors on the width-growth cap, so one page is the floor, not the target.
+  // Narrowest legal block, never a fixed 10: a wider strip is mostly empty paper the engine still
+  // reasons about, and it pays for that in rows (grovyle 40 pages at 10 wide vs 30 at its 3).
+  const legalColumns = legalBlockColumns(pieces, usableWidth, overlap)
+  let blockColumns = Math.max(settings.blockColumns ?? legalColumns, legalColumns)
+  const options: SparrowOptions = { seconds: 30, seed: '42', clearance: PIECE_GAP_CM, preset: 'standard' }
+  const solve = async (columns: number) => {
+    const stripHeight = columns * usableWidth
+    // Fail here with a readable reason rather than letting the engine trap the worker. See `rejectsInstance`.
+    if (rejectsInstance(pieces, stripHeight, options.clearance)) {
+      throw new Error(`Too little cut area (${pieces.length} piece(s)) to build a sparrow strip; widen the block or lower the allowance.`)
+    }
+    const input = toSparrowInstance(pieces, stripHeight)
+    const key = sparrowCacheKey(input, options)
+    const solution = await readSparrowCache(key) ?? await runSparrow(input, options)
+    if (solution.layout.placed_items.length !== pieces.length) throw new Error('Sparrow returned a partial print layout.')
+    const mapped = fromSparrowSolution(solution, pieces)
+    if (mapped.missing.length) throw new Error('Sparrow returned an incomplete print layout.')
+    void writeSparrowCache(key, solution)
+    return { solution, mapped }
+  }
+  let result: Awaited<ReturnType<typeof solve>>
+  try {
+    result = await solve(blockColumns)
+  } catch (error) {
+    // jagua-rs 0.8.3 has a construction-width heuristic cap. A narrow legal block can hit it even
+    // when a wider block is feasible; retry the known-good legacy width only for that solver error.
+    // An explicit `blockColumns` is a measurement, not a preference: widening it there would record
+    // a different width than the one asked for, so the retry stays on the automatic path only.
+    if (settings.blockColumns !== undefined || !(error instanceof Error) || !error.message.includes('No valid initial placement could be constructed') || blockColumns >= 10) throw error
+    blockColumns = 10
+    result = await solve(blockColumns)
+  }
+  const { solution, mapped } = result
+  const sourcePieces = new Map(fullPlacements.map(({ piece }) => [String(piece.id), piece]))  // Build rotated pieces for the preview and compute each placed piece's bounding box in one pass.
+  const boxes = new Map<string, { minX: number; minY: number; maxX: number; maxY: number }>()
+  const rotated = mapped.pieces.map((polygon) => {
+    const piece = sourcePieces.get(polygon.key)!
+    const xs = polygon.points.map(([x]) => x), ys = polygon.points.map(([, y]) => y)
+    const minX = Math.min(...xs), minY = Math.min(...ys), maxX = Math.max(...xs), maxY = Math.max(...ys)
+    boxes.set(polygon.key, { minX, minY, maxX, maxY })
+    const shift = (loop: Vec2[]) => loop.map(([x, y]) => [x - minX, y - minY] as Vec2)
+    // One rotation for every thing the piece draws, about the piece origin in the document's frame —
+    // the same CCW turn `fromSparrowSolution` gives the outline (sign derivation in `sparrow/instance.ts`).
+    // `polygon.loops` are already turned by the mapping; the piece's seam paths and seam marks are the
+    // document's originals and need the turn here. Skipping either draws it at its unrotated spot while
+    // the outline turns under it — stitch lines drifting off, ticks off their seam junctions.
+    const rad = polygon.rotation == null ? 0 : polygon.rotation * Math.PI / 180
+    const cos = Math.cos(rad), sin = Math.sin(rad)
+    const turn = (loop: Vec2[]) => loop.map(([x, y]) => [x * cos + y * sin, y * cos - x * sin] as Vec2)
+    const toSvg = (loop: Vec2[]) => `${loop.map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(3)} ${y.toFixed(3)}`).join(' ')} Z`
+    const paths = (polygon.loops ?? [polygon.points]).map((loop) => toSvg(shift(loop)))
+    const seams = piece.seamPaths.map(parsePrePrintLoop).map((loop) => toSvg(shift(turn(loop))))
+    // Keep label placement in the same frame as the rotated cut paths: Sparrow rotates around the
+    // local origin, then every drawn path shifts by the rotated outline's min corner.
+    const [rotatedAnchorX, rotatedAnchorY] = turn([piece.labelAnchor])[0]
+    const labelAnchor: Vec2 = [rotatedAnchorX - minX, rotatedAnchorY - minY]
+    // Sparrow rotated the piece geometry around the local origin (0,0); rotate the
+    // full-pattern seam marks by the same angle so they stay at the seam junctions.
+    const rotatedMarks = polygon.rotation != null
+      ? (() => {
+          const rad = polygon.rotation * Math.PI / 180
+          const cos = Math.cos(rad), sin = Math.sin(rad)
+          const turn = ([p, q]: Vec2): Vec2 => [p * cos + q * sin, q * cos - p * sin]
+          return piece.seamMarks.map(m => ({
+            ...m,
+            // The outline and seam paths were shifted by the rotated min corner ([x - minX, y - minY]);
+            // shift the rotated mark and its ticks the same way or they drift off their seam junctions.
+            x: turn([m.x,m.y])[0] - minX,
+            y: turn([m.x,m.y])[1] - minY,
+            tickX1: turn([m.tickX1,m.tickY1])[0] - minX,
+            tickY1: turn([m.tickX1,m.tickY1])[1] - minY,
+            tickX2: turn([m.tickX2,m.tickY2])[0] - minX,
+            tickY2: turn([m.tickX2,m.tickY2])[1] - minY,
+          }))
+        })()
+      : piece.seamMarks
+    return { ...piece, cutPaths: paths, seamPaths: seams, seamMarks: rotatedMarks, labelAnchor, width: maxX - minX, height: maxY - minY }
+
+  })
+  const byKey = new Map(rotated.map((piece) => [String(piece.id), piece]))
+  // Slice the block into pages, filtering placements per page (unlike tileSheetToPages which maps
+  // every placement onto every page). A placement lands on every page cell its bounding box touches.
+  const stepY = usableHeight - overlap
+  const sheetHeight = solution.strip_width
+  const rows = Math.max(1, Math.ceil((sheetHeight - overlap) / stepY))
+  const pageMap = new Map<number, PrintPlacement[]>()
+  for (const placement of mapped.placements) {
+    const box = boxes.get(placement.key)
+    if (!box) continue
+    const left = placement.x + box.minX, right = placement.x + box.maxX
+    const top = placement.y + box.minY, bottom = placement.y + box.maxY    for (let col = 0; col < blockColumns; col++) {
+      for (let row = 0; row < rows; row++) {
+        const cellX = col * usableWidth, cellY = row * stepY
+        if (right <= cellX || left >= cellX + usableWidth || bottom <= cellY || top >= cellY + stepY) continue
+        const bin = row * blockColumns + col
+        if (!pageMap.has(bin)) pageMap.set(bin, [])
+        pageMap.get(bin)!.push({
+          piece: byKey.get(placement.key)!,
+          x: placement.x + box.minX + margin - col * usableWidth,
+          y: placement.y + box.minY + margin - row * stepY,
+        })
+      }
+    }
+  }
+  const pages: PrintPage[] = []
+  for (let bin = 0; bin < blockColumns * rows; bin++) {
+    const placements = pageMap.get(bin)
+    if (placements && placements.length) pages.push({ index: pages.length + 1, placements })
+  }
+  return { paper: { width: pageWidth, height: pageHeight }, pages, pieces: rotated, blockColumns, legalColumns }
+}
+
+function parsePrePrintLoop(path: string): Vec2[] {
+  return [...path.matchAll(/[ML]\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/g)].map((match) => [Number(match[1]), Number(match[2])])
 }
 
 /**
@@ -139,6 +323,122 @@ export function createFullPatternLayout(project: ProductionDocument, fabricId?: 
 
 export interface YardSheet { width: number; height: number; yards: number; placements: PrintPlacement[]; unplaced: PrintPiece[] }
 
+const YARD_MARGIN_CM = 1
+const YARD_GAP_CM = 0.5
+const SPARROW_YARD_OPTIONS: SparrowOptions = { seconds: 30, seed: '42', clearance: YARD_GAP_CM, preset: 'standard' }
+let nestedYardCache: { project: ProductionDocument; fabricId: string; bolt: number; minYards: number; sheet: Promise<YardSheet> } | undefined
+
+function yardPieces(project: ProductionDocument, fabricId: string): PrintPiece[] {
+  const correction = resolvedPrintSettings(project.productionProfile).scaleCorrectionPercent / 100
+  const scale = patternScaleFromCalibration(project.sourceMesh.model, { modelToPhysicalScale: documentScale(project) }) * correction
+  const allowance = Math.max(0, allowanceMm(project)) / 10 * correction
+  const getConnected = getConnectedPatterns(project.sourceMesh.model.faces, project.pieceSet.pieces)
+  return project.pieceSet.pieces
+    .filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false && piece.colorId === fabricId)
+    .flatMap((piece) => buildYardInstances(project, piece, scale, allowance, getConnected))
+}
+
+function yardSheetFromNest(piecesByKey: Map<string, PrintPiece>, polygons: Piece2D[], placements: { key: string; x: number; y: number }[], unplacedKeys: string[], bolt: number, minYards: number, usedHeight: number): YardSheet {
+  const polygonsByKey = new Map(polygons.map((polygon) => [polygon.key, polygon]))
+  const placed = placements.flatMap(({ key, x, y }) => {
+    const polygon = polygonsByKey.get(key), original = piecesByKey.get(key)
+    if (!polygon || !original) return []
+    const rotated = polygon.points
+    const minX = Math.min(...rotated.map(([px]) => px)), minY = Math.min(...rotated.map(([, py]) => py))
+    const maxX = Math.max(...rotated.map(([px]) => px)), maxY = Math.max(...rotated.map(([, py]) => py))
+    const paths = (polygon.loops ?? [polygon.points]).map((loop) => {
+      return `${loop.map(([px, py], pointIndex) => `${pointIndex ? 'L' : 'M'}${(px - minX).toFixed(3)} ${(py - minY).toFixed(3)}`).join(' ')} Z`
+    })
+    const radians = (polygon.rotation ?? 0) * Math.PI / 180
+    const cos = Math.cos(radians), sin = Math.sin(radians)
+    const seams = original.seamPaths.map((path) => {
+      const rotated = parseSvgLoop(path).map(([px, py]) => [px * cos + py * sin, py * cos - px * sin] as Vec2)
+      return `${rotated.map(([px, py], pointIndex) => `${pointIndex ? 'L' : 'M'}${(px - minX).toFixed(3)} ${(py - minY).toFixed(3)}`).join(' ')} Z`
+    })
+    const direction = original.directionAngle === undefined ? undefined : original.directionAngle - radians
+    const piece = { ...original, cutPaths: paths, seamPaths: seams, width: maxX - minX, height: maxY - minY, labelAnchor: [original.labelAnchor[0], original.labelAnchor[1]] as Vec2, ...(direction === undefined ? {} : { directionAngle: direction }) }
+    const [anchorX, anchorY] = piece.labelAnchor
+    piece.labelAnchor = [anchorX * Math.cos(radians) + anchorY * Math.sin(radians) - minX, anchorY * Math.cos(radians) - anchorX * Math.sin(radians) - minY]
+    return [{ piece, x: x + minX, y: y + minY }]
+  })
+  const unplaced = unplacedKeys.flatMap((key) => {
+    const piece = piecesByKey.get(key)
+    return piece ? [piece] : []
+  })
+  const yards = Math.min(99, Math.max(minYards, Math.ceil(usedHeight / YARD_CM), 1))
+  return { width: bolt, height: yards * YARD_CM, yards, placements: placed, unplaced }
+}
+
+async function computeNestYardSheet(project: ProductionDocument, fabricId: string, boltWidthCm: number, minYards: number, pieces: PrintPiece[]): Promise<YardSheet> {
+  const bolt = Number.isFinite(boltWidthCm) && boltWidthCm > 0 ? Math.min(boltWidthCm, 1000) : DEFAULT_FABRIC_WIDTH_CM
+  const base = Number.isFinite(minYards) && minYards > 0 ? Math.min(Math.floor(minYards), 99) : 1
+  if (typeof Worker === 'undefined') return fitYardLayout(project, fabricId, bolt, base)
+  const polygons: Piece2D[] = pieces.map((piece) => {
+    const loops = piece.cutPaths.map(parseSvgLoop).filter((loop) => loop.length >= 3).sort((a, b) => Math.abs(loopArea(b)) - Math.abs(loopArea(a)))
+    return { key: `${piece.templateId ?? piece.id}:${piece.instance ?? 0}${piece.flipped ? 'F' : ''}`, points: loops[0] ?? [], loops }
+  })
+  const valid = polygons.filter((polygon) => polygon.points.length >= 3
+    && polygon.points.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y))
+    && Math.abs(loopArea(polygon.points)) > 0)
+  if (valid.length !== pieces.length) return fitYardLayout(project, fabricId, bolt, base)
+  const piecesByKey = new Map(pieces.map((piece) => [`${piece.templateId ?? piece.id}:${piece.instance ?? 0}${piece.flipped ? 'F' : ''}`, piece]))
+  const stripHeight = bolt - YARD_MARGIN_CM * 2
+  // Refuse what the engine would panic on, while the contour-nest and shelf-pack fallbacks below are
+  // still available. See `rejectsInstance`: two small pieces on a tall bolt collapse the initial strip.
+  if (rejectsInstance(valid, stripHeight, SPARROW_YARD_OPTIONS.clearance)) return fitYardLayout(project, fabricId, bolt, base)
+  const instance = toSparrowInstance(valid, stripHeight)
+  try {
+    const key = sparrowCacheKey(instance, SPARROW_YARD_OPTIONS)
+    const solution = await readSparrowCache(key) ?? await runSparrow(instance, SPARROW_YARD_OPTIONS)
+    if (solution.layout.placed_items.length !== valid.length) throw new Error('Sparrow returned a partial yard layout.')
+    await writeSparrowCache(key, solution)
+    const mapped = fromSparrowSolution(solution, valid)
+    if (mapped.missing.length) throw new Error('Sparrow returned an incomplete yard layout.')
+    const rotated = mapped.pieces
+    const positions = new Map(mapped.placements.map(({ key: id, x, y }) => [id, { key: id, x: x + YARD_MARGIN_CM, y: y + YARD_MARGIN_CM }]))
+    const usedHeight = Math.max(0, solution.strip_width + YARD_MARGIN_CM * 2)
+    return yardSheetFromNest(piecesByKey, rotated, [...positions.values()], mapped.missing, bolt, base, usedHeight)
+  } catch (error) {
+    const bounds = valid.map(({ points }) => {
+      const xs = points.map(([x]) => x), ys = points.map(([, y]) => y)
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+    })
+    console.error('Sparrow yard solve failed; using fallback.', {
+      error,
+      stripHeight,
+      clearance: SPARROW_YARD_OPTIONS.clearance,
+      pieces: valid.length,
+      areaRange: [Math.min(...valid.map(({ points }) => Math.abs(loopArea(points)))), Math.max(...valid.map(({ points }) => Math.abs(loopArea(points))))],
+      bounds,
+    })
+    try {
+      const result = nestContours({ pieces: valid.map(({ key, points }) => ({ key, contours: [points] })), bin: { width: bolt, height: 'auto' }, gap: YARD_GAP_CM, margin: YARD_MARGIN_CM })
+      if (result.unplaced.length) throw new Error('Contour nest returned a partial yard layout.')
+      return yardSheetFromNest(piecesByKey, valid, result.placements, [], bolt, base, result.usedHeight)
+    } catch {
+      return fitYardLayout(project, fabricId, bolt, base)
+    }
+  }
+}
+
+function parseSvgLoop(path: string): [number, number][] {
+  return [...path.matchAll(/[ML]\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/g)].map((match) => [Number(match[1]), Number(match[2])])
+}
+
+function loopArea(points: [number, number][]): number {
+  return points.reduce((sum, [x, y], index) => { const next = points[(index + 1) % points.length]; return sum + x * next[1] - next[0] * y }, 0) / 2
+}
+
+export async function nestYardSheet(project: ProductionDocument, fabricId: string, boltWidthCm: number, minYards: number): Promise<YardSheet> {
+  const bolt = Number.isFinite(boltWidthCm) && boltWidthCm > 0 ? Math.min(boltWidthCm, 1000) : DEFAULT_FABRIC_WIDTH_CM
+  const base = Number.isFinite(minYards) && minYards > 0 ? Math.min(Math.floor(minYards), 99) : 1
+  if (nestedYardCache?.project === project && nestedYardCache.fabricId === fabricId && nestedYardCache.bolt === bolt && nestedYardCache.minYards === base) return nestedYardCache.sheet
+  const sheet = Promise.resolve().then(() => computeNestYardSheet(project, fabricId, bolt, base, yardPieces(project, fabricId)))
+  nestedYardCache = { project, fabricId, bolt, minYards: base, sheet }
+  void sheet.catch(() => { if (nestedYardCache?.sheet === sheet) nestedYardCache = undefined })
+  return sheet
+}
+
 /**
  * Fixed bolt-width sheet: width = bolt (X), height = yards × YARD_CM (Y,
  * grows down). Same buildPiece geometry, shelf-packed to the fixed bolt
@@ -173,25 +473,28 @@ export function createYardLayout(project: ProductionDocument, fabricId: string, 
 }
 
 /**
- * Fewest yards that actually pack every instance. Area math undercounts
- * packing waste, so grow the sheet until unplaced drains. Width-overflow
- * never heals with more yards (sheet only grows taller), so bail early
- * instead of rebuilding 99 layouts.
+ * Fewest yards that actually pack every instance. Area math undercounts packing waste, so the
+ * sheet has to grow. Growing it one yard at a time cannot tell a plateau from a dead end —
+ * `dragonite` sits at 24 unplaced for three consecutive yards and then drains to 0 at 14 — so
+ * instead the packer is run once on a sheet tall enough to hold everything: its rows depend only
+ * on the piece sequence, not on the sheet height, so the bottom of the last row is the height it
+ * needs, and the second pass at that height reproduces the same rows.
+ *
+ * Only width is a genuine dead end (the sheet grows taller, never wider), so a piece wider than
+ * the bolt is reported rather than searched for.
  */
 export function fitYardLayout(project: ProductionDocument, fabricId: string, boltWidthCm: number, minYards: number): YardSheet {
   const base = Number.isFinite(minYards) && minYards > 0 ? Math.min(Math.floor(minYards), 99) : 1
-  let current = createYardLayout(project, fabricId, boltWidthCm, base)
-  if (!current.unplaced.length) return current
+  const baseSheet = createYardLayout(project, fabricId, boltWidthCm, base)
+  if (!baseSheet.unplaced.length) return baseSheet
   const bolt = Number.isFinite(boltWidthCm) && boltWidthCm > 0 ? Math.min(boltWidthCm, 1000) : 0
-  if (current.unplaced.some((piece) => piece.width + 2 > bolt)) return current
-  let stale = 0
-  for (let yards = base + 1; yards <= 99 && current.unplaced.length > 0; yards++) {
-    const next = createYardLayout(project, fabricId, boltWidthCm, yards)
-    if (next.unplaced.length >= current.unplaced.length) { stale += 1; if (stale >= 3) break; continue }
-    stale = 0
-    current = next
-  }
-  return current
+  if (baseSheet.unplaced.some((piece) => piece.width + FULL_PATTERN_MARGIN_CM * 2 > bolt)) return baseSheet
+  const plan = createYardLayout(project, fabricId, boltWidthCm, 99)
+  // Taller than the tallest sheet the packer can build: nothing to search for, report the maximum.
+  if (plan.unplaced.length) return plan
+  const bottom = plan.placements.reduce((low, { piece, y }) => Math.max(low, y + piece.height), FULL_PATTERN_MARGIN_CM)
+  const yards = Math.max(base, Math.ceil((bottom + FULL_PATTERN_MARGIN_CM) / YARD_CM))
+  return createYardLayout(project, fabricId, boltWidthCm, Math.min(yards, 99))
 }
 
 function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: number, allowance: number, getConnected: (uvIdx: number) => number[]): PrintPiece[] {

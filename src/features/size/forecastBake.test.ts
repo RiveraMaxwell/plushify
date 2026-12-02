@@ -30,13 +30,13 @@ function inputs(): ForecastInputs {
 beforeEach(clearForecastBake)
 
 describe('forecast bake', () => {
-  it('returns the same reference when inputs are unchanged', () => {
+  it('returns the same pending result when inputs are unchanged', async () => {
     const base = inputs()
     const first = getBakedEstimates(base)
     expect(getBakedEstimates(base)).toBe(first)
   })
 
-  it('rebakes when any input changes', () => {
+  it('rebakes when any input changes', async () => {
     const base = inputs()
     const first = getBakedEstimates(base)
     const changed = { ...base, modelToPhysicalScale: 20 }
@@ -46,8 +46,8 @@ describe('forecast bake', () => {
     expect(getBakedEstimates({ ...base, fabricWidthCm: 100 })).not.toBe(first)
   })
 
-  it('packs yards like the cutting layout', () => {
-    const [estimate] = getBakedEstimates(inputs())
+  it('packs yards like the cutting layout', async () => {
+    const [estimate] = await getBakedEstimates(inputs())
     expect(estimate.yards).toBeGreaterThanOrEqual(1)
     expect(estimate.lengthCm).toBeCloseTo(estimate.yards * 36 * 2.54)
   })

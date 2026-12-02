@@ -78,6 +78,41 @@ export function patternScaleFromCalibration(model: ProjectModel, calibration: Sc
   return modelArea > 0 && uvArea > 0 ? calibration.modelToPhysicalScale * Math.sqrt(modelArea / uvArea) : calibration.modelToPhysicalScale
 }
 
+/** How much a piece's flattened (UV) area disagrees with its real 3D surface area, relative to the
+ *  mesh. The global pattern scale uses one mesh-wide 3D/UV ratio for every piece, so a piece whose
+ *  local ratio differs from the typical one is sized by a value that is locally wrong — its printed
+ *  area (and fabric forecast) drifts from reality. We compare each piece's local ratio to the median
+ *  ratio across pieces (robust to one outlier dragging the mean), so a distorted piece stands out
+ *  from its neighbors regardless of its size. Read-only: reports the drift, changes no output. */
+export function pieceAreaDrift(model: ProjectModel, pattern: PatternPiece[]): { worstName?: string; worstError: number; unreliableCount: number } {
+  const UNRELIABLE = 0.1 // a piece whose area is off by >10% cannot be trusted for print sizing
+  const pieces = pattern.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false)
+  const ratios: { name: string; error: number }[] = []
+  pieces.forEach((piece) => {
+    let pieceModelArea = 0, pieceUvArea = 0
+    piece.faceIds.forEach((faceId) => {
+      const face = model.faces[faceId]
+      if (!face) return
+      pieceModelArea += triangleArea3d(...face.vertices.map((id) => model.vertices[id]) as [Vec3, Vec3, Vec3])
+      pieceUvArea += triangleArea2d(...face.uvs.map((id) => model.uvs[id]) as [Vec2, Vec2, Vec2])
+    })
+    if (!(pieceUvArea > 0)) return
+    ratios.push({ name: piece.name, error: pieceModelArea / pieceUvArea })
+  })
+  if (!ratios.length) return { worstError: 0, unreliableCount: 0 }
+  const sorted = [...ratios].map((entry) => entry.error).sort((a, b) => a - b)
+  const median = sorted.length % 2 ? sorted[(sorted.length - 1) >> 1] : (sorted[sorted.length >> 1] + sorted[(sorted.length >> 1) - 1]) / 2
+  if (!(median > 0)) return { worstError: 0, unreliableCount: 0 }
+  let worst: { name: string; error: number } | undefined
+  let unreliableCount = 0
+  ratios.forEach((entry) => {
+    const error = Math.abs(entry.error / median - 1)
+    if (error > UNRELIABLE) unreliableCount++
+    if (!worst || error > worst.error) worst = { name: entry.name, error }
+  })
+  return { worstName: worst?.name, worstError: worst?.error ?? 0, unreliableCount }
+}
+
 export function scaledModelDistance(calibration: ScaleCalibration, start: Vec3, end: Vec3): number {
   return Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]) * calibration.modelToPhysicalScale
 }

@@ -1,0 +1,131 @@
+{
+  "title": "Riverify Wiki",
+  "pages": [
+    {
+      "id": "index",
+      "title": "Wiki",
+      "summary": "How to use every tool in the Riverify workspace.",
+      "blocks": [
+        { "type": "text", "text": "Each page below mirrors one step of the workflow, in the same order as the workspace rail. Open a page, follow the steps, and watch for note boxes — they hold the gotchas." },
+        { "type": "heading", "text": "Pages" },
+        { "type": "list", "items": ["Preparation — import an OBJ and give it a real-world size", "Cutter — draw the cut graph that makes the pieces", "Pattern — review and rename the pieces", "Color — assign fabrics to pieces", "Marking — compose artwork on pieces", "Size — calibrate the model against a real measurement", "Print — compile and export the printable layout"] },
+        { "type": "image", "src": "/wiki/workflow.svg", "caption": "The workspace flow: prepare, cut, compose, verify, print." },
+        { "type": "note", "text": "Editing direction: run wiki-editor\\open.bat from the repo root to edit this file in the browser. Pages carry a group (Prepare, Cut, Compose, Verify, Print) that matches the workspace rail; blocks can be text, headings, numbered steps, notes, lists, images, links, or dividers." },
+        { "type": "divider" }
+      ]
+    },
+    {
+      "id": "preparation",
+      "title": "Preparation",
+      "group": "Prepare",
+      "summary": "Turn a raw OBJ file into a document the workspace can edit.",
+      "blocks": [
+        { "type": "text", "text": "Preparation is the front door: it imports your model, reports what it finds, and asks for one real-world measurement so the mesh gets physical units. Everything downstream assumes that scale is right." },
+        { "type": "heading", "text": "How to use it" },
+        { "type": "steps", "items": [
+          { "title": "Drop your model", "text": "Drag a .obj onto the import screen, or load the sample first to look around before committing." },
+          { "title": "Review the findings", "text": "The importer lists issues — scale, orientation, holes, non-manifold edges. Fix what you can in your modeling tool; the rest become warnings you can accept." },
+          { "title": "Set one known dimension", "text": "Enter a distance you know in real life (a height, a wing span). The importer derives the model-to-physical scale from it." },
+          { "title": "Convert", "text": "Confirm to create the document. The draft stays resumable until you do, so you can leave and come back." }
+        ] },
+        { "type": "note", "text": "Editing direction: add screenshots of the import screen as image blocks (upload them through the wiki editor), and link any modeling-tool guides you recommend with a links block." }
+      ]
+    },
+    {
+      "id": "cutter",
+      "title": "Cutter",
+      "group": "Cut",
+      "summary": "Draw the cut graph that turns the mesh into printable pieces.",
+      "blocks": [
+        { "type": "text", "text": "The Cutter chooses which mesh edges become seams. The cut graph you draw here drives everything after it: the piece list, the material assignment, and the print layout all follow the cuts." },
+        { "type": "heading", "text": "How to use it" },
+        { "type": "steps", "items": [
+          { "title": "Pick edges", "text": "Click edges on the 3D model to extend the current cut path. Press Esc to cancel the path in progress." },
+          { "title": "Preview with the heatmaps", "text": "Toggle the stretch or cut-quality heatmap in the viewport toolbar. Red faces mean the fabric distorts there; green means the cut is clean." },
+          { "title": "Apply the path", "text": "Confirm to write the path into the cut graph. Draft cuts preview live before you apply, so iterate before committing." }
+        ] },
+        { "type": "note", "text": "Editing direction: replace each step with your own wording, add annotated screenshots as image blocks, and link reference material with a links block." }
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "Pattern",
+      "group": "Compose",
+      "summary": "Review the pieces the cut graph produced.",
+      "blocks": [
+        { "type": "text", "text": "Pattern lists every piece the cut graph produced, with its unfolded preview. Use it to sanity-check the cut before spending time on materials and print." },
+        { "type": "heading", "text": "How to use it" },
+        { "type": "steps", "items": [
+          { "title": "Review the list", "text": "Every piece from the cut graph appears with its area and unfolded shape. Pieces that look wrong usually mean a cut needs redoing in the Cutter." },
+          { "title": "Inspect a piece", "text": "Select a piece to see its unfolded flat pattern and which mesh faces it contains." },
+          { "title": "Rename and organize", "text": "Give pieces meaningful names, set copy counts, and exclude anything that should not reach the print layout." }
+        ] },
+        { "type": "note", "text": "Editing direction: describe your own naming conventions here, and add an image block showing a good piece list." }
+      ]
+    },
+    {
+      "id": "color",
+      "title": "Color",
+      "group": "Compose",
+      "summary": "Assign fabrics to pieces.",
+      "blocks": [
+        { "type": "text", "text": "Color manages the fabric library and maps fabrics onto pieces. The material plan travels with the document, so the print layout knows what each piece is made of." },
+        { "type": "heading", "text": "How to use it" },
+        { "type": "steps", "items": [
+          { "title": "Add fabrics", "text": "Create fabric entries with a name and swatch. Keep the list to the fabrics you actually sew with." },
+          { "title": "Assign to pieces", "text": "Select pieces and give them a fabric. The 3D preview updates so you can judge the combination." },
+          { "title": "Set placement", "text": "Mark fabrics as placed or not — placement decides which pieces the print layout nests onto fabric." }
+        ] },
+        { "type": "note", "text": "Editing direction: add your fabric naming standard and a links block to your fabric supplier if you want." }
+      ]
+    },
+    {
+      "id": "marking",
+      "title": "Marking",
+      "group": "Compose",
+      "summary": "Compose artwork on pieces in piece-local coordinates.",
+      "blocks": [
+        { "type": "text", "text": "Marking places decoration — embroidery, prints, appliqué references — onto pieces. Artwork lives in a piece-local 2D coordinate system, so it moves with the piece when the pattern is unfolded or nested." },
+        { "type": "heading", "text": "How to use it" },
+        { "type": "steps", "items": [
+          { "title": "Upload assets", "text": "Add images to the asset library. They are stored with the document, so the project stays portable." },
+          { "title": "Place on a piece", "text": "Insert an asset onto the selected piece, then drag it across the 2D piece map. The 3D view shows the result live." },
+          { "title": "Adjust bounds", "text": "Use the corner handles to scale and rotate. Keep artwork inside the piece bounds so it survives the seam allowance." }
+        ] },
+        { "type": "note", "text": "Editing direction: add an image block showing the piece map with a placed marking, and note your artwork resolution rules here." }
+      ]
+    },
+    {
+      "id": "size",
+      "title": "Size",
+      "group": "Verify",
+      "summary": "Calibrate the model against a real-world measurement.",
+      "blocks": [
+        { "type": "text", "text": "Size ties the mesh to reality. Imported models carry arbitrary units, so one known measurement is all it takes to make every downstream number — piece dimensions, fabric width, print scale — mean something physical." },
+        { "type": "heading", "text": "How to use it" },
+        { "type": "steps", "items": [
+          { "title": "Pick a known distance", "text": "Choose two points on the model whose real distance you know — overall height, a limb, a wing span." },
+          { "title": "Measure it", "text": "Click the two points in the viewport. The tool shows the current mesh distance between them." },
+          { "title": "Confirm the scale", "text": "Enter the real-world value. The document's model-to-physical scale updates, and every tool reads from it." }
+        ] },
+        { "type": "note", "text": "Editing direction: explain which measurement you recommend for plush patterns (overall height is the usual one) and why." }
+      ]
+    },
+    {
+      "id": "print",
+      "title": "Print",
+      "group": "Print",
+      "summary": "Compile pieces into a printable layout and export it.",
+      "blocks": [
+        { "type": "text", "text": "Print is the output studio. It adds seam allowance, nests the pieces onto fabric-width pages, tiles the result onto paper, and exports. It is the last step — everything before it feeds this." },
+        { "type": "heading", "text": "How to use it" },
+        { "type": "steps", "items": [
+          { "title": "Set the allowance", "text": "Choose the seam allowance per piece. Plush patterns usually want a generous allowance for turning and stuffing." },
+          { "title": "Nest the pieces", "text": "Run the nest to pack pieces onto fabric of the width you set. Check the efficiency number before printing." },
+          { "title": "Tile and export", "text": "The layout tiles onto printable pages with overlap marks. Export the pages and tape them together, or print to PDF." }
+        ] },
+        { "type": "note", "text": "Editing direction: add your default allowance values and printer paper size here, and an image block of a good nested layout." }
+      ]
+    }
+  ]
+}

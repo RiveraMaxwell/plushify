@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FabricColor, PatternPiece, ProjectModel } from '../../types/project'
-import { calibrateScale, dimensionsFromFrameScale, dimensionsFromScale, fabricEstimatesFromScale, patternScaleFromCalibration, scaledModelDistance, YARD_CM, yardsNeeded } from './sizeMath'
+import { calibrateScale, dimensionsFromFrameScale, dimensionsFromScale, fabricEstimatesFromScale, patternScaleFromCalibration, pieceAreaDrift, scaledModelDistance, YARD_CM, yardsNeeded } from './sizeMath'
 
 const model: ProjectModel = {
   vertices: [[0, 0, 0], [0.5, 0, 0], [0, 1, 1]],
@@ -34,6 +34,53 @@ describe('size math', () => {
     const scale = patternScaleFromCalibration(model, calibration)
     expect(scale).toBeCloseTo(50 * Math.sqrt(1 / Math.sqrt(2)))
     expect(Math.hypot(.6, .8) * scale).toBeCloseTo(scale)
+  })
+
+  it('reports zero drift for a uniformly-faithful mesh and singles out a distorted piece', () => {
+    // (a) Every face is flat and its UV area matches its 3D footprint → no piece drifts at all.
+    const faithful: ProjectModel = {
+      vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0]],
+      uvs: [[0, 0], [1, 0], [0, 1]],
+      faces: [{ vertices: [0, 1, 2], uvs: [0, 1, 2], pieceId: 0, seamMask: 7 }],
+      originalSize: [1, 1, 1],
+    }
+    const flatPiece: PatternPiece = { id: 0, displayId: 1, name: 'Flat', faceIds: [0], colorId: 'main', rotation: 0 }
+    expect(pieceAreaDrift(faithful, [flatPiece])).toEqual({ worstName: 'Flat', worstError: 0, unreliableCount: 0 })
+
+    // (b) Three faithful square pieces + one heavily distorted piece (its UV is squashed to a thin
+    // sliver while its 3D area is normal). The median ratio tracks the faithful majority, so the
+    // distorted piece stands out regardless of its size — the realistic "one bad island" case.
+    const model: ProjectModel = {
+      vertices: [
+        [0, 0, 0], [1, 0, 0], [0, 1, 0],       // piece A
+        [2, 0, 0], [3, 0, 0], [2, 1, 0],       // piece B
+        [4, 0, 0], [5, 0, 0], [4, 1, 0],       // piece C
+        [9, 0, 0], [10, 0, 0], [9, 1, 0],      // piece Distorted
+      ],
+      uvs: [
+        [0, 0], [1, 0], [0, 1],               // A faithful
+        [0, 0], [1, 0], [0, 1],               // B faithful
+        [0, 0], [1, 0], [0, 1],               // C faithful
+        [0, 0], [1, 0], [0, 0.02],            // Distorted: UV squashed to a sliver
+      ],
+      faces: [
+        { vertices: [0, 1, 2], uvs: [0, 1, 2], pieceId: 0, seamMask: 7 },
+        { vertices: [3, 4, 5], uvs: [3, 4, 5], pieceId: 1, seamMask: 7 },
+        { vertices: [6, 7, 8], uvs: [6, 7, 8], pieceId: 2, seamMask: 7 },
+        { vertices: [9, 10, 11], uvs: [9, 10, 11], pieceId: 3, seamMask: 7 },
+      ],
+      originalSize: [1, 1, 1],
+    }
+    const pieces: PatternPiece[] = [
+      { id: 0, displayId: 1, name: 'A', faceIds: [0], colorId: 'main', rotation: 0 },
+      { id: 1, displayId: 2, name: 'B', faceIds: [1], colorId: 'main', rotation: 0 },
+      { id: 2, displayId: 3, name: 'C', faceIds: [2], colorId: 'main', rotation: 0 },
+      { id: 3, displayId: 4, name: 'Distorted', faceIds: [3], colorId: 'main', rotation: 0 },
+    ]
+    const drift = pieceAreaDrift(model, pieces)
+    expect(drift.worstName).toBe('Distorted')
+    expect(drift.worstError).toBeGreaterThan(0.1)
+    expect(drift.unreliableCount).toBe(1)
   })
 
   it('measures mirrored 3D points even when they share UV coordinates', () => {

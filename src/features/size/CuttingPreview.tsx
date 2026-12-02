@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from 'react'
-import { DIRECTION_ARROW, fitYardLayout, YARD_ID_FLIP_DY, YARD_ID_FONT, yardIdLabel, yardLabelTransform, type PrintPiece, type ProductionDocument } from '../print/printLayout'
+import { useEffect, useState } from 'react'
+import { DIRECTION_ARROW, nestYardSheet, YARD_ID_FLIP_DY, YARD_ID_FONT, yardIdLabel, yardLabelTransform, type PrintPiece, type ProductionDocument, type YardSheet } from '../print/printLayout'
 import { YARD_CM, type FabricEstimate } from './sizeMath'
 import { displaySize, fromCentimeters, unitLabel, type SizeUnit } from './sizeUnits'
 
@@ -12,9 +12,18 @@ export function CuttingPreview({ estimate, fabricWidthCm, unit, rounded, project
   onClose: () => void
 }) {
   const baseYards = estimate.yards ?? 1
-  // Fitted sheet: same packer as the forecast row, so both agree.
-  const sheet = useMemo(() => fitYardLayout(project, estimate.colorId, fabricWidthCm, baseYards), [project, estimate.colorId, fabricWidthCm, baseYards])
-  const yardsShown = sheet.yards
+  const [sheet, setSheet] = useState<YardSheet>()
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let active = true
+    setSheet(undefined)
+    setFailed(false)
+    void nestYardSheet(project, estimate.colorId, fabricWidthCm, baseYards)
+      .then((result) => { if (active) setSheet(result) })
+      .catch((error: unknown) => { if (active) { console.error('Cutting layout failed.', error); setFailed(true) } })
+    return () => { active = false }
+  }, [project, estimate.colorId, fabricWidthCm, baseYards])
+  const yardsShown = sheet?.yards ?? baseYards
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKeyDown)
@@ -27,14 +36,14 @@ export function CuttingPreview({ estimate, fabricWidthCm, unit, rounded, project
   // ponytail: LABEL_CM margin holds the yard-arrows, painted backdrop color
   // so no visible gap. Sheet rect keeps the #101614 fabric fill. Yard N list
   // lives in the right gutter (YARD_OUT_CM) so numbers never clip pieces.
-  const totalW = sheet.width + LABEL_CM + YARD_OUT_CM, totalH = sheet.height + LABEL_CM + 0.6
+  const totalW = (sheet?.width ?? fabricWidthCm) + LABEL_CM + YARD_OUT_CM, totalH = (sheet?.height ?? yardsShown * YARD_CM) + LABEL_CM + 0.6
   const yardLabel = unit === 'in' ? '36 inch' : `${displaySize(fromCentimeters(YARD_CM, unit), rounded)} ${unitLabel(unit)}`
-  const boltLabel = `${displaySize(fromCentimeters(sheet.width, unit), rounded)} ${unitLabel(unit)}`
-  const lengthLabel = sheet.yards === 1 ? yardLabel : `${sheet.yards} × ${yardLabel} (${sheet.yards} yards)`
+  const boltLabel = `${displaySize(fromCentimeters(sheet?.width ?? fabricWidthCm, unit), rounded)} ${unitLabel(unit)}`
+  const lengthLabel = yardsShown === 1 ? yardLabel : `${yardsShown} × ${yardLabel} (${yardsShown} yards)`
   return <div className="cutting-layout-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }} style={{ position: 'fixed', inset: 0, zIndex: 120, overflow: 'auto', background: '#0c1110', display: 'grid', placeItems: 'safe center' }}>
     <section className="cutting-layout" role="dialog" aria-modal="true" aria-label={title} style={{ position: 'relative', width: '100%', minHeight: '100%', padding: '36px 12px 12px', background: '#0c1110' }}>
       <button type="button" onClick={onClose} aria-label="Close cutting layout" style={{ position: 'absolute', top: 8, left: 8, padding: '2px 8px', fontSize: 14, lineHeight: 1.4, color: '#9caea8', background: 'transparent', border: '1px solid #40534d', cursor: 'pointer' }}>✕</button>
-      {sheet.placements.length || sheet.unplaced.length ? <>
+      {!sheet ? <p role={failed ? 'alert' : 'status'}>{failed ? 'Could not compute cutting layout.' : 'Computing cutting layout…'}</p> : sheet.placements.length || sheet.unplaced.length ? <>
         <div style={{ maxWidth: '100%', overflow: 'auto', display: 'grid', justifyItems: 'center' }}>
         <svg width={totalW * SCALE} height={totalH * SCALE} role="img" aria-label={`Cutting layout for ${estimate.name}, ${yardsShown} ${yardsShown === 1 ? 'yard' : 'yards'}`} style={{ display: 'block', background: '#0c1110' }}>
           <g transform={`translate(${LABEL_CM * SCALE} ${LABEL_CM * SCALE}) scale(${SCALE})`}>

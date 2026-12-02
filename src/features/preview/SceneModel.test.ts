@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { Box3, BoxGeometry, DoubleSide, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { applyCustomScales, applySceneShading, applySpotVisibility, ScenePlushSpots, sceneUnitInModelUnits } from './SceneModel'
+import { applyCustomScales, applySceneShading, applySpotVisibility, configureSceneLoader, ScenePlushSpots, sceneUnitInModelUnits } from './SceneModel'
 import type { SceneMarker } from './scenePackage'
 import type { ReactElement } from 'react'
 
@@ -179,5 +181,43 @@ describe('applySceneShading', () => {
     applySceneShading(scene)
     expect(spot.material).toBe(floor.material)
     expect(floor.material).not.toBe(authored)
+  })
+})
+
+/**
+ * A real Meshopt-compressed scene GLB: a box exported through three's exporter, then run through
+ * `gltf-transform meshopt`, so every bufferView carries `EXT_meshopt_compression` and the file lists
+ * it as *required*. It cannot be built here — three's exporter writes plain glTF — so it is committed
+ * and read from disk the way `sampleProject.test.ts` reads the shipped OBJ. This is the file three
+ * refuses to parse at all until a decoder is set.
+ */
+const meshoptScene = (() => {
+  const bytes = readFileSync(join(process.cwd(), 'src', 'features', 'preview', 'fixtures', 'meshopt-box.glb'))
+  // Copied into this realm: node's Buffer comes from another one, and GLTFLoader recognises a GLB by
+  // `data instanceof ArrayBuffer`, which is false for an ArrayBuffer from the node realm under jsdom.
+  return new Uint8Array(bytes).buffer
+})()
+
+/** What `useLoader` does with its third argument: the loader is configured, then asked to parse. */
+function parseScene(loader: GLTFLoader): Promise<Object3D> {
+  return new Promise((resolve, reject) => loader.parse(meshoptScene, '', (gltf) => resolve(gltf.scene), reject))
+}
+
+describe('configureSceneLoader', () => {
+  it('loads a scene GLB compressed with EXT_meshopt_compression', async () => {
+    const loader = new GLTFLoader()
+    configureSceneLoader(loader)
+    const scene = await parseScene(loader)
+    // The compressed buffers really decoded: one mesh, the box's 24 vertices.
+    const meshes: Mesh[] = []
+    scene.traverse((node) => { if ((node as Mesh).isMesh) meshes.push(node as Mesh) })
+    expect(meshes).toHaveLength(1)
+    expect(meshes[0].geometry.getAttribute('position').count).toBe(24)
+    // And the authored marker name survives compression, which is what prop sizing matches on.
+    expect(scene.getObjectByName('Boxriverify1')).toBeInstanceOf(Object3D)
+  })
+
+  it('is the difference for that file: without it the same bytes cannot be read', async () => {
+    await expect(parseScene(new GLTFLoader())).rejects.toThrow('setMeshoptDecoder')
   })
 })

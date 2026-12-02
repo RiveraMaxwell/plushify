@@ -12,6 +12,11 @@ export function addFabric(colors: FabricColor[]): FabricColor[] {
   }]
 }
 
+/** Copies a fabric out of another project: same name, colour and fur, fresh id so the copy is independent. */
+export function importFabric(colors: FabricColor[], source: FabricColor): FabricColor[] {
+  return [...colors, { ...source, id: `fabric-${crypto.randomUUID()}` }]
+}
+
 export function removeFabric(colors: FabricColor[], pattern: PatternPiece[], colorId: string) {
   if (colors.length === 1) return { colors, pattern }
   const nextColors = colors.filter((fabric) => fabric.id !== colorId)

@@ -66,7 +66,7 @@ export function PiecesToolInspector({ pieces, openPieceId, previews, flipY = 0, 
         dragTemplate.current = undefined
         if (from !== undefined && from !== piece.id) onMovePiece?.(from, piece.id)
       }}>
-      <div className="piece-row-actions">
+      <div className="piece-menu-head">
         <span className="piece-drag" draggable title="Drag to reorder pieces" aria-hidden="true"
           onClick={(event) => event.stopPropagation()}
           onDragStart={(event) => { dragTemplate.current = piece.id; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(piece.id)) }}
@@ -75,11 +75,9 @@ export function PiecesToolInspector({ pieces, openPieceId, previews, flipY = 0, 
           disabled={rowIndex === 0} onClick={(event) => { event.stopPropagation(); const previous = reps[rowIndex - 1]; if (previous) onMovePiece?.(piece.id, previous.id) }}>↑</button>
         <button type="button" className="piece-move" aria-label={`Move ${piece.name} down`} title="Move down"
           disabled={rowIndex === reps.length - 1} onClick={(event) => { event.stopPropagation(); const next = reps[rowIndex + 1]; if (next) onMovePiece?.(piece.id, next.id) }}>↓</button>
+        <button className="piece-menu-trigger" type="button" aria-expanded={open} aria-controls={panelId} onClick={() => onToggle(piece.id)}><span>{open ? 'v' : piece.name}</span></button>
         <input type="checkbox" className="piece-bulk-check" aria-label={`Select ${piece.name} for bulk edit`}
           checked={bulkSelected.has(piece.id)} onChange={() => setBulkSelected((current) => { const next = new Set(current); if (next.has(piece.id)) next.delete(piece.id); else next.add(piece.id); return next })} />
-      </div>
-      <div className="piece-menu-head">
-        <button className="piece-menu-trigger" type="button" aria-expanded={open} aria-controls={panelId} onClick={() => onToggle(piece.id)}><span>{open ? 'v' : piece.name}</span></button>
         {open && <button type="button" className={piece.includeInPrint !== false ? 'piece-include-toggle active' : 'piece-include-toggle'} aria-pressed={piece.includeInPrint !== false} aria-label={`Include piece ${piece.displayId} in printing`} title="Include in printing" onClick={() => onChangeIncludeInPrint(piece.includeInPrint === false)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><path d="M6 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><rect x="7" y="14" width="10" height="6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
         </button>}

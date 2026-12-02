@@ -1,0 +1,6 @@
+lab tabs: 1
+url       http://localhost:8128/
+ready     true
+runs      
+metric    svg-nest: 3 yards · util 48.2% · 17232 ms · GAP 0.45 cm
+summary   "fixture         agumon.riverify (agumon)\npieces          24\npolygon area    19819.5 cm²\nbounding boxes  29919.3 cm²\nbin             148.0 × 272.3 cm (bolt 150 − 2 × 1 margin)\nseed            35332\n---\nshelf-pack      4 yard(s) · util NaN%\nsvg-nest        3 yard(s) · util 48.2% · 17232 ms\n---\nsheet w"

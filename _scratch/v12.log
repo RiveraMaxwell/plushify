@@ -1,0 +1,21 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/persistence src/features/workbench/tools/CalibrationTool.test.tsx --config vitest.config.ts --reporter=dot
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2msupplies canonical schema-3 subdocuments to the sizing editor
+[22m[39m[forecast] bake 6.4ms (faces=1, pieces=1, fabrics=1)
+
+[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2mforwards editable bolt width to the forecast
+[22m[39m[forecast] bake 0.2ms (faces=1, pieces=1, fabrics=1)
+
+[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2mshows the yard buy count in the forecast row
+[22m[39m[forecast] bake 0.4ms (faces=1, pieces=1, fabrics=1)
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m38 passed[39m[22m[90m (38)[39m
+[2m   Start at [22m 12:28:21
+[2m   Duration [22m 19.88s[2m (transform 3.09s, setup 6.71s, collect 7.97s, tests 889ms, environment 56.85s, prepare 5.66s)[22m
+

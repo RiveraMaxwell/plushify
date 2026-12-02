@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.water-loader {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+
+.logo-r {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  font: 800 27px Arial, sans-serif;
+  color: #7a2800;
+  user-select: none;
+}
+
+.water {
+  position: absolute;
+  left: -50%;
+  bottom: -150%;
+  z-index: 2;
+  width: 200%;
+  height: 200%;
+  border-radius: 42%;
+  background: #ff7a18;
+  box-shadow: inset 0 8px 10px rgba(255, 180, 80, 0.35), inset 0 -10px 15px rgba(150, 45, 0, 0.3);
+  transition: bottom 0.65s cubic-bezier(.4, 0, .2, 1);
+  animation: water-spin 4s linear infinite;
+}
+
+.water::before,
+.water::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.water::before {
+  top: -8px;
+  left: 0;
+  border-radius: 45%;
+  background: rgba(255, 180, 80, 0.45);
+  animation: wave 2s linear infinite;
+}
+
+.water::after {
+  top: 5px;
+  left: 0;
+  border-radius: 48%;
+  background: rgba(190, 55, 0, 0.35);
+  animation: wave-dark 2.8s linear infinite;
+}
+
+@keyframes water-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  50% { transform: rotate(180deg) scaleX(1.08); }
+}
+
+@keyframes wave-dark {
+  0% { transform: rotate(360deg) scaleX(1.05); }
+  50% { transform: rotate(180deg) scaleX(.95); }
+  100% { transform: rotate(0deg) scaleX(1.05); }
+}
+</style>
+</head>
+
+<body>
+<div class="water-loader">
+  <div class="logo-r">R</div>
+  <div class="water" id="water"></div>
+</div>
+
+<script>
+const water = document.getElementById("water");
+const levels = [-200, -150, -50];
+
+let currentLevel = Math.floor(Math.random() * levels.length);
+water.style.bottom = levels[currentLevel] + "%";
+
+setInterval(() => {
+  const nextLevel = Math.floor(Math.random() * (levels.length - 1));
+  currentLevel = nextLevel >= currentLevel ? nextLevel + 1 : nextLevel;
+  water.style.bottom = levels[currentLevel] + "%";
+}, 1000);
+</script>
+</body>
+</html>

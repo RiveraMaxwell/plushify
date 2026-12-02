@@ -1,0 +1,109 @@
+{
+  "format": "riverify-scene",
+  "formatVersion": 3,
+  "exportedAt": "2026-10-15T06:19:19",
+  "blender": "5.1.2",
+  "name": "Scene",
+  "plush": {
+    "name": "default.spot",
+    "position": [
+      0.0,
+      0.912165,
+      -0.0
+    ],
+    "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "customObjects": [
+    {
+      "name": "humandefault.custom",
+      "position": [
+        0.8508,
+        1.012432,
+        -0.191513
+      ],
+      "rotation": [
+        -0.707107,
+        -0.0,
+        -0.0,
+        0.707107
+      ]
+    },
+    {
+      "name": "humandefault2.custom",
+      "position": [
+        -0.724272,
+        1.330523,
+        0.074699
+      ],
+      "rotation": [
+        0.0,
+        -0.361661,
+        0.0,
+        0.93231
+      ]
+    }
+  ],
+  "plushPositions": [
+    {
+      "name": "4.spot",
+      "position": [
+        0.834189,
+        1.171292,
+        -0.424922
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "2.spot",
+      "position": [
+        0.77718,
+        0.423608,
+        1.16832
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "1.spot",
+      "position": [
+        -0.915297,
+        0.423608,
+        0.652039
+      ],
+      "rotation": [
+        -0.007013,
+        0.0128,
+        0.006315,
+        0.999874
+      ]
+    },
+    {
+      "name": "3.spot",
+      "position": [
+        -0.061265,
+        2.213522,
+        -1.429695
+      ],
+      "rotation": [
+        -0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ]
+}

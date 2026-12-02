@@ -1,0 +1,34 @@
+fix(workbench): make F collapse the inspector, and move the HUD onto the viewport
+
+Three defects in one control.
+
+1. F / the HUD button looked like a no-op. Focusing unmounted .editor-info, but
+App.css hides the inspector by collapsing its grid track to 0: with the
+placeholder gone the viewport became the second in-flow child of a three-track
+grid and was auto-placed into that 0-width track, so nothing moved. The section
+now stays mounted and is hidden through info-hidden (visibility: hidden, which
+also drops it from the tab order). Below 850px it becomes display:none, which
+replaces the old `.info-hidden .editor-info { visibility: visible }` escape hatch
+that existed only because the panel-edge handle disappears there.
+F and 1-7 also fired behind the help overlay's full-screen backdrop, so both
+callbacks now dismiss it first.
+
+2. Two controls collapsed the same track. The HUD button and the panel-edge
+.editor-info-toggle acted on the same element with two booleans to keep in sync,
+so the toggle is deleted: viewportFocus is now the single state
+(hidden = viewportFocus || outputOnly) and the panel keeps only its drag resizer.
+
+3. The HUD was fixed to the window's top-right, where it fought .viewport-tools
+and .camera-panel for the same corner and ignored the inspector width entirely.
+It now renders inside .editor-shell through a new `hud` prop and is positioned
+absolutely at the viewport's top-left, left: calc(48px + var(--editor-info-width)
++ 18px). Living inside the shell is what lets it read that element's
+--editor-info-width, so it slides with both the collapse (66px under info-hidden
+and print-view) and the user's panel resize; under 850px it drops below the
+stacked rail. As an absolute element it is not a grid item, so the three columns
+stay untouched.
+
+WorkbenchLayout.test.tsx pins the invariant the bug violated: the shell keeps
+nav | info | viewport while hidden, no second collapse control may return, and
+the HUD must be a descendant of the element carrying --editor-info-width, because
+that is the only reason its positioning resolves at all.

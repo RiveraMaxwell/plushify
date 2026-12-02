@@ -1,0 +1,1 @@
+Document how to enable the fur preview flag (app/.env.local)

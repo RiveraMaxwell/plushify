@@ -1,0 +1,4 @@
+t+1s readings=1 | 
+DONE at t+1s
+summary: fixture         agumon.riverify (agumon) | pieces          24 | polygon area    19819.5 cm² | bounding boxes  29919.3 cm² | bin             148.0 × 180.9 cm (bolt 150 − 2 × 1 margin) | seed            35332 | --- | shelf-pack      4 yard(s) · util NaN% | svg-nest        2 yard(s) · util 72.2% · 4459 ms | --- | sheet width     shelf-pack 442.5px · svg-nest 442.5px (match) | named groups    24 (0 unmapped) | --- | PASS no overlap (0 pairs) | FAIL gap ≥ 0.5 cm (min 0.45) | PASS audit covers every part (24/24) | FAIL inside sheet (10 out of bounds) | PASS single bin (1 bin(s) for 2 yard(s)) | PASS
+metric : svg-nest: 2 yards · util 72.2% · 4459 ms · 10 OUTSIDE

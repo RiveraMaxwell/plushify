@@ -1,0 +1,81 @@
+=== tsc.txt (25 chars)
+TSC-START  
+TSC-EXIT 0  
+
+=== tscb.txt (11 chars)
+
+=== exit 0
+=== vitest.txt (12467 chars)
+res/print/seamMarks.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m src/persistence/projectImport.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m src/features/preview/furNapDirection.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/features/print/clipperOffset.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/features/size/sizeMath.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/features/preview/projectScenes.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m src/geometry/pieceEquivalence.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/geometry/knifeIntegrity.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/features/colors/fabricActions.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/geometry/uvMirror.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/markings/markingActions.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/types/project.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/persistence/documentHistory.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/geometry/seamPath.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/features/preview/snapshotMesh.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/features/preview/previewTransform.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/features/layout/moveList.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/features/size/comparisonLayout.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/types/importDraft.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/features/preview/modelFrame.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/geometry/edgePicking.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/features/layout/filterProjects.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/features/preview/furMaterial.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/geometry/unfold.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/hooks/historyStack.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/features/workbench/useEditorShortcuts.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/features/preparation/importDraftLifecycle.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m src/geometry/objExport.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/size/sizeUnits.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/features/workbench/toolRegistry.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/features/preview/flatShading.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/persistence/duplicateProject.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/features/print/PrintStudio.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m67 passed[39m[22m[90m (67)[39m
+[2m      Tests [22m [1m[32m371 passed[39m[22m[90m (371)[39m
+[2m   Start at [22m 16:07:44
+[2m   Duration [22m 149.96s[2m (transform 17.23s, setup 75.69s, collect 68.20s, tests 25.47s, environment 619.63s, prepare 67.17s)[22m
+
+
+=== vitest2.txt (1003 chars)
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [32m✓[39m src/features/preview/projectScenes.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/features/preview/scenePackage.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m src/persistence/riverifyArchive.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 168[2mms[22m[39m
+ [32m✓[39m src/features/preview/viewportTools.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 597[2mms[22m[39m
+   [33m[2m✓[22m[39m ViewportTool[2m > [22mexposes the wording as an accessible name while showing only the icon [33m 506[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m47 passed[39m[22m[90m (47)[39m
+[2m   Start at [22m 16:05:23
+[2m   Duration [22m 22.77s[2m (transform 4.11s, setup 3.67s, collect 11.79s, tests 872ms, environment 32.52s, prepare 3.36s)[22m
+
+
+=== exit 0
+=== buildlog.txt (526 chars)
+[36mvite v8.1.5 [32mbuilding client environment for production...[36m[39m
+[2K
+transforming...✓ 676 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              2.81 kB │ gzip:   1.23 kB
+dist/assets/geometry.worker-xsxFwtc3.js     14.13 kB
+dist/assets/bed-vRLpI8Hf.zip               221.99 kB
+dist/assets/index-B3Ovjwzg.css              84.41 kB │ gzip:  16.53 kB
+dist/assets/index-C5oYCD2w.js            1,777.04 kB │ gzip: 513.76 kB
+
+[32m✓ built in 2.70s[39m
+
+=== exit 0
+state: done

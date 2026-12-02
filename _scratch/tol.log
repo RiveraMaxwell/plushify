@@ -1,0 +1,9 @@
+file:///d:/source_code/plushify/_scratch/tol-probe.mjs:19
+  return result.exceptionDetails ? 'THREW ' + (result.exceptionDetails.exception?.description || result.exceptionDetails.text) : result.result?.value;
+                ^
+
+TypeError: Cannot read properties of undefined (reading 'exceptionDetails')
+    at evaluate (file:///d:/source_code/plushify/_scratch/tol-probe.mjs:19:17)
+    at async file:///d:/source_code/plushify/_scratch/tol-probe.mjs:29:17
+
+Node.js v24.18.0

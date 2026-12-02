@@ -1,0 +1,130 @@
+### inventory
+- app/src/App.css: 93552 bytes (91.4 KB), 571 lines
+- resolved rule entries (one per selector alternative, after @media expansion): 955
+- @keyframes / @font-face blocks skipped as opaque: 8
+- unique (context, selector) keys: 896
+- duplicate groups, same context AND same selector: 53
+
+- provably DEAD copies (every property re-declared by a later same-selector rule): 0
+  -> deleting these cannot change a single computed style. 0 bytes (0.0 KB), zero QA needed.
+
+- provably DEAD single declarations inside otherwise-live rules: 11  (all dead decls incl. whole-rule copies: 11, 189 bytes)
+  - line 33  ROOT ||| .preview-orbit:after  ->  width:100px
+  - line 33  ROOT ||| .preview-orbit:after  ->  height:100px
+  - line 33  ROOT ||| .preview-orbit:after  ->  border:1px solid #3f5f5a
+  - line 97  ROOT ||| .pattern-legend  ->  border-bottom:1px solid var(--line)
+  - line 98  ROOT ||| .legend-marking  ->  border-radius:50%
+  - line 98  ROOT ||| .legend-selected-marking  ->  background:#72b8aa !important
+  - line 99  ROOT ||| .marking-list img  ->  width:42px
+  - line 99  ROOT ||| .marking-list img  ->  height:42px
+  - line 172  ROOT ||| .page-number  ->  text-anchor:middle
+  - line 172  ROOT ||| .tile-guides text  ->  fill:#333
+  - line 541  ROOT ||| .history-delete  ->  color:#eef3ef
+- duplicate groups whose copies still influence rendering: 53 of 53
+
+| class | groups | dead bytes | merge verdict |
+|---|---|---|---|
+| A identical body, nothing touching those props in between | 0 | 0 | provably inert - delete without QA |
+| B identical body, but other rules with same props sit between | 0 | 0 | NOT inert - order is load-bearing |
+| C0 same selector, disjoint props, no competitor in between | 10 | 1349 | SAFE to concatenate - no value moves, no order change |
+| C1 same selector, disjoint props, competitor(s) in between | 35 | 4600 | risky - concatenation rewrites cascade order |
+| D same selector, different values (real override) | 8 | 1182 | needs your eyes - 11 individual value decisions |
+
+Additionally: 91 selectors appear in MORE THAN ONE cascade context (root + @media etc.).
+Those are legitimate responsive/print overrides, not duplication. Merging them would break narrow-screen or print rendering.
+
+### Z - provably dead copies (delete with a clear conscience, no screenshots needed)
+
+### A - provably inert (zero visual change, no QA needed)
+
+### B - identical but load-bearing in the cascade (DO NOT delete or move)
+
+### C - disjoint properties (merge = move later props up into the earlier rule)
+- [C1 risky] `ROOT ||| .pattern-workspace` x3 - 391b - 264 competitor(s) in between
+- [C1 risky] `ROOT ||| .editor-nav>a:not(.editor-brand)` x3 - 386b - 330 competitor(s) in between
+- [C0 safe] `ROOT ||| .orientation-label` x2 - 252b
+- [C0 safe] `ROOT ||| .pattern-toolbar` x2 - 217b
+- [C1 risky] `ROOT ||| .measurement-card` x3 - 204b - 195 competitor(s) in between
+- [C1 risky] `ROOT ||| .fabric-estimates article` x2 - 191b - 161 competitor(s) in between
+- [C1 risky] `ROOT ||| .editor-info` x3 - 189b - 232 competitor(s) in between
+- [C1 risky] `ROOT ||| .dimension-field label>div` x2 - 173b - 208 competitor(s) in between
+- [C1 risky] `ROOT ||| .print-preview` x3 - 170b - 103 competitor(s) in between
+- [C0 safe] `ROOT ||| .apply-correction` x2 - 167b
+- [C1 risky] `ROOT ||| .reset-correction` x2 - 167b - 1 competitor(s) in between
+- [C1 risky] `ROOT ||| .dimension-inputs input` x2 - 164b - 218 competitor(s) in between
+- [C1 risky] `ROOT ||| .editor-shell:not(.print-view)` x2 - 161b - 11 competitor(s) in between
+- [C1 risky] `ROOT ||| .measurement-card button` x2 - 159b - 166 competitor(s) in between
+- [C1 risky] `ROOT ||| .project-import-actions .primary` x2 - 136b - 4 competitor(s) in between
+- [C1 risky] `ROOT ||| .dimension-field label>span` x2 - 129b - 173 competitor(s) in between
+- [C1 risky] `ROOT ||| .fabric-estimates article>b:after` x2 - 126b - 102 competitor(s) in between
+- [C0 safe] `ROOT ||| .editor-brand .brand-back` x2 - 124b
+- [C1 risky] `ROOT ||| .cover-sheet` x2 - 123b - 134 competitor(s) in between
+- [C1 risky] `ROOT ||| .editor-info-resizer` x2 - 121b - 20 competitor(s) in between
+- [C1 risky] `ROOT ||| .editor-info>.map-workspace` x2 - 119b - 24 competitor(s) in between
+- [C1 risky] `ROOT ||| .step` x2 - 114b - 4 competitor(s) in between
+- [C0 safe] `ROOT ||| .eyebrow` x2 - 114b
+- [C1 risky] `ROOT ||| .viewport-note` x2 - 114b - 20 competitor(s) in between
+- [C1 risky] `ROOT ||| .editor-nav` x2 - 108b - 232 competitor(s) in between
+- [C0 safe] `ROOT ||| .editor-nav>a.active>img` x2 - 107b
+- [C1 risky] `ROOT ||| .pattern-info-content` x2 - 104b - 64 competitor(s) in between
+- [C1 risky] `ROOT ||| .editor-brand` x3 - 103b - 156 competitor(s) in between
+- [C0 safe] `ROOT ||| .print-line-style-trigger:focus-visible` x2 - 99b
+- [C1 risky] `ROOT ||| .seam` x2 - 98b - 71 competitor(s) in between
+- [C0 safe] `ROOT ||| .editor-nav>button.active>img` x2 - 98b
+- [C1 risky] `@media(max-width:850px) ||| .editor-shell:not(.print-view)` x2 - 96b - 21 competitor(s) in between
+- [C1 risky] `@media(max-width:850px) ||| .editor-shell.info-hidden` x2 - 96b - 21 competitor(s) in between
+- [C1 risky] `ROOT ||| .dimension-inputs b` x2 - 94b - 140 competitor(s) in between
+- [C0 safe] `ROOT ||| .water::before` x2 - 90b
+- [C1 risky] `ROOT ||| .water::after` x2 - 90b - 1 competitor(s) in between
+- [C1 risky] `ROOT ||| .pattern-face` x2 - 89b - 78 competitor(s) in between
+- [C0 safe] `ROOT ||| .marking-list>p` x2 - 81b
+- [C1 risky] `ROOT ||| .editor-brand .brand-mark` x2 - 72b - 2 competitor(s) in between
+- [C1 risky] `ROOT ||| .project-import-actions` x2 - 70b - 5 competitor(s) in between
+- [C1 risky] `ROOT ||| .markings-workspace.placing .pattern-face:hover` x2 - 66b - 34 competitor(s) in between
+- [C1 risky] `@media(max-width:850px) ||| .editor-nav>a:not(.editor-brand)` x2 - 53b - 57 competitor(s) in between
+- [C1 risky] `@media(max-width:520px) ||| .dimension-inputs` x2 - 48b - 95 competitor(s) in between
+- [C1 risky] `ROOT ||| .pattern-face.selected` x2 - 41b - 36 competitor(s) in between
+- [C1 risky] `ROOT ||| .seam.selected` x2 - 35b - 24 competitor(s) in between
+
+### D - value conflicts, newest wins today, each line is a real decision
+- `ROOT ||| .preview-orbit:after` x2
+  - width: 100px -> kept 45px
+  - height: 100px -> kept 45px
+  - border: 1px solid #3f5f5a -> kept 0
+- `ROOT ||| .marking-list img` x2
+  - width: 42px -> kept 30px
+  - height: 42px -> kept 30px
+- `ROOT ||| .pattern-legend` x2
+  - border-bottom: 1px solid var(--line) -> kept 0
+- `ROOT ||| .legend-marking` x2
+  - border-radius: 50% -> kept 2px !i
+- `ROOT ||| .legend-selected-marking` x2
+  - background: #72b8aa !i -> kept #e9b44c !i
+- `ROOT ||| .page-number` x2
+  - text-anchor: middle -> kept end
+- `ROOT ||| .tile-guides text` x2
+  - fill: #333 -> kept #b34732
+- `ROOT ||| .history-delete` x2
+  - color: #eef3ef -> kept #ff9a7a
+
+### cross-context repeats (legitimate, keep) - top 20
+- `.editor-shell` in 4: ROOT | @media(max-width:850px) | @media(max-width:1100px) and (min-width:851px) | @media print
+- `.print-studio` in 4: ROOT | @media(max-width:1000px) | @media(max-width:850px) | @media print
+- `.print-sheet` in 4: ROOT | @media(max-width:1000px) | @media(max-width:850px) | @media print
+- `.editor-shell.print-view` in 4: @media(max-width:1000px) | ROOT | @media(max-width:1100px) and (min-width:851px) | @media(max-width:850px)
+- `h1` in 3: ROOT | @media (max-width:800px) | @media (max-width:480px)
+- `.import-studio .import-panel` in 3: ROOT | @media(max-width:900px) | @media(max-width:520px)
+- `.wizard-progress` in 3: ROOT | @media(max-width:900px) | @media(max-width:520px)
+- `.editor-nav` in 3: ROOT | @media(max-width:850px) | @media print
+- `.editor-info` in 3: ROOT | @media(max-width:850px) | @media(max-width:1100px) and (min-width:851px)
+- `.print-controls` in 3: ROOT | @media(max-width:850px) | @media print
+- `.print-preview` in 3: ROOT | @media(max-width:850px) | @media print
+- `.print-preview>header` in 3: ROOT | @media print | @media(max-width:620px)
+- `.print-pages` in 3: ROOT | @media(max-width:850px) | @media print
+- `.editor-shell:not(.print-view)` in 3: ROOT | @media(max-width:850px) | @media(max-width:1100px) and (min-width:851px)
+- `.editor-info-content` in 3: ROOT | @media(max-width:1100px) and (min-width:851px) | @media(max-width:850px)
+- `.editor-info-resizer` in 3: ROOT | @media(max-width:850px) | @media(max-width:1100px) and (min-width:851px)
+- `.editor-shell.info-hidden` in 3: @media(max-width:850px) | ROOT | @media(max-width:1100px) and (min-width:851px)
+- `.print-pages.pattern-pages .print-sheet` in 3: ROOT | @media(max-width:850px) | @media print
+- `.preview-calibration` in 3: ROOT | @media(max-width:850px) | @media print
+- `.water` in 2: ROOT | @media (prefers-reduced-motion:reduce)

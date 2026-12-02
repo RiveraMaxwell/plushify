@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 
 const GROUPS: Array<{ title: string; rows: Array<[string, string]> }> = [
   { title: 'Workspace', rows: [['1 – 7', 'Switch tool (Document, Cutter, Pattern, Color, Marking, Size, Print)']] },
-  { title: 'Viewport', rows: [['F', 'Focus the 3D view (hide the inspector)']] },
+  { title: 'Viewport', rows: [['F', 'Hide or show the inspector, focusing the 3D view']] },
   { title: 'History', rows: [['Ctrl/Cmd + Z', 'Undo'], ['Ctrl/Cmd + Shift + Z or Ctrl + Y', 'Redo']] },
   { title: 'Cutting', rows: [['Esc', 'Cancel the current cut path or knife gesture']] },
 ]

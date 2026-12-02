@@ -1,0 +1,5 @@
+npm notice run app@0.0.0 npx
+npm notice run tsc --noEmit --ignoreConfig --strict --skipLibCheck ../_scratch/probe.ts
+../_scratch/probe.ts(1,19): error TS1127: Invalid character.
+../_scratch/probe.ts(1,20): error TS1134: Variable declaration expected.
+../_scratch/probe.ts(1,28): error TS1002: Unterminated string literal.

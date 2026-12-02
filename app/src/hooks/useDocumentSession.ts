@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { getProject, saveProject } from '../persistence/database'
 import { captureSnapshot } from '../persistence/documentHistory'
-import type { CoordinateFrame, DecorationAsset, DecorationElement, FabricColor, PatternPiece, ProductionProfile, ProjectModel, StudioDocument } from '../types/project'
+import type { CoordinateFrame, DecorationAsset, DecorationElement, FabricColor, PatternPiece, ProductionProfile, ProjectModel, ProjectScene, StudioDocument } from '../types/project'
 import { pushHistory } from './historyStack'
 
 export type DocumentCommand =
@@ -17,6 +17,7 @@ export type DocumentCommand =
   | { type: 'set-preview-orientation'; previewOrientation: { up: CoordinateFrame['up']; front: CoordinateFrame['front'] } }
   | { type: 'set-production-profile'; profile: ProductionProfile }
   | { type: 'set-thumbnail'; thumbnail: string }
+  | { type: 'replace-scenes'; scenes: ProjectScene[]; sceneId: string | null }
 
 export function executeDocumentCommand(current: StudioDocument, command: DocumentCommand): StudioDocument {
   if (command.type === 'rename-document') return { ...current, name: command.name }
@@ -33,6 +34,7 @@ export function executeDocumentCommand(current: StudioDocument, command: Documen
   if (command.type === 'set-coordinate-frame') return { ...current, sourceMesh: { ...current.sourceMesh, coordinateFrame: command.coordinateFrame } }
   if (command.type === 'set-preview-orientation') return { ...current, sourceMesh: { ...current.sourceMesh, previewOrientation: command.previewOrientation } }
   if (command.type === 'set-thumbnail') return { ...current, thumbnail: command.thumbnail }
+  if (command.type === 'replace-scenes') return { ...current, scenes: command.scenes, sceneId: command.sceneId }
   return { ...current, productionProfile: command.profile }
 }
 

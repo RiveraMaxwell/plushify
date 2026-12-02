@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { isPatternTemplate, type DecorationAsset, type StoredStudioDocument, type StudioDocument } from '../types/project'
+import { isPatternTemplate, type DecorationAsset, type ProjectScene, type StoredStudioDocument, type StudioDocument } from '../types/project'
+import { scenePackageBytes, scenePackageDataUrl } from '../features/preview/projectScenes'
 import { migrateDocument, toStoredDocument } from './migrateDocument'
 import { MAX_PROJECT_FILE_BYTES, parseProjectFile, type ImportedProject } from './projectImport'
 
@@ -17,17 +18,30 @@ interface ArchiveAsset {
   height: number
 }
 
+interface ArchiveScene {
+  id: string
+  name: string
+  path: string
+  createdAt: string
+}
+
 interface ArchiveManifest {
   format: 'riverify-archive'
-  formatVersion: 4
+  formatVersion: 5
   generator: { name: 'Riverify'; version: string }
   exportedAt: string
   files: Record<string, string>
   checksums: Record<string, string>
   assets: ArchiveAsset[]
+  /** Project scenes, one zip entry each — the same scene package the Blender add-on writes. */
+  scenes?: ArchiveScene[]
 }
 
 interface Version3ArchiveManifest extends Omit<ArchiveManifest, 'formatVersion'> { formatVersion: 3 }
+/** Version 4 predates scenes: it has neither a `scenes` array nor the zip entries to fill one. */
+interface Version4ArchiveManifest extends Omit<ArchiveManifest, 'formatVersion' | 'scenes'> { formatVersion: 4, scenes?: never }
+/** The manifest shapes that share the current document layout: 5 carries scenes, 4 predates them. */
+type Schema3ArchiveManifest = ArchiveManifest | Version4ArchiveManifest
 interface LegacyArchiveManifest extends Omit<ArchiveManifest, 'formatVersion' | 'checksums'> { formatVersion: 2 }
 
 export interface ArchiveSummary {
@@ -50,12 +64,19 @@ export async function createProjectArchive(project: StudioDocument, appVersion =
   const files: Record<string, Uint8Array> = {}
   const current = migrateDocument(project)
   const assets = current.decorationLayer.assets.map((asset) => archiveAsset(asset, files))
+  const scenes = (current.scenes ?? []).map((scene) => archiveScene(scene, files))
   const document = toStoredDocument(current)
   const paths = { document: 'document/schema-3.json' }
-  files[paths.document] = jsonBytes({ ...document, decorationLayer: { ...document.decorationLayer, assets: document.decorationLayer.assets.map(({ image: _image, ...asset }) => asset) } })
+  // Both the artwork and the scene packages leave the document as real zip entries: the JSON keeps
+  // the rows and the manifest carries the paths, exactly as it does for a marking image.
+  files[paths.document] = jsonBytes({
+    ...document,
+    decorationLayer: { ...document.decorationLayer, assets: document.decorationLayer.assets.map(({ image: _image, ...asset }) => asset) },
+    scenes: (document.scenes ?? []).map(({ package: _package, ...scene }) => scene),
+  })
   const checksums: Record<string, string> = {}
   for (const [path, bytes] of Object.entries(files)) checksums[path] = await sha256(bytes)
-  const manifest: ArchiveManifest = { format: 'riverify-archive', formatVersion: 4, generator: { name: 'Riverify', version: appVersion }, exportedAt: new Date().toISOString(), files: paths, checksums, assets }
+  const manifest: ArchiveManifest = { format: 'riverify-archive', formatVersion: 5, generator: { name: 'Riverify', version: appVersion }, exportedAt: new Date().toISOString(), files: paths, checksums, assets, scenes }
   files['manifest.json'] = jsonBytes(manifest)
   return zipSync(files, { level: 6 })
 }
@@ -90,20 +111,30 @@ async function parseLegacyArchive(bytes: Uint8Array, password?: string): Promise
 async function parseCurrentArchive(bytes: Uint8Array): Promise<ImportedProject> {
   let files: Record<string, Uint8Array>
   try { files = unzipSync(bytes) } catch { throw new Error('This Riverify archive is not valid ZIP data.') }
-  const manifest = readJson<ArchiveManifest | Version3ArchiveManifest>(files, 'manifest.json')
-  if (manifest.format !== 'riverify-archive' || (manifest.formatVersion !== 3 && manifest.formatVersion !== 4)) throw new Error(`Unsupported Riverify archive version: ${String(manifest.formatVersion)}.`)
+  const manifest = readJson<Schema3ArchiveManifest | Version3ArchiveManifest>(files, 'manifest.json')
+  if (manifest.format !== 'riverify-archive' || (manifest.formatVersion !== 3 && manifest.formatVersion !== 4 && manifest.formatVersion !== 5)) throw new Error(`Unsupported Riverify archive version: ${String(manifest.formatVersion)}.`)
   for (const [path, expected] of Object.entries(manifest.checksums)) {
     const actual = await sha256(requiredFile(files, path))
     if (actual !== expected) throw new Error(`Archive entry ${path} failed its integrity check.`)
   }
-  return manifest.formatVersion === 4 ? restoreSchema3Project(files, manifest) : restoreProject(files, manifest)
+  return manifest.formatVersion === 3 ? restoreProject(files, manifest) : restoreSchema3Project(files, manifest)
 }
 
-function restoreSchema3Project(files: Record<string, Uint8Array>, manifest: ArchiveManifest): ImportedProject {
+function restoreSchema3Project(files: Record<string, Uint8Array>, manifest: Schema3ArchiveManifest): ImportedProject {
   const document = readJson<StoredStudioDocument>(files, manifest.files.document)
   const assets = manifest.assets.map((asset) => restoreAsset(asset, files))
+  const scenes = restoreScenes(document, manifest, files)
   const now = new Date().toISOString()
-  return { project: migrateDocument({ ...document, id: crypto.randomUUID(), createdAt: now, updatedAt: now, decorationLayer: { ...document.decorationLayer, assets } }), source: 'riverify', warnings: [], details: { container: 'archive', formatVersion: manifest.formatVersion, schemaVersion: document.schemaVersion, generatorVersion: manifest.generator.version } }
+  return { project: migrateDocument({ ...document, id: crypto.randomUUID(), createdAt: now, updatedAt: now, scenes, decorationLayer: { ...document.decorationLayer, assets } }), source: 'riverify', warnings: [], details: { container: 'archive', formatVersion: manifest.formatVersion, schemaVersion: document.schemaVersion, generatorVersion: manifest.generator.version } }
+}
+
+/** Re-attaches the packages to the rows the document JSON kept, in the document's own order. */
+function restoreScenes(document: StoredStudioDocument, manifest: Schema3ArchiveManifest, files: Record<string, Uint8Array>): ProjectScene[] {
+  return (document.scenes ?? []).map((scene) => {
+    const archived = (manifest.scenes ?? []).find((candidate) => candidate.id === scene.id)
+    if (!archived) throw new Error(`The archive is missing the package for scene "${scene.name}".`)
+    return { id: scene.id, name: scene.name, createdAt: scene.createdAt, package: scenePackageDataUrl(requiredFile(files, archived.path)) }
+  })
 }
 
 function restoreProject(files: Record<string, Uint8Array>, manifest: Version3ArchiveManifest | LegacyArchiveManifest): ImportedProject {
@@ -117,6 +148,15 @@ function restoreProject(files: Record<string, Uint8Array>, manifest: Version3Arc
   }
   const imported = parseProjectFile(JSON.stringify(project))
   return { ...imported, source: 'riverify', warnings: [], details: { container: 'archive', formatVersion: manifest.formatVersion, schemaVersion: Number(metadata.schemaVersion) || 1, generatorVersion: manifest.generator.version } }
+}
+
+function archiveScene(scene: ProjectScene, files: Record<string, Uint8Array>): ArchiveScene {
+  const bytes = scenePackageBytes(scene.package)
+  if (!bytes) throw new Error(`The scene "${scene.name}" is not a readable scene package.`)
+  const safeId = scene.id.replace(/[^a-z0-9_-]/gi, '_') || 'scene'
+  const path = `scenes/${safeId}.zip`
+  files[path] = bytes
+  return { id: scene.id, name: scene.name, path, createdAt: scene.createdAt }
 }
 
 function archiveAsset(asset: DecorationAsset, files: Record<string, Uint8Array>): ArchiveAsset {

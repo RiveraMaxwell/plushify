@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createProject, type PatternPiece, type ProjectModel } from '../types/project'
+import { createProjectScene } from '../features/preview/projectScenes'
 import { toStoredDocument } from './migrateDocument'
 import { normalizeMarkingData, normalizeProject } from './normalizeProject'
 
@@ -58,6 +59,12 @@ describe('normalizeProject schema-3 documents', () => {
     expect(normalizeProject({ ...project, productionProfile: { allowanceMm: -2, paper: 'A4' } }).productionProfile.allowanceMm).toBe(6)
   })
 
+  it('defaults fabric width to 150cm and preserves valid values', () => {
+    expect(normalizeProject(project).productionProfile.fabricWidthCm).toBe(150)
+    expect(normalizeProject({ ...project, productionProfile: { allowanceMm: 6, paper: 'A4', fabricWidthCm: 110 } }).productionProfile.fabricWidthCm).toBe(110)
+    expect(normalizeProject({ ...project, productionProfile: { allowanceMm: 6, paper: 'A4', fabricWidthCm: -5 } }).productionProfile.fabricWidthCm).toBe(150)
+  })
+
   it('preserves a valid display orientation and discards malformed values', () => {
     const previewOrientation = { up: [0, 0, 1] as [number, number, number], front: [0, -1, 0] as [number, number, number] }
     expect(normalizeProject({ ...project, sourceMesh: { ...project.sourceMesh, previewOrientation } }).sourceMesh.previewOrientation).toEqual(previewOrientation)
@@ -112,6 +119,40 @@ describe('normalizeProject schema-3 documents', () => {
   })
 
   it('preserves valid fur settings and clamps bad values', () => {
+
+describe('project scene normalization', () => {
+  const project = createProject('Scenes', model, pattern)
+  const scene = createProjectScene('Studio shelf', new Uint8Array([1, 2, 3]))
+
+  it('keeps scene packages and the active pointer', () => {
+    const normalized = normalizeProject({ ...project, scenes: [scene], sceneId: scene.id })
+    expect(normalized.scenes).toEqual([scene])
+    expect(normalized.sceneId).toBe(scene.id)
+  })
+
+  it('falls back to the first scene when the pointer is missing or stale', () => {
+    // A project saved before scenes existed has no pointer; a hand-edited one can point at a scene
+    // that is not there. Both open on a scene the project does have, rather than on nothing.
+    expect(normalizeProject({ ...project, scenes: [scene] }).sceneId).toBe(scene.id)
+    expect(normalizeProject({ ...project, scenes: [scene], sceneId: 'gone' }).sceneId).toBe(scene.id)
+  })
+
+  it('keeps an explicit "none" pointer while the packages stay in the project', () => {
+    const normalized = normalizeProject({ ...project, scenes: [scene], sceneId: null })
+    expect(normalized.sceneId).toBeNull()
+    expect(normalized.scenes).toEqual([scene])
+  })
+
+  it('drops rows that are not readable scene packages', () => {
+    const rows = [scene, { id: 'bad', name: 'Bad', createdAt: 'now', package: 'data:image/png;base64,cG5n' }, { id: 'incomplete', name: 'Incomplete' }]
+    const normalized = normalizeProject({ ...project, scenes: rows } as unknown as typeof project)
+    expect(normalized.scenes).toEqual([scene])
+    expect(normalized.sceneId).toBe(scene.id)
+    // An empty list is still a list: a project with no scene reports "none" rather than undefined.
+    expect(normalizeProject(project)).toMatchObject({ scenes: [], sceneId: null })
+  })
+})
+
     const stored = { ...project, materialPlan: { fabrics: [{ ...project.materialPlan.fabrics[0], fur: { pileLengthCm: 1.2, density: 80, structure: 3, bendDeg: -10 } }], symmetricAssignment: true } }
     expect(normalizeProject(stored).materialPlan.fabrics[0].fur).toEqual({ pileLengthCm: 1.2, density: 80, structure: 2, bendDeg: 0 })
   })

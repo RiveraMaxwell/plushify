@@ -1,0 +1,21 @@
+// Scratch: report readiness of every lab tab (multi-tab confusion watchdog).
+const list = await (await fetch('http://127.0.0.1:9223/json/list')).json();
+const tabs = list.filter((t) => t.type === 'page' && t.url.includes('localhost:8128'));
+console.log('lab tabs:', tabs.length);
+for (const tab of tabs.slice(1)) await fetch(`http://127.0.0.1:9223/json/close/${tab.id}`);
+const target = tabs[0];
+if (!target) throw new Error('no lab tab open');
+const socket = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => socket.addEventListener('open', r));
+let id = 0;
+const pending = new Map();
+socket.addEventListener('message', ({ data }) => { const m = JSON.parse(data); if (pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } });
+const send = (method, params) => new Promise((res) => { const i = ++id; pending.set(i, res); socket.send(JSON.stringify({ id: i, method, params })); });
+const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value;
+await send('Runtime.enable');
+console.log('url      ', target.url);
+console.log('ready    ', await evaluate('window.__labReady'));
+console.log('runs     ', await evaluate('document.getElementById("progress").textContent'));
+console.log('metric   ', await evaluate('document.getElementById("nest-metric").textContent'));
+console.log('summary  ', JSON.stringify(await evaluate('document.getElementById("summary").textContent.slice(0, 300)')));
+socket.close();

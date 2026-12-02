@@ -1,0 +1,7 @@
+feat: anchor labels on print's inscribed circle; rotate to piece's dominant axis
+
+- reuse printLayout's largestInscribedCircle as the baked-label anchor (same
+  positioning as print-piece-label), with the bbox grid kept as fallback
+- rotation candidates 0/90/180/270 plus the piece's dominant-axis angle (PCA)
+- fix clipper Cast_Int64 32-bit overflow that hung clipper (and the print
+  tests) under jsdom/Chrome UA; force the safe floor/ceil cast

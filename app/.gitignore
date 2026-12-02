@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Scratch output from local debug sessions (see docs/superpowers/plans/2026-09-09-app-cleanup.md).
+# Deliberately narrow: a blanket *.txt/*.obj rule would also hide real assets such as
+# public/samples/sample-plush.obj, which the app fetches at runtime.
+hud-*
+tsc-hud.txt

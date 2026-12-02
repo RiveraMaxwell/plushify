@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ProcessedObj } from '../../geometry/obj'
 import { getImportDraft, saveImportDraft, saveProject } from '../../persistence/database'
 import type { ImportDraft, ProjectModel } from '../../types/project'
@@ -12,7 +12,7 @@ import { analyzeImportDraft, beginImportDraft, convertImportDraft, reviseImportD
 import { SAMPLE_OBJ_URL, SAMPLE_OBJ_FILE_NAME, sampleProjectName } from './sampleProject'
 
 interface PreparationWorkspaceProps {
-  PreviewComponent: ComponentType<{ model?: ProjectModel; hint?: string; hideCameraPanel?: boolean; orientationGuide?: boolean; standRotation?: [number, number, number, number] }>
+  PreviewComponent: ComponentType<{ model?: ProjectModel; hideCameraPanel?: boolean; standRotation?: [number, number, number, number] }>
 }
 
 const lifecyclePorts: ImportDraftLifecyclePorts = { analyze: processModel, saveDraft: saveImportDraft, saveProject }
@@ -112,21 +112,12 @@ export function PreparationWorkspace({ PreviewComponent }: PreparationWorkspaceP
   if (loadingDraft) return <LoadingScreen />
   return (
     <main className="app-shell import-shell">
-      <Header hideActions />
+      <Header hideActions backLabel="Back to dashboard" />
       <section className="workspace compact">
-        <Link className="back" to="/">Back to projects</Link>
-        <div className="import-heading">
-          <div>
-            <span className="eyebrow">Preparation workspace</span>
-            <h1>Prepare in your own order.</h1>
-            <p>The local draft exists before analysis and every choice can be revisited.</p>
-          </div>
-          {draft && <small>{draft.status.replace('-', ' ')}</small>}
-        </div>
         {processing ? (
           <div className="studio-card import-studio"><LoadingScreen /></div>
         ) : (
-          <div className={`studio-card import-studio${result?.model ? '' : ' without-preview'}`}>
+          <div className={`studio-card import-studio${result?.model ? ' has-review' : ' without-preview'}`}>
             <PreparationPanel
               draft={draft}
               result={result}
@@ -136,14 +127,9 @@ export function PreparationWorkspace({ PreviewComponent }: PreparationWorkspaceP
               onChange={(changes) => void updateDraft(changes)}
               onCreate={() => void create()}
               onRetry={() => void retry()}
-            />
-            {result?.model && <PreviewComponent
-              model={result.model}
-              hint={draft?.activeTool === 'coordinate-frame' ? 'Use an orientation button to rotate the plushie, then drag the preview to check it from every side.' : undefined}
-              hideCameraPanel
-              orientationGuide={draft?.activeTool === 'coordinate-frame'}
+              PreviewComponent={PreviewComponent}
               standRotation={standRotation}
-            />}
+            />
           </div>
         )}
       </section>

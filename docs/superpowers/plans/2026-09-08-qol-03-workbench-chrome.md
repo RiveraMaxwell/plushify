@@ -149,7 +149,7 @@ git commit -m "feat: map workspace keys to tool/focus/help actions"
 
 **Interfaces:**
 - Consumes: unchanged `WorkspaceToolDescriptor`/`WorkspaceToolId`/`WORKSPACE_TOOLS`.
-- Produces: same props as today **plus** optional `panelHidden?: boolean`, `onTogglePanel?: () => void`, `viewportFocus?: boolean`. When `viewportFocus` is true the inspector section AND its collapse toggle are not rendered and the shell gets `info-hidden`; when `panelHidden`/`onTogglePanel` are omitted the component keeps its current internal state behavior (backward compatible).
+- Produces: same props as today **plus** optional `viewportFocus?: boolean` and `hud?: ReactNode`. When `viewportFocus` is true the shell gets `info-hidden` and the inspector `section` *stays mounted*, because App.css hides it by collapsing the middle grid track and an absent placeholder would move the viewport into that 0-width track. `hud` renders inside the shell so it can be positioned against the viewport corner using the shell's own `--editor-info-width`. (Task 2 originally also added `panelHidden`/`onTogglePanel` and a `viewport-focus` class; both were removed again the next day — see the implementation note under Task 4.)
 
 - [ ] **Step 1: Replace the file**
 
@@ -196,14 +196,15 @@ export function WorkbenchLayout({ activeTool, onChooseTool, inspector, viewport,
 
   const style = { '--editor-info-width': `${panelWidth}px` } as CSSProperties
   return <main className={`${outputOnly ? 'editor-shell print-view' : 'editor-shell'}${hidden && !outputOnly ? ' info-hidden' : ''}`} style={style}>
-    <aside className="editor-nav" aria-label="Workspace tools"><Link className="brand editor-brand" to="/" aria-label="Back to projects"><span className="brand-mark"><span className="brand-logo">R</span><span className="brand-back" aria-hidden="true">←</span></span><span className="brand-tooltip">Back to projects</span></Link>{WORKSPACE_TOOLS.map((tool) => <button className={activeTool.id === tool.id ? 'active' : ''} key={tool.id} type="button" aria-label={tool.railLabel} title={tool.railLabel} onClick={() => onChooseTool(tool.id)}><img src={tool.icon} alt="" /><span className="nav-tooltip">{tool.railLabel}</span></button>)}</aside>
-    {!outputOnly && !viewportFocus && <><section className="editor-info">{inspector}<div className="editor-info-resizer" role="separator" aria-label="Resize inspector panel" aria-orientation="vertical" onPointerDown={resizePanel} /></section><button className="editor-info-toggle" type="button" aria-label={panelHidden ? 'Show inspector panel' : 'Hide inspector panel'} aria-expanded={!panelHidden} onClick={togglePanel}><span>{panelHidden ? '>' : '<'}</span></button></>}
+    <aside className="editor-nav" aria-label="Workspace tools"><Link className="brand editor-brand" to="/" aria-label="Back to projects"><span className="brand-mark"><span className="brand-logo">R</span><span className="brand-back" aria-hidden="true">←</span></span><span className="brand-tooltip">Back to projects</span></Link>{WORKSPACE_TOOLS.map((tool) => <button className={activeTool.id === tool.id ? 'active' : ''} key={tool.id} type="button" aria-label={tool.railLabel} title={tool.railLabel} onClick={() => onChooseTool(tool.id)}><img src={tool.icon} alt="" /></button>)}</aside>
+    {!outputOnly && <section className="editor-info">{inspector}<div className="editor-info-resizer" role="separator" aria-label="Resize inspector panel" aria-orientation="vertical" onPointerDown={resizePanel} /></section>}
     {viewport}
+    {hud}
   </main>
 }
 ```
 
-Notes: the collapse toggle button now reflects the **controlled** `panelHidden` (not `viewportFocus`), so when focus mode is exited via the Editor the button state is correct. `aria-expanded` continues to reflect the user collapse preference.
+Notes (corrected 2026-09-09 to the shipped shape): there is no toggle button. `{hud}` is the Editor's overlay, kept inside the shell purely so App.css can position it with the shell's `--editor-info-width`, and the inspector `section` is never unmounted while collapsed — App.css zeroes the middle track, so an absent placeholder would drop the viewport into that 0-width column. `hidden = viewportFocus || outputOnly` is the single source of truth, and the panel exposes only its drag resizer.
 
 - [ ] **Step 2: Verify existing behavior unchanged (no Editor changes yet)**
 
@@ -337,16 +338,23 @@ At the return JSX (line 793) change the `<WorkbenchLayout … />` element to:
 ```
 
 Behavior:
-- The collapse toggle button in the panel collapses/expands the inspector (`panelCollapsed`); when it is clicked during focus mode it first exits focus mode (the inspector is hidden by `viewportFocus`, not by the toggle).
-- <kbd>F</kbd> / the HUD ⛶ button toggle `viewportFocused` on top of the user's collapse preference, so exiting focus returns the panel to exactly the user's prior state.
-- The `editor-hud` (Plan 02/03 buttons) stays visible during focus so the user can always exit.
+- <kbd>F</kbd> and the HUD ⛶ button are the one and only way to collapse the inspector; both call `setViewportFocused`, and the panel itself exposes only its drag resizer.
+- The `editor-hud` stays visible during focus so the user can always exit, and its label reads "Hide inspector (F)" / "Show inspector (F)".
+- Fixed and simplified 2026-09-09, after this task shipped: focus did nothing at all, and once it was made to work it became obvious that the HUD ⛶ button and the panel-edge `editor-info-toggle` collapsed the same grid track — two controls, two states, one outcome.
+  - Unmounting `.editor-info` for focus mode left two in-flow children for a **three**-track grid, so the viewport was auto-placed into the `0`-width middle track. The section now stays mounted and is hidden by `info-hidden` (`visibility: hidden`, which also removes it from tab order).
+  - The duplicate control was removed in favour of the HUD button + <kbd>F</kbd>: `panelHidden`/`onTogglePanel` props, `panelCollapsed`/`internalHidden` state, the toggle element and its six width-dependent `left: calc(...)` rules are gone, leaving one boolean. The panel keeps only its drag resizer.
+  - The edge handle could not survive on its own anyway: below 850px it is `display:none`, which is why App.css used to force `.info-hidden .editor-info { visibility: visible }` there — a hidden stacked panel with no visible handle is a dead end. That exception is replaced by `.info-hidden .editor-info { display: none }`, safe because the HUD button is always on screen.
+  - With the help overlay open, `F`/`1–7` fired behind a full-screen backdrop, so both callbacks dismiss `helpOpen` first.
+  - `WorkbenchLayout.test.tsx` pins the invariant: the viewport stays the third in-flow child while hidden, and no second collapse control comes back.
 
 - [ ] **Step 4: Add focus + help buttons to the HUD**
+
+The `editor-hud` is passed to `WorkbenchLayout` as its `hud` prop and rendered inside the shell, positioned `absolute` against the viewport's **top-left** corner (`calc(48px + var(--editor-info-width) + 18px)`), mirroring how `.editor-info-resizer` tracks the panel edge; `left` transitions with the collapse and drops to `66px` under `info-hidden`. It is not on the right because that corner already holds `.viewport-tools` and `.camera-panel`, nor `fixed` to the window because the rail is 48px wide and the panel would be covered. Being absolute, it is not a grid item, so the three columns are untouched.
 
 Extend the `editor-hud` block from Plan 02 Task 4 Step 2 to include, before the undo button:
 
 ```tsx
-<button className="hud-button" type="button" aria-label={viewportFocused ? 'Exit focus view (F)' : 'Focus viewport (F)'} title={viewportFocused ? 'Exit focus view (F)' : 'Focus viewport (F)'} aria-pressed={viewportFocused} onClick={() => setViewportFocused((value) => !value)}>⛶</button>
+<button className="hud-button" type="button" aria-label={viewportFocused ? 'Show inspector (F)' : 'Hide inspector (F)'} title={viewportFocused ? 'Show inspector (F)' : 'Hide inspector (F)'} aria-pressed={viewportFocused} onClick={() => setViewportFocused((value) => !value)}>⛶</button>
 <button className="hud-button" type="button" aria-label="Keyboard shortcuts (? or /)" title="Keyboard shortcuts (? or /)" onClick={() => setHelpOpen(true)}>?</button>
 ```
 
@@ -365,7 +373,7 @@ Expected: green.
 
 Manual:
 1. In any tool press <kbd>3</kbd> → switches to Pattern; <kbd>1</kbd> → Showcase; <kbd>7</kbd> → Print. Pressing <kbd>8</kbd>/<kbd>9</kbd> does nothing.
-2. Press <kbd>F</kbd> in Pattern → inspector disappears, viewport expands; press again → inspector returns exactly as it was. While focused, the inspector collapse toggle is absent but the HUD ⛶ button toggles out. Pressing the rail button while focused switches tool and stays focused.
+2. Press <kbd>F</kbd> in Pattern → inspector hides, viewport expands; press again → inspector returns. The HUD ⛶ button, now pinned to the viewport's top-left, does the same and stays visible while focused so you can always toggle back. Pressing a rail button while focused switches tool and stays focused.
 3. Press <kbd>?</kbd> (or <kbd>/</kbd>, or click the HUD `?`) → overlay lists 1–7 / F / undo / Esc. Close with Escape, backdrop click, ×, or toggle key.
 4. While editing a piece name in the Pattern inspector, pressing <kbd>F</kbd>/<kbd>1</kbd>/<kbd>?</kbd> types normally (no shortcut fires).
 5. In Cutter with a path started, <kbd>Esc</kbd> still cancels the gesture (shortcuts don't consume Escape) and <kbd>F</kbd> still focuses.

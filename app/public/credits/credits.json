@@ -3,7 +3,7 @@
   "title": "Credits",
   "sections": [
     {
-      "image": "/credits/human.png",
+      "image": "/credits/poly.pizza_u_madtrollstudio.png",
       "heading": "3D Human Model",
       "text": "<strong>Character Base</strong> by <a href=\"https://poly.pizza/m/qbDLeTtb8K\" target=\"_blank\" rel=\"noopener noreferrer\">madtrollstudio</a>",
       "links": [
@@ -15,6 +15,11 @@
       "image": "/credits/riverify.png",
       "heading": "Riverify",
       "text": "A browser-based pattern studio for creating plush toys and soft sculptures."
+    },
+    {
+      "image": "/credits/sketchfab.com_Legeaf.png",
+      "heading": "Bedroom scene",
+      "text": "Low Poly Bedroom."
     }
   ]
 }

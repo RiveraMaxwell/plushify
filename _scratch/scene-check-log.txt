@@ -1,0 +1,10 @@
+npm notice run app@0.0.0 npx
+npm notice run tsc --noEmit -p tsconfig.app.json
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts src/features/preview/SceneModel.test.ts src/features/preview/viewportTools.test.tsx --reporter=dot
+[90mstderr[2m | src/features/preview/SceneModel.test.ts
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/preview/viewportTools.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+

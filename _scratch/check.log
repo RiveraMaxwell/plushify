@@ -1,0 +1,38 @@
+ok   polyArea unit square
+ok   bbox known rect
+ok   fixture has pieces
+ok   fixture polygons valid
+ok   yard layout drains (all placed)
+ok   yard placements non-overlapping
+ok   yard placements inside sheet
+ok   full pattern non-overlapping
+ok   nameNestSvg maps source ids to names
+ok   nameNestSvg falls back to order when id is gone
+ok   nameNestSvg names the bin
+ok   nameNestSvg skips the bin group (rect, no path)
+ok   nameNestSvg tolerates no bin
+ok   mulberry32 is deterministic per seed
+ok   mulberry32 stays in [0,1)
+ok   seedFrom is stable and name-sensitive
+ok   parseTransform reads translate + rotate
+ok   placedPolygon applies rotate-then-translate
+ok   pointInPolygon basic
+ok   polygonsOverlap detects crossing and containment only
+ok   auditLayout: exact gap flagged, and overlap caught
+ok   main.mjs keeps every helper at module scope
+ok   reading row matches its own column list
+ok   NEST_CONFIG requests enough spacing to absorb contour erosion
+ok   the gap audit uses FULL_PATTERN_GAP_CM, not the compensated spacing
+ok   main.mjs evaluates in a stubbed browser without throwing
+ok   real fixtures exist (run export-fixtures.mjs)
+ok   fixture agumon.json parses to real contours
+ok   fixture agumon.json baseline is internally consistent
+ok   fixture miltank.json parses to real contours
+ok   fixture miltank.json baseline is internally consistent
+ok   fixture umbreon.json parses to real contours
+ok   fixture umbreon.json baseline is internally consistent
+
+fixture: 32 pieces, polyArea=7861.3 cm², boxArea=12320.4 cm²
+bolt 45cm: 1 yard=4114.8 cm² → shelf-pack 5 yard(s), box util 59.9%
+
+all checks passed

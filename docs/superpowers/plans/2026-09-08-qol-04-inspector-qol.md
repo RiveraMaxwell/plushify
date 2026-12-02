@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make each tool's inspector explain itself, let users reorder pieces and fabrics by dragging, and apply small bulk edits to pieces.
+**Goal:** (Plan 04 superseded: tool help removed.) Make each tool's inspector explain itself, let users reorder pieces and fabrics by dragging, and apply small bulk edits to pieces.
 
-**Architecture:** (1) A data-driven `ToolHelp` collapsible is inserted above the `InspectorHost` in the Editor so every tool gets one line of "what this step does". (2) Reordering is native HTML5 drag-and-drop with pure, tested `moveItem`/`movePieceBlocks` helpers; fabric reorder commits a `replace-materials` command, piece reorder commits `replace-pieces`. (3) Bulk piece edits add multi-select checkboxes to the Pattern list and commit a single `replace-pieces` command per action. All edits flow through `useDocumentSession`, so Plan 02 undo covers them automatically.
+**Architecture:** Reordering is native HTML5 drag-and-drop with pure, tested `moveItem`/`movePieceBlocks` helpers; fabric reorder commits a `replace-materials` command, piece reorder commits `replace-pieces`. Bulk piece edits add multi-select checkboxes to the Pattern list and commit a single `replace-pieces` command per action. All edits flow through `useDocumentSession`, so Plan 02 undo covers them automatically.
 
 **Tech Stack:** React 19, vitest. No new dependencies (no dnd library).
 
@@ -20,7 +20,7 @@
 ## File Structure
 
 - Create `app/src/features/layout/moveList.ts` + `moveList.test.ts` — pure `moveItem` + `movePieceBlocks`.
-- Create `app/src/features/workbench/ToolHelp.tsx` — per-tool copy + collapsible.
+- Create: `app/src/features/layout/moveList.ts` (unchanged), remove the unused `ToolHelp.tsx` file from this plan's scope.
 - Modify `app/src/features/workbench/tools/MaterialsTool.tsx` — fabric reorder callback.
 - Modify `app/src/features/colors/ColorsEditor.tsx` — draggable fabric rows + up/down fallback.
 - Modify `app/src/features/workbench/tools/PiecesTool.tsx` — reorder + multi-select + bulk callbacks.
@@ -135,8 +135,7 @@ git commit -m "feat: pure list and piece-family move helpers"
 ### Task 2: Per-tool contextual help ("How this step works")
 
 **Files:**
-- Create: `app/src/features/workbench/ToolHelp.tsx`
-- Modify: `app/src/App.tsx` — Editor `inspector` wiring
+**Files:** `moveList.ts` unchanged; remove unused `ToolHelp.tsx`.
 - Modify: `app/src/App.css`
 
 **Interfaces:**

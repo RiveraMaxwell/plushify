@@ -7,3 +7,7 @@ dist/
 # Scratch captures from debugging sessions
 tmp_*.mjs
 console.txt
+
+# Standalone repo, published separately (has its own .git)
+fur-clone/
+

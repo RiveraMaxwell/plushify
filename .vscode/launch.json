@@ -10,8 +10,24 @@
       "serverReadyAction": {
         "pattern": "Local:\\s+(https?://\\S+)",
         "uriFormat": "%s",
-        "action": "openExternally"
+        "action": "none"
       }
+    },
+    {
+      "name": "Launch Chromium for Plushify",
+      "type": "chrome",
+      "request": "launch",
+      "runtimeExecutable": "D:\\chrome-win64\\chrome.exe",
+      "runtimeArgs": [
+        "--remote-debugging-port=9222",
+        "--user-data-dir=D:\\chrome-win64\\cline-profile",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "http://localhost:5173"
+      ],
+      "port": 9222,
+      "webRoot": "${workspaceFolder}/app",
+      "preLaunchTask": "wait-for-server"
     },
     {
       "name": "Run Fur Clone (sdd-workspace)",
@@ -45,6 +61,44 @@
       "cwd": "${workspaceFolder}/app",
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Server inside Chromium",
+      "type": "chrome",
+      "request": "launch",
+      "runtimeExecutable": "D:\\chrome-win64\\chrome.exe",
+      "runtimeArgs": [
+        "--remote-debugging-port=9222",
+        "--user-data-dir=D:\\chrome-win64\\cline-profile",
+        "--no-first-run",
+        "--no-default-browser-check"
+      ],
+      "port": 9222,
+      "webRoot": "${workspaceFolder}/app",
+      "serverReadyAction": {
+        "pattern": "Local:\\s+(https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "debugWithChrome"
+      },
+      "preLaunchTask": null
+    },
+    {
+      "name": "Attach to Chrome (port 9222)",
+      "type": "chrome",
+      "request": "attach",
+      "port": 9222,
+      "webRoot": "${workspaceFolder}/app"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Plushify Dev + Chromium",
+      "configurations": ["Launch Plushify Web Clone", "Launch Chromium for Plushify"]
+    },
+    {
+      "name": "Dev Server → Chromium",
+      "configurations": ["Launch Plushify Web Clone", "Server inside Chromium"],
+      "stopAll": true
     }
   ]
 }

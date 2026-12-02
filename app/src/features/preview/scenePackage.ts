@@ -1,8 +1,27 @@
 import { strFromU8, unzipSync } from 'fflate'
 import type { Vec3 } from '../../types/project'
 
-export const SCENE_FORMAT = 'plushify-scene'
-export const SCENE_FORMAT_VERSION = 1
+export const SCENE_FORMAT = 'riverify-scene'
+export const SCENE_FORMAT_VERSION = 3
+
+/**
+ * Suffix the Blender add-on names a marker object with: ".spot" on a plush position (the scene's
+ * default one is `default.spot`, authored from a sphere; every alternate spot is a cone), ".custom"
+ * on a prop. Marker objects are ordinary objects in the GLB, so this name is also how the app finds
+ * the node a marker belongs to.
+ */
+const MARKER_SUFFIX = /\.(spot|custom)$/
+
+/** The name as authored, without the marker suffix, for display. */
+export function sceneMarkerDisplayName(name: string): string {
+  return name.replace(MARKER_SUFFIX, '')
+}
+
+/**
+ * The axis a marked prop is measured and resized along. A viewport choice, not package data: it
+ * lives beside the marker types so the app, the scene library and the renderer share one type.
+ */
+export type SceneAxis = 'x' | 'y' | 'z'
 
 export interface SceneMarker {
   name?: string
@@ -19,6 +38,8 @@ export interface SceneConfig {
   /** Exactly one, or none. Never an array — see validateScenePackage. */
   plush?: SceneMarker | SceneMarker[]
   customObjects?: SceneMarker[]
+  /** Extra plush positions — clickable spots the plush can be moved to. */
+  plushPositions?: SceneMarker[]
 }
 
 export interface ScenePackage {
@@ -28,7 +49,7 @@ export interface ScenePackage {
 }
 
 /**
- * Unzips a Plushify scene package. The Blender add-on writes scene.glb + scene.json; this reads
+ * Unzips a Riverify scene package. The Blender add-on writes scene.glb + scene.json; this reads
  * them back. Throws on a package that is not even shaped like one — validation of the *contents*
  * is a separate pass so the UI can list errors instead of catching an exception.
  */
@@ -65,6 +86,10 @@ export function validateScenePackage(pkg: ScenePackage): string[] {
   for (const object of config.customObjects ?? []) {
     if (!object.name) errors.push('A custom object has no name; the viewport resizes props by name.')
     errors.push(...validateMarker(`custom object "${object.name ?? 'unnamed'}"`, object))
+  }
+  for (const object of config.plushPositions ?? []) {
+    if (!object.name) errors.push('A plush position has no name; the viewport lists spots by name.')
+    errors.push(...validateMarker(`plush position "${object.name ?? 'unnamed'}"`, object))
   }
   return errors
 }

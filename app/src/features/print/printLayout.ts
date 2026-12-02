@@ -1,5 +1,5 @@
-import { patternScaleFromCalibration } from '../size/sizeMath'
-import { DEFAULT_ADVANCED_PRINT_SETTINGS, pieceCopyPlan, type AdvancedPrintSettings, type MaterialPlan, type PatternPiece, type ProductionProfile, type SourceMesh, type Vec2 } from '../../types/project'
+import { patternScaleFromCalibration, YARD_CM } from '../size/sizeMath'
+import { DEFAULT_ADVANCED_PRINT_SETTINGS, DEFAULT_FABRIC_WIDTH_CM, pieceCopyPlan, type AdvancedPrintSettings, type MaterialPlan, type PatternPiece, type ProductionProfile, type SourceMesh, type Vec2 } from '../../types/project'
 import { offsetClosedPolygon } from './clipperOffset'
 import { getConnectedPatterns, computeSeamMarks, type SeamMark } from './seamMarks'
 
@@ -12,7 +12,7 @@ const FULL_PATTERN_FOOTER_CM = 1.5
 const FULL_PATTERN_GAP_CM = 0.5
 
 export type PaperSize = keyof typeof PAPER_SIZES
-export type PrintPiece = { id: number; displayId: number; name: string; copyPlan: string; copies: number; flippedCopies: number; color: string; fabricNumber: number; fabricName: string; seamPaths: string[]; cutPaths: string[]; width: number; height: number; labelAnchor: Vec2; labelRadius: number; seamMarks: SeamMark[]; directionAngle?: number; directionType?: 'stretch' | 'nap' }
+export type PrintPiece = { id: number; templateId?: number; flipped?: boolean; instance?: number; displayId: number; name: string; copyPlan: string; copies: number; flippedCopies: number; color: string; fabricNumber: number; fabricName: string; seamPaths: string[]; cutPaths: string[]; width: number; height: number; labelAnchor: Vec2; labelRadius: number; seamMarks: SeamMark[]; directionAngle?: number; directionType?: 'stretch' | 'nap' }
 
 export type PrintPlacement = { piece: PrintPiece; x: number; y: number }
 export type PrintPage = { index: number; placements: PrintPlacement[]; tile?: { column: number; columns: number; row: number; rows: number } }
@@ -67,13 +67,46 @@ export function createPrintLayout(project: ProductionDocument, paperName: PaperS
   return { paper: { width, height }, pages, pieces }
 }
 
-export function createFullPatternLayout(project: ProductionDocument): FullPatternLayout {
+/**
+ * Page grid for an already-packed free-size sheet on paper. Shared by
+ * tileSheetToPages and the lab sheet overlay so cuts/numbers always match.
+ */
+export function sheetTileGrid(sheetWidth: number, sheetHeight: number, paperName: PaperSize, settings: AdvancedPrintSettings) {
+  const [width, height] = paperDimensions(paperName, settings)
+  const margin = settings.marginMm / 10, overlap = settings.tileOverlapMm / 10
+  const usableWidth = width - margin * 2, usableHeight = height - margin * 2
+  const stepX = usableWidth - overlap, stepY = usableHeight - overlap
+  const columns = Math.max(1, Math.ceil((sheetWidth - overlap) / stepX)), rows = Math.max(1, Math.ceil((sheetHeight - overlap) / stepY))
+  return { width, height, margin, overlap, usableWidth, usableHeight, stepX, stepY, columns, rows }
+}
+
+/**
+ * Tiles an already-packed free-size sheet (live shelf or lab nest) onto paper
+ * pages with the same margin/overlap math as the oversized branch above, so the
+ * lab can show page previews identical to PrintStudio and prove fewer pages.
+ */
+export function tileSheetToPages(sheet: FullPatternLayout, paperName: PaperSize, settings: AdvancedPrintSettings): { paper: { width: number; height: number }; pages: PrintPage[] } {
+  const grid = sheetTileGrid(sheet.width, sheet.height, paperName, settings)
+  const { width, height, margin, stepX, stepY, columns, rows } = grid
+  if (!sheet.placements.length) return { paper: { width, height }, pages: [] }
+  const tiled = columns > 1 || rows > 1
+  const pages: PrintPage[] = []
+  for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++)
+    pages.push({
+      index: pages.length + 1,
+      placements: sheet.placements.map(({ piece, x, y }) => ({ piece, x: x + margin - column * stepX, y: y + margin - row * stepY })),
+      ...(tiled ? { tile: { column: column + 1, columns, row: row + 1, rows } } : {}),
+    })
+  return { paper: { width, height }, pages }
+}
+
+export function createFullPatternLayout(project: ProductionDocument, fabricId?: string): FullPatternLayout {
   const correction = resolvedPrintSettings(project.productionProfile).scaleCorrectionPercent / 100
   const scale = patternScaleFromCalibration(project.sourceMesh.model, { modelToPhysicalScale: documentScale(project) }) * correction
   const allowance = Math.max(0, allowanceMm(project)) / 10 * correction
   const getConnected = getConnectedPatterns(project.sourceMesh.model.faces, project.pieceSet.pieces)
   const pieces = project.pieceSet.pieces
-    .filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false)
+    .filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false && (fabricId === undefined || piece.colorId === fabricId))
     .flatMap((piece) => buildPiece(project, piece, scale, allowance, getConnected))
     .sort((a, b) => Math.max(b.width, b.height) - Math.max(a.width, a.height))
 
@@ -104,6 +137,63 @@ export function createFullPatternLayout(project: ProductionDocument): FullPatter
   }
 }
 
+export interface YardSheet { width: number; height: number; yards: number; placements: PrintPlacement[]; unplaced: PrintPiece[] }
+
+/**
+ * Fixed bolt-width sheet: width = bolt (X), height = yards × YARD_CM (Y,
+ * grows down). Same buildPiece geometry, shelf-packed to the fixed bolt
+ * width. Overflow lands in unplaced, never scaled.
+ * ponytail: shelf-pack ceiling = wasteful vs true nesting.
+ */
+export function createYardLayout(project: ProductionDocument, fabricId: string, boltWidthCm: number, yards: number): YardSheet {
+  const bolt = Number.isFinite(boltWidthCm) && boltWidthCm > 0 ? Math.min(boltWidthCm, 1000) : DEFAULT_FABRIC_WIDTH_CM
+  const count = Number.isFinite(yards) && yards > 0 ? Math.min(Math.floor(yards), 99) : 1
+  const width = bolt, height = count * YARD_CM
+  const correction = resolvedPrintSettings(project.productionProfile).scaleCorrectionPercent / 100
+  const scale = patternScaleFromCalibration(project.sourceMesh.model, { modelToPhysicalScale: documentScale(project) }) * correction
+  const allowance = Math.max(0, allowanceMm(project)) / 10 * correction
+  const getConnected = getConnectedPatterns(project.sourceMesh.model.faces, project.pieceSet.pieces)
+  const pieces = project.pieceSet.pieces
+    .filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false && piece.colorId === fabricId)
+    .flatMap((piece) => buildYardInstances(project, piece, scale, allowance, getConnected))
+    .sort((a, b) => Math.max(b.width, b.height) - Math.max(a.width, a.height))
+
+  const placements: PrintPlacement[] = [], unplaced: PrintPiece[] = []
+  let x = FULL_PATTERN_MARGIN_CM, y = FULL_PATTERN_MARGIN_CM, rowHeight = 0
+  const innerWidth = width - FULL_PATTERN_MARGIN_CM, innerHeight = height - FULL_PATTERN_MARGIN_CM
+  for (const piece of pieces) {
+    if (piece.width + FULL_PATTERN_MARGIN_CM * 2 > width || piece.height + FULL_PATTERN_MARGIN_CM * 2 > height) { unplaced.push(piece); continue }
+    if (x > FULL_PATTERN_MARGIN_CM && x + piece.width > innerWidth) { x = FULL_PATTERN_MARGIN_CM; y += rowHeight + FULL_PATTERN_GAP_CM; rowHeight = 0 }
+    if (y + piece.height > innerHeight) { unplaced.push(piece); continue }
+    placements.push({ piece, x, y })
+    x += piece.width + FULL_PATTERN_GAP_CM
+    rowHeight = Math.max(rowHeight, piece.height)
+  }
+  return { width, height, yards: count, placements, unplaced }
+}
+
+/**
+ * Fewest yards that actually pack every instance. Area math undercounts
+ * packing waste, so grow the sheet until unplaced drains. Width-overflow
+ * never heals with more yards (sheet only grows taller), so bail early
+ * instead of rebuilding 99 layouts.
+ */
+export function fitYardLayout(project: ProductionDocument, fabricId: string, boltWidthCm: number, minYards: number): YardSheet {
+  const base = Number.isFinite(minYards) && minYards > 0 ? Math.min(Math.floor(minYards), 99) : 1
+  let current = createYardLayout(project, fabricId, boltWidthCm, base)
+  if (!current.unplaced.length) return current
+  const bolt = Number.isFinite(boltWidthCm) && boltWidthCm > 0 ? Math.min(boltWidthCm, 1000) : 0
+  if (current.unplaced.some((piece) => piece.width + 2 > bolt)) return current
+  let stale = 0
+  for (let yards = base + 1; yards <= 99 && current.unplaced.length > 0; yards++) {
+    const next = createYardLayout(project, fabricId, boltWidthCm, yards)
+    if (next.unplaced.length >= current.unplaced.length) { stale += 1; if (stale >= 3) break; continue }
+    stale = 0
+    current = next
+  }
+  return current
+}
+
 function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: number, allowance: number, getConnected: (uvIdx: number) => number[]): PrintPiece[] {
   const loops = boundaryLoops(project, piece)
   if (!loops.length) return []
@@ -130,7 +220,34 @@ function buildPiece(project: ProductionDocument, piece: PatternPiece, scale: num
   const fabricIndex = project.materialPlan.fabrics.findIndex((color) => color.id === piece.colorId)
   const fabric = fabricIndex >= 0 ? project.materialPlan.fabrics[fabricIndex] : undefined
   const { anchor: labelAnchor, radius: labelRadius } = largestInscribedCircle(cutLoops[outerIndex] ?? cutLoops[0] ?? [], width, height)
-  return [{ id: piece.id, displayId: piece.displayId, name: piece.name || `Piece ${piece.displayId}`, copyPlan: copyPlan.label, copies: copyPlan.copies, flippedCopies: copyPlan.flippedCopies, color: fabric?.value ?? '#ddd', fabricNumber: fabricIndex + 1, fabricName: fabric?.name ?? '', seamPaths: seamLoops.map(svgPath), cutPaths: cutLoops.map(svgPath), width, height, labelAnchor, labelRadius, seamMarks, directionAngle: directionAngle(piece.direction, angle, turned), directionType: piece.direction ? (piece.directionType ?? 'nap') : undefined }]
+  return [{ id: piece.id, templateId: piece.templateId ?? piece.id, flipped: piece.mirrored === true, instance: 0, displayId: piece.displayId, name: piece.name || `Piece ${piece.displayId}`, copyPlan: copyPlan.label, copies: copyPlan.copies, flippedCopies: copyPlan.flippedCopies, color: fabric?.value ?? '#ddd', fabricNumber: fabricIndex + 1, fabricName: fabric?.name ?? '', seamPaths: seamLoops.map(svgPath), cutPaths: cutLoops.map(svgPath), width, height, labelAnchor, labelRadius, seamMarks, directionAngle: directionAngle(piece.direction, angle, turned), directionType: piece.direction ? (piece.directionType ?? 'nap') : undefined }]
+}
+
+/**
+ * Yard-only instance expansion: one footprint per cut (copies + flip-copies
+ * from pieceCopyPlan). Regular instances build from the template's own faces;
+ * flipped instances build from the mirrored copy's own faces (true mirrored
+ * contour + seam marks). copyCount 0 → []. Print/full-pattern keep buildPiece.
+ */
+function buildYardInstances(project: ProductionDocument, template: PatternPiece, scale: number, allowance: number, getConnected: (uvIdx: number) => number[]): PrintPiece[] {
+  const plan = pieceCopyPlan(project.pieceSet.pieces, template.id)
+  if (plan.copies + plan.flippedCopies <= 0) return []
+  const regular = buildPiece(project, template, scale, allowance, getConnected)[0]
+  const instances: PrintPiece[] = []
+  for (let k = 0; k < plan.copies; k++) {
+    if (!regular) continue
+    instances.push({ ...regular, id: template.id * 1000 + k, templateId: template.id, flipped: false, instance: k })
+  }
+  if (plan.flippedCopies > 0) {
+    const mirror = project.pieceSet.pieces.find((candidate) => (candidate.templateId ?? candidate.id) === template.id && candidate.mirrored)
+    const flipped = mirror ? buildPiece(project, mirror, scale, allowance, getConnected)[0] : undefined
+    const base = flipped ? { ...flipped, directionAngle: regular?.directionAngle ?? flipped.directionAngle, directionType: regular?.directionType ?? flipped.directionType } : regular
+    for (let k = 0; k < plan.flippedCopies; k++) {
+      if (!base) continue
+      instances.push({ ...base, id: template.id * 1000 + plan.copies + k, templateId: template.id, flipped: true, instance: plan.copies + k })
+    }
+  }
+  return instances
 }
 
 /**
@@ -196,6 +313,28 @@ export function labelTransform(piece: PrintPiece, settings: AdvancedPrintSetting
   const scale = natural > 0 && piece.labelRadius > 0 ? Math.min(1, 0.8 * piece.labelRadius / natural) : 1
   const [ax, ay] = piece.labelAnchor
   return `translate(${ax.toFixed(3)} ${ay.toFixed(3)}) scale(${scale.toFixed(4)}) translate(${(-piece.width / 2).toFixed(3)} ${(-piece.height / 2).toFixed(3)})`
+}
+
+/** Cutting-sheet ID text: base ID only; flipped tag renders as its own line. */
+export function yardIdLabel(piece: PrintPiece): string {
+  return `ID#${piece.displayId}`
+}
+
+/** ID font size in sheet cm: sized for the SCALE=4 overview zoom (~8px), not true print size. */
+export const YARD_ID_FONT = 2
+export const YARD_ID_FLIP_DY = 2.2
+
+/**
+ * ID-only label transform for the cutting sheet: centers the ID at the
+ * inscribed-circle anchor. Scale stays 1 — the overview font below is already
+ * exaggerated for the SCALE=4 zoom, so shrinking to fit would turn IDs into
+ * sub-pixel dust. Translate only, so flipped pieces keep upright text.
+ * ponytail: overview labels overflow small pieces by design (readability over
+ * print-size accuracy); shrink-to-fit returns if the sheet ever zooms.
+ */
+export function yardLabelTransform(piece: PrintPiece): string {
+  const [ax, ay] = piece.labelAnchor
+  return `translate(${ax.toFixed(3)} ${ay.toFixed(3)}) scale(1.0000) translate(${(-piece.width / 2).toFixed(3)} ${(-piece.height / 2).toFixed(3)})`
 }
 
 const MONO_ADVANCE = 0.6 // monospace glyph advance per em

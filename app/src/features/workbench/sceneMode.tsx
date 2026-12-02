@@ -1,31 +1,78 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { deleteScene, listScenes, saveScene, type StoredScene } from '../../persistence/database'
-import { parseScenePackage, validateScenePackage } from '../preview/scenePackage'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { ProjectScene } from '../../types/project'
+import { parseScenePackage, validateScenePackage, type SceneAxis, type SceneConfig } from '../preview/scenePackage'
+import { activeProjectScene, addProjectScene, createProjectScene, removeProjectScene, scenePackageBytes, type ProjectSceneSelection } from '../preview/projectScenes'
 
-export interface SceneLibrary {
-  scenes: StoredScene[]
-  activeSceneId: string | null
-  activeScene: StoredScene | null
-  /** Built-in backdrop index; the "Default" choice when no imported scene is active. */
+/** The package the viewport is showing: unzipped, validated, with a URL the GLB loader can fetch. */
+export interface ActiveScene {
+  id: string
+  name: string
+  config: SceneConfig
+  url: string
+}
+
+/** Where the project's scenes live — the project document — and how a change is written back. */
+export interface SceneStorage {
+  scenes: ProjectScene[]
+  /** The scene the viewport shows by default, or null for none. */
+  sceneId: string | null
+  /** Importing, deleting and choosing all go through here; the project's autosave persists it. */
+  store: (selection: ProjectSceneSelection) => void
+}
+
+export interface SceneLibrary extends SceneStorage {
+  activeScene: ActiveScene | null
+  /**
+   * Whether the tool on screen works in a scene. False means the flyout hides the scene lists and the
+   * provider loads nothing, so tools that work on the flat pattern render the plain backdrop.
+   */
+  scenesEnabled: boolean
+  /**
+   * Centimetres per plush-model unit — `sourceMesh.modelToPhysicalScale`, the model's own scale. A
+   * scene package is authored in metres while the model is in whatever units its file used, and both
+   * are drawn in one world: this is the bridge, so a prop asked for 180 cm measures 180 cm beside a
+   * plush calibrated to 180 cm instead of the two coming out at different sizes.
+   */
+  centimetresPerUnit: number
+  /** Built-in backdrop index; the plain look used whenever no scene is showing. */
   backdropIndex: number
   setBackdropIndex: (index: number) => void
-  /** Preset packages shipped with the app; choosing one imports it on the spot. */
+  /** Preset packages shipped with the app. Choosing one only previews it — nothing is stored. */
   presets: { id: string; name: string }[]
-  /** Custom-object name → percentage of its Blender base scale. Session-only. */
-  customScales: Record<string, number>
+  /**
+   * The shipped preset being previewed, or `null` for the project's own scene — the plain look.
+   * Session-only: a preset never lands in the project.
+   */
+  presetId: string | null
+  /** Custom-object name → target size in centimetres, along that object's chosen axis. Session-only. */
+  customSizes: Record<string, number>
+  /** Custom-object name → the axis its size is measured along; height until it is given one. */
+  customAxes: Record<string, SceneAxis>
+  /** Custom-object name → its authored size in centimetres, measured from the loaded GLB. */
+  customBases: Record<string, number>
+  /** The plush-position marker the plush currently stands on, or null for the scene default. */
+  plushPositionOverride: string | null
   importErrors: string[]
   importScene: (file: File) => Promise<void>
-  selectScene: (id: string | null) => void
-  choosePreset: (id: string) => Promise<void>
-  deleteScene: (id: string) => Promise<void>
-  setCustomScale: (name: string, percent: number) => void
+  /** Makes an imported scene the one the project shows by default; saved with the project. */
+  selectScene: (id: string) => void
+  /** `null` goes back to the project's own scene; an id previews a shipped package. */
+  choosePreset: (id: string | null) => void
+  /** Removes an imported scene from the project — the only way a scene leaves the document. */
+  deleteScene: (id: string) => void
+  setCustomSize: (name: string, centimetres: number) => void
+  setCustomAxis: (name: string, axis: SceneAxis) => void
+  reportCustomBase: (name: string, centimetres: number) => void
+  selectPlushPosition: (name: string | null) => void
 }
 
 /**
- * Preset packages shipped with the app. They live under `src/assets/scenes` (not `public/`, which
- * Vite cannot glob), so adding one is a file drop — no manifest, no code change.
+ * Preset packages shipped with the app. They live under `src/assets/scenes` (not `public/`, which Vite
+ * cannot glob), so adding one is a file drop — no manifest, no code change. Note the relative pattern and
+ * the `assetsInclude` entries in both Vite configs: an absolute `/src/…` pattern emits a Windows path Vite
+ * cannot resolve, and without `assetsInclude` it tries to parse the zip as JavaScript.
  */
-const PRESETS = Object.entries(import.meta.glob('/src/assets/scenes/*.zip', { eager: true, query: '?url', import: 'default' })).map(([path, url]) => ({
+const PRESETS = Object.entries(import.meta.glob('../../assets/scenes/*.zip', { eager: true, import: 'default' })).map(([path, url]) => ({
   id: path.split('/').pop()!.replace(/\.zip$/, ''),
   name: path.split('/').pop()!.replace(/\.zip$/, '').replace(/[-_]/g, ' '),
   url: url as string,
@@ -33,94 +80,107 @@ const PRESETS = Object.entries(import.meta.glob('/src/assets/scenes/*.zip', { ea
 
 const SceneContext = createContext<SceneLibrary | undefined>(undefined)
 
-export function SceneProvider({ children }: { children: ReactNode }) {
-  const [scenes, setScenes] = useState<StoredScene[]>([])
-  const [activeSceneId, setActiveSceneId] = useState<string | null>(null)
+export function SceneProvider({ scenes, sceneId, store, enabled, centimetresPerUnit, children }: SceneStorage & { enabled: boolean, centimetresPerUnit: number, children: ReactNode }) {
   const [backdropIndex, setBackdropIndex] = useState(0)
-  const [customScales, setCustomScales] = useState<Record<string, number>>({})
+  const [customSizes, setCustomSizes] = useState<Record<string, number>>({})
+  const [customAxes, setCustomAxes] = useState<Record<string, SceneAxis>>({})
+  const [customBases, setCustomBases] = useState<Record<string, number>>({})
+  const [plushPositionOverride, setPlushPositionOverride] = useState<string | null>(null)
   const [importErrors, setImportErrors] = useState<string[]>([])
+  const [activeScene, setActiveScene] = useState<ActiveScene | null>(null)
+  // Which preset is showing, if any. Session-only: a preset is previewed, never written to the project.
+  const [presetId, setPresetId] = useState<string | null>(null)
+  const projectScene = activeProjectScene(scenes, sceneId)
+  const preset = presetId ? PRESETS.find((entry) => entry.id === presetId) ?? null : null
 
+  /** Unzips a package and reports why it cannot be used; null means "do not take this one". */
+  const acceptPackage = useCallback((bytes: Uint8Array) => {
+    try {
+      const pkg = parseScenePackage(bytes)
+      const errors = validateScenePackage(pkg)
+      setImportErrors(errors)
+      return errors.length ? null : pkg
+    } catch (error) {
+      setImportErrors([error instanceof Error ? error.message : 'Could not read that scene package.'])
+      return null
+    }
+  }, [])
+
+  /**
+   * One place loads whatever is showing: a shipped preset over the network, or the project's own scene
+   * out of its data URL. Either way the renderer only ever receives a blob URL. A tool that does not do
+   * scene work keeps `enabled` false, so nothing is fetched or unzipped there.
+   */
+  const sourceKey = enabled ? preset?.id ?? projectScene?.id ?? null : null
+  const sourceName = preset?.name ?? projectScene?.name ?? ''
+  const sourcePackage = preset ? null : projectScene?.package ?? null
   useEffect(() => {
-    // ponytail: rows written before the glb column existed carry only the zip, so the GLB is
-    // re-extracted on load. Cost is one unzip per stale row, once. Upgrade path is a Dexie
-    // version upgrade that backfills the column in IndexedDB instead of at read time.
-    void listScenes().then(async (rows) => {
-      const repaired = await Promise.all(rows.map(async (row) => {
-        if (row.glb) return row
-        const pkg = parseScenePackage(new Uint8Array(await row.zip.arrayBuffer()))
-        return { ...row, glb: new Blob([pkg.geometry], { type: 'model/gltf-binary' }) }
-      }))
-      setScenes(repaired)
-    })
+    if (!sourceKey) { setActiveScene(null); setImportErrors([]); return }
+    let cancelled = false
+    let url: string | null = null
+    void (async () => {
+      let bytes: Uint8Array | null = null
+      if (sourcePackage) bytes = scenePackageBytes(sourcePackage)
+      else if (preset) {
+        try { bytes = new Uint8Array(await (await fetch(preset.url)).arrayBuffer()) } catch { bytes = null }
+      }
+      if (cancelled) return
+      if (!bytes) { setImportErrors([`The scene "${sourceName}" is not a readable scene package.`]); setActiveScene(null); return }
+      const pkg = acceptPackage(bytes)
+      if (!pkg) { setActiveScene(null); return }
+      url = URL.createObjectURL(new Blob([pkg.geometry], { type: 'model/gltf-binary' }))
+      setActiveScene({ id: sourceKey, name: sourceName, config: pkg.config, url })
+    })()
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url) }
+  }, [acceptPackage, enabled, preset, sourceKey, sourceName, sourcePackage])
+
+  // Choosing a project scene is a document change: it becomes the scene the project opens on.
+  const selectScene = useCallback((id: string) => {
+    store({ scenes, sceneId: id })
+    setPresetId(null)
+    setPlushPositionOverride(null)
+  }, [scenes, store])
+
+  // Presets are session-only: `null` goes back to the project's own scene and an id previews a shipped
+  // package. Nothing here touches the project document.
+  const choosePreset = useCallback((id: string | null) => {
+    setPresetId(id)
+    setPlushPositionOverride(null)
   }, [])
 
   const importScene = useCallback(async (file: File) => {
     try {
-      const buffer = new Uint8Array(await file.arrayBuffer())
-      const pkg = parseScenePackage(buffer)
-      const errors = validateScenePackage(pkg)
-      setImportErrors(errors)
-      if (errors.length) return
-      const scene: StoredScene = {
-        id: `scene-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        name: pkg.config.name || file.name.replace(/\.zip$/i, ''),
-        zip: new Blob([buffer], { type: 'application/zip' }),
-        glb: new Blob([pkg.geometry], { type: 'model/gltf-binary' }),
-        config: pkg.config,
-        createdAt: new Date().toISOString(),
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const pkg = acceptPackage(bytes)
+      if (pkg) {
+        store(addProjectScene(scenes, createProjectScene(pkg.config.name || file.name.replace(/\.zip$/i, ''), bytes)))
+        setPresetId(null)
       }
-      await saveScene(scene)
-      setScenes((current) => [scene, ...current])
-      setActiveSceneId(scene.id)
     } catch (error) {
-      setImportErrors([error instanceof Error ? error.message : 'Could not read that scene package.'])
+      setImportErrors([error instanceof Error ? error.message : 'Could not read that file.'])
     }
+  }, [acceptPackage, scenes, store])
+
+  const removeScene = useCallback((id: string) => {
+    store(removeProjectScene(scenes, sceneId, id))
+    if (id === sceneId) setPlushPositionOverride(null)
+  }, [sceneId, scenes, store])
+
+  const setCustomSize = useCallback((name: string, centimetres: number) => {
+    setCustomSizes((current) => ({ ...current, [name]: centimetres }))
   }, [])
 
-  // Presets are chosen the same way as imports: unzip, validate, store. The stored row is what
-  // the viewport renders, so a preset and an import are indistinguishable downstream.
-  const choosePreset = useCallback(async (id: string) => {
-    const preset = PRESETS.find((entry) => entry.id === id)
-    if (!preset) return
-    const existing = scenes.find((scene) => scene.id === `preset:${id}`)
-    if (existing) { setActiveSceneId(existing.id); return }
-    try {
-      const response = await fetch(preset.url)
-      const buffer = new Uint8Array(await response.arrayBuffer())
-      const pkg = parseScenePackage(buffer)
-      const errors = validateScenePackage(pkg)
-      setImportErrors(errors)
-      if (errors.length) return
-      const scene: StoredScene = {
-        id: `preset:${id}`,
-        name: preset.name,
-        zip: new Blob([buffer], { type: 'application/zip' }),
-        glb: new Blob([pkg.geometry], { type: 'model/gltf-binary' }),
-        config: pkg.config,
-        createdAt: new Date().toISOString(),
-      }
-      await saveScene(scene)
-      setScenes((current) => [scene, ...current])
-      setActiveSceneId(scene.id)
-    } catch (error) {
-      setImportErrors([error instanceof Error ? error.message : `Could not load the ${preset.name} preset.`])
-    }
-  }, [scenes])
-
-  const removeScene = useCallback(async (id: string) => {
-    await deleteScene(id)
-    setScenes((current) => current.filter((scene) => scene.id !== id))
-    setActiveSceneId((current) => (current === id ? null : current))
+  const setCustomAxis = useCallback((name: string, axis: SceneAxis) => {
+    setCustomAxes((current) => ({ ...current, [name]: axis }))
   }, [])
 
-  const setCustomScale = useCallback((name: string, percent: number) => {
-    setCustomScales((current) => ({ ...current, [name]: percent }))
+  const reportCustomBase = useCallback((name: string, centimetres: number) => {
+    setCustomBases((current) => (current[name] === centimetres ? current : { ...current, [name]: centimetres }))
   }, [])
 
-  const activeScene = useMemo(() => scenes.find((scene) => scene.id === activeSceneId) ?? null, [activeSceneId, scenes])
   const value: SceneLibrary = {
-    scenes, activeSceneId, activeScene, presets: PRESETS, backdropIndex, customScales, importErrors,
-    importScene, selectScene: setActiveSceneId, choosePreset, setBackdropIndex, deleteScene: removeScene, setCustomScale,
+    scenes, sceneId, activeScene, presets: PRESETS, presetId, backdropIndex, customSizes, customAxes, customBases, plushPositionOverride, importErrors, store, centimetresPerUnit,
+    importScene, selectScene, choosePreset, setBackdropIndex, deleteScene: removeScene, setCustomSize, setCustomAxis, reportCustomBase, selectPlushPosition: setPlushPositionOverride, scenesEnabled: enabled,
   }
   return <SceneContext.Provider value={value}>{children}</SceneContext.Provider>
 }
@@ -131,6 +191,6 @@ export function useSceneMode() {
 
 /** Lets a consumer outside the provider destructure without optional chaining. */
 export const EMPTY_SCENE_LIBRARY: SceneLibrary = {
-  scenes: [], activeSceneId: null, activeScene: null, presets: [], backdropIndex: 0, customScales: {}, importErrors: [],
-  importScene: async () => {}, selectScene: () => {}, choosePreset: async () => {}, setBackdropIndex: () => {}, deleteScene: async () => {}, setCustomScale: () => {},
+  scenes: [], sceneId: null, activeScene: null, presets: [], presetId: null, backdropIndex: 0, customSizes: {}, customAxes: {}, customBases: {}, plushPositionOverride: null, importErrors: [], store: () => {}, scenesEnabled: false, centimetresPerUnit: 100,
+  importScene: async () => {}, selectScene: () => {}, choosePreset: () => {}, setBackdropIndex: () => {}, deleteScene: () => {}, setCustomSize: () => {}, setCustomAxis: () => {}, reportCustomBase: () => {}, selectPlushPosition: () => {},
 }

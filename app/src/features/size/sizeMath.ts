@@ -1,4 +1,4 @@
-import { pieceCutCount, type CoordinateFrame, type FabricColor, type PatternPiece, type ProjectModel, type Vec2, type Vec3 } from '../../types/project'
+import { DEFAULT_FABRIC_WIDTH_CM, pieceCopyPlan, type CoordinateFrame, type FabricColor, type PatternPiece, type ProjectModel, type Vec2, type Vec3 } from '../../types/project'
 
 export type DimensionAxis = 'length' | 'width' | 'height'
 
@@ -14,8 +14,18 @@ export interface FabricEstimate {
   colorId: string
   name: string
   value: string
+  fur?: FabricColor['fur']
   areaCm2: number
   lengthCm: number
+  yards: number
+}
+
+/** Fixed fabric length per yard: 36 in. Bolt width varies by supplier. */
+export const YARD_CM = 36 * 2.54
+
+export function yardsNeeded(lengthCm: number): number {
+  if (!Number.isFinite(lengthCm) || lengthCm <= 0) return 1
+  return Math.max(1, Math.ceil(lengthCm / YARD_CM - 1e-9))
 }
 
 export function modelRanges(model: ProjectModel): Vec3 {
@@ -72,11 +82,11 @@ export function scaledModelDistance(calibration: ScaleCalibration, start: Vec3, 
   return Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]) * calibration.modelToPhysicalScale
 }
 
-export function fabricEstimatesFromScale(model: ProjectModel, pattern: PatternPiece[], colors: FabricColor[], calibration: ScaleCalibration, seamAllowanceMm: number): FabricEstimate[] {
+export function fabricEstimatesFromScale(model: ProjectModel, pattern: PatternPiece[], colors: FabricColor[], calibration: ScaleCalibration, seamAllowanceMm: number, fabricWidthCm: number = DEFAULT_FABRIC_WIDTH_CM): FabricEstimate[] {
   const scale = patternScaleFromCalibration(model, calibration)
   const allowanceCm = Math.min(Math.max(seamAllowanceMm, 0), 50) / 10
   const areas = new Map<string, number>()
-  pattern.filter((piece) => (piece.templateId ?? piece.id) === piece.id).forEach((piece) => {
+  pattern.filter((piece) => (piece.templateId ?? piece.id) === piece.id && piece.includeInPrint !== false).forEach((piece) => {
     let uvArea = 0, seamLength = 0
     piece.faceIds.forEach((faceId) => {
       const face = model.faces[faceId]
@@ -89,13 +99,16 @@ export function fabricEstimatesFromScale(model: ProjectModel, pattern: PatternPi
       }
     })
     const cutArea = uvArea * scale ** 2 + seamLength * scale * allowanceCm + Math.PI * allowanceCm ** 2
-    const area = cutArea * pieceCutCount(pattern, piece.id)
+    const plan = pieceCopyPlan(pattern, piece.id)
+    const area = cutArea * (plan.copies + plan.flippedCopies)
     areas.set(piece.colorId, (areas.get(piece.colorId) ?? 0) + area)
   })
   return colors.flatMap((color) => {
     const areaCm2 = areas.get(color.id) ?? 0
     if (areaCm2 <= 0) return []
-    return [{ ...color, colorId: color.id, areaCm2, lengthCm: areaCm2 / 140 * 1.15 }]
+    const width = Number.isFinite(fabricWidthCm) && fabricWidthCm > 0 ? Math.min(fabricWidthCm, 1000) : DEFAULT_FABRIC_WIDTH_CM
+    const lengthCm = areaCm2 / width * 1.15
+    return [{ ...color, colorId: color.id, areaCm2, lengthCm, yards: yardsNeeded(lengthCm) }]
   })
 }
 

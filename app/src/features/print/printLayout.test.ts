@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ProductionDocument } from './printLayout'
-import { createFullPatternLayout, createPrintLayout, DIRECTION_ARROW, labelContentRadius, labelTransform, largestInscribedCircle, offsetPolygon, resolvedPrintSettings, type PrintPiece } from './printLayout'
+import { createFullPatternLayout, createPrintLayout, DIRECTION_ARROW, labelContentRadius, labelTransform, largestInscribedCircle, offsetPolygon, resolvedPrintSettings, sheetTileGrid, tileSheetToPages, type PrintPiece } from './printLayout'
 import { DEFAULT_ADVANCED_PRINT_SETTINGS } from '../../types/project'
 import type { Vec2 } from '../../types/project'
 
@@ -89,6 +89,30 @@ describe('print layout', () => {
     layout.pieces.forEach((piece) => {
       expect(Array.isArray(piece.seamMarks)).toBe(true)
     })
+  })
+
+  it('tiles a free sheet onto paper with the same margin/overlap step', () => {
+    const project = squareProject(10)
+    const settings = resolvedPrintSettings(project.productionProfile)
+    const sheet = createFullPatternLayout(project)
+    const tiled = tileSheetToPages(sheet, 'A4', settings)
+    expect(tiled.pages).toHaveLength(1)
+    expect(tiled.pages[0].tile).toBeUndefined()
+    const wide = { width: 60, height: sheet.height, placements: sheet.placements }
+    const multi = tileSheetToPages(wide, 'A4', settings)
+    expect(multi.pages.length).toBeGreaterThan(1)
+    expect(multi.pages[0].tile).toMatchObject({ column: 1, row: 1 })
+    expect(multi.pages.map((page) => page.index)).toEqual(multi.pages.map((_, index) => index + 1))
+  })
+
+  it('shares one tile grid between sheets and pages', () => {
+    const project = squareProject(10)
+    const settings = resolvedPrintSettings(project.productionProfile)
+    const sheet = createFullPatternLayout(project)
+    const grid = sheetTileGrid(sheet.width, sheet.height, 'A4', settings)
+    const tiled = tileSheetToPages(sheet, 'A4', settings)
+    expect(grid.columns * grid.rows).toBe(tiled.pages.length)
+    expect(grid.stepX).toBeCloseTo(grid.usableWidth - settings.tileOverlapMm / 10, 8)
   })
 })
 

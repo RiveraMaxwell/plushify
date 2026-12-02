@@ -954,6 +954,10 @@ Replace the whole `ViewportTool` block that begins with `<ViewportTool icon="▦
 
 The three built-in backdrop swatches become the **Default** group: picking one clears the active scene, so Default and Imported are mutually exclusive. Presets are a flat list read from `scene.presets`; Imported is `None` plus every stored package with a delete button. Only the custom objects of the *active* scene get sliders, and each slider is a percentage of the marker's Blender `baseScale`.
 
+**Later change — presets are previews, not project data.** Choosing a preset used to import it, which meant a shipped scene could be saved into the project (and into the exported `.riverify`) on one click. Now nothing but **Import…** writes a scene to the document: the flyout's *Presets* group is `None` plus the shipped packages, where `None` is the project's own scene. (A separate `Default` button was dropped — with no imported scene it was indistinguishable from `None`.) The provider keeps the choice in session state (`presetId`) and its one loader effect takes the bytes either from the project scene's data URL or from a fetch of the preset, so a preset and an import are still indistinguishable downstream — only one of them is stored. Project scenes are imports only: picking one makes it the project's default scene (that part is saved), and the ✕ removes it.
+
+**Later change — scenes belong to the physical-scale tools.** `SCENE_TOOLS` in `App.tsx` lists `Showcase` and `Size`; the `SceneProvider` takes an `enabled` flag from it, which the flyout reads as `scenesEnabled`. Everywhere else — cutter, pattern, color, marking — the scene lists are hidden and the provider loads nothing, so no package is fetched or unzipped and the viewport shows the plain backdrop.
+
 - [ ] **Step 2: Add the custom-scale applier to `SceneModel.tsx`**
 
 The custom objects live inside the loaded GLB, so the scale is applied by name once the scene has parsed. Append to `app/src/features/preview/SceneModel.tsx`:

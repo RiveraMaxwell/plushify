@@ -1,0 +1,1 @@
+feat(colors): optional fur settings on fabric records

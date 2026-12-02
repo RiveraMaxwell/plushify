@@ -1,0 +1,6 @@
+Worker type     : function
+hardwareConc    : 8
+parallel _supports: function
+eval.js status  : 200 text/javascript; charset=utf-8
+bare worker     : replied: "hello from worker"
+blob worker     : replied: blob ok

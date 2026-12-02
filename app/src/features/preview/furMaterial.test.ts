@@ -54,7 +54,7 @@ describe('createFurMaterial', () => {
   it('keeps strands opaque (no fade-to-transparent) while still discarding the gaps', () => {
     const material = createFurMaterial({} as never)
     const shader = { uniforms: {}, ...stub() }
-    material.onBeforeCompile(shader as never)
+    material.onBeforeCompile(shader as never, {} as never)
     expect(shader.fragmentShader).toContain('if (furCut > 0.5) discard;')
     expect(shader.fragmentShader).not.toContain('diffuseColor.a *=')
   })

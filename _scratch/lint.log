@@ -1,0 +1,77 @@
+npm notice run app@0.0.0 npx
+npm notice run oxlint src
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/preview/SceneModel.tsx:28:14]
+ 27 |  */
+ 28 | export const sceneNodeName = (name: string) => PropertyBinding.sanitizeNodeName(name)
+    :              ^^^^^^^^^^^^^
+ 29 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/preview/SceneModel.tsx:41:17]
+ 40 |  */
+ 41 | export function applyCustomScales(scene: Object3D, { names, customSizes, customAxes, reportCustomBase, authoredScale }: {
+    :                 ^^^^^^^^^^^^^^^^^
+ 42 |   names: string[]
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/preview/SceneModel.tsx:95:17]
+ 94 |  */
+ 95 | export function applySceneShading(scene: Object3D) {
+    :                 ^^^^^^^^^^^^^^^^^
+ 96 |   const shared = new Map<Material, Material>()
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/preview/SceneModel.tsx:125:17]
+ 124 |  */
+ 125 | export function applySpotVisibility(scene: Object3D, { names, occupied }: { names: string[]; occupied: string | null }) {
+     :                 ^^^^^^^^^^^^^^^^^^^
+ 126 |   const spots = new Set(names.map(sceneNodeName))
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/workbench/tools/PiecesTool.tsx:212:17]
+ 211 | const DirectionOverlayContext = createContext(false)
+ 212 | export function useDirectionOverlay() { return useContext(DirectionOverlayContext) }
+     :                 ^^^^^^^^^^^^^^^^^^^
+ 213 | 
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/workbench/sceneMode.tsx:163:17]
+ 162 | 
+ 163 | export function useSceneMode() {
+     :                 ^^^^^^^^^^^^
+ 164 |   return useContext(SceneContext)
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/workbench/sceneMode.tsx:168:14]
+ 167 | /** Lets a consumer outside the provider destructure without optional chaining. */
+ 168 | export const EMPTY_SCENE_LIBRARY: SceneLibrary = {
+     :              ^^^^^^^^^^^^^^^^^^^
+ 169 |   scenes: [], sceneId: null, activeScene: null, presets: [], backdropIndex: 0, customSizes: {}, customAxes: {}, customBases: {}, plushPositionOverride: null, importErrors: [], store: () => {},
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/workbench/rotateMode.tsx:38:17]
+ 37 | 
+ 38 | export function useRotateMode() {
+    :                 ^^^^^^^^^^^^^
+ 39 |   return useContext(RotateContext)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+    ,-[src/features/workbench/rotateMode.tsx:13:14]
+ 12 | 
+ 13 | export const RotateContext = createContext<RotateMode | undefined>(undefined)
+    :              ^^^^^^^^^^^^^
+ 14 | 
+    `----
+
+Found 9 warnings and 0 errors.
+Finished in 220ms on 163 files with 103 rules using 8 threads.

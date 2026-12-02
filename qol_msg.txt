@@ -1,0 +1,16 @@
+fix: ship a UV-mapped sample plush so the sample imports
+
+The bundled sample was a 162-vertex icosphere whose faces are written `f 1 2 3`
+with no texture indices, but processObj() throws for any face corner missing a UV
+index and derives pattern pieces from UV islands, so "Load sample" failed on the
+first face line (163).
+
+Regenerate the asset as a real cut-out template: nine domed disc pieces (body,
+head, 2 ears, 2 arms, 2 legs, tail), 585 verts / 585 uv / 576 faces, each piece
+its own UV island copied from its flat footprint, so the printed outline is the
+outline seen from above. The importer finds 6 templates plus 3 copies at 0.055
+stretch, one object, no degenerate UV faces.
+
+Add sampleProject.test.ts coverage that reads the shipped file and runs the real
+processObj on it - a constants-only test passed while the asset was broken - and
+commit the generator that produced the mesh at app/scripts/make-sample-obj.mjs.

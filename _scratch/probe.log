@@ -1,0 +1,4 @@
+EXC "ReferenceError: Cannot access 'NEST_CONFIG' before initialization\n    at http://localhost:8128/main.mjs:53:39"
+EXC "ReferenceError: Cannot access 'NEST_CONFIG' before initialization\n    at http://localhost:8128/main.mjs:53:39"
+HTTP 404 http://localhost:8128/favicon.ico
+LOG error Failed to load resource: the server responded with a status of 404 (Not Found)

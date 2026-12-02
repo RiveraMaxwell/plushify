@@ -10,20 +10,33 @@ const model: ProjectModel = {
   originalSize: [2, 3, 1],
 }
 
-function renderInspector(project: StudioDocument, onScaleChange = vi.fn()) {
-  render(<CalibrationToolInspector project={project} measurement={undefined} measureActive={false} measuring={false} unit="cm" rounded={false} onUnitChange={vi.fn()} onRoundedChange={vi.fn()} onToggleMeasurement={vi.fn()} onClearMeasurement={vi.fn()} onScaleChange={onScaleChange} />)
-  return onScaleChange
+function renderInspector(project: StudioDocument, onScaleChange = vi.fn(), onFabricWidthChange = vi.fn()) {
+  render(<CalibrationToolInspector project={project} measurement={undefined} measureActive={false} measuring={false} unit="cm" rounded={false} onUnitChange={vi.fn()} onRoundedChange={vi.fn()} onToggleMeasurement={vi.fn()} onScaleChange={onScaleChange} onFabricWidthChange={onFabricWidthChange} />)
+  return { onScaleChange, onFabricWidthChange }
 }
 
 afterEach(cleanup)
 
 describe('CalibrationToolInspector', () => {
   it('supplies canonical schema-3 subdocuments to the sizing editor', () => {
-    const onScaleChange = renderInspector(createProject('Fox', model, [{ id: 0, displayId: 1, name: 'Piece 1', faceIds: [0], colorId: 'fabric-1', rotation: 0 }]))
+    const { onScaleChange } = renderInspector(createProject('Fox', model, [{ id: 0, displayId: 1, name: 'Piece 1', faceIds: [0], colorId: 'fabric-1', rotation: 0 }]))
 
     expect(screen.getByText('Scale calibration')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('width in centimeters'), { target: { value: '20' } })
     expect(onScaleChange).toHaveBeenCalledWith(10)
+  })
+
+  it('forwards editable bolt width to the forecast', () => {
+    const { onFabricWidthChange } = renderInspector(createProject('Fox', model, [{ id: 0, displayId: 1, name: 'Piece 1', faceIds: [0], colorId: 'fabric-1', rotation: 0 }]))
+
+    fireEvent.change(screen.getByLabelText('Fabric width in centimeters'), { target: { value: '110' } })
+    expect(onFabricWidthChange).toHaveBeenCalledWith(110)
+  })
+
+  it('shows the yard buy count in the forecast row', () => {
+    renderInspector(createProject('Fox', model, [{ id: 0, displayId: 1, name: 'Piece 1', faceIds: [0], colorId: 'fabric-1', rotation: 0 }]))
+
+    expect(screen.getByText('1 yard')).toBeInTheDocument()
   })
 
 })

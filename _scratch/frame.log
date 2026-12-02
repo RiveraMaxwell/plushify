@@ -1,0 +1,34 @@
+settled: {"fixture":"agumon","pieces":24,"bolt":150,"yards":3,"baseline":{"yards":4},"nest":{"yards":3,"binW":148,"binH":272.32,"utilization":0.48166310626275877,"elapsedMs":6422},"checks":{"overlaps":0,"outsi
+metric : svg-nest: 3 yards · util 48.2% · 6422 ms · 1 OUTSIDE
+debug  : {
+ "bin": {
+  "width": 148,
+  "height": 272.32
+ },
+ "audited": 24,
+ "outside": [
+  {
+   "index": 1,
+   "box": {
+    "minX": -0.06107540000004974,
+    "minY": 82.43738760000001,
+    "maxX": 45.39892459999999,
+    "maxY": 134.8473876,
+    "width": 45.460000000000036,
+    "height": 52.40999999999998
+   },
+   "over": [
+    0.06107540000004974,
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}
+Warning: Detected unsettled top-level await at file:///d:/source_code/plushify/_scratch/frame-probe.mjs:28
+await evaluate(`document.getElementById('budget').value = '2500'; document.getElementById('fixture').value = 'agumon'; document.getElementById('run').click();`);
+^
+
+
+

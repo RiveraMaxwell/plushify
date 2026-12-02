@@ -1,0 +1,363 @@
+diff --git a/blender/riverify_scene.py b/blender/riverify_scene.py
+index e651f64..9e57610 100644
+--- a/blender/riverify_scene.py
++++ b/blender/riverify_scene.py
+@@ -1,122 +1,182 @@
+-# Plushify scene exporter — a Blender add-on that marks where a plush goes in a backdrop
+-# scene and exports the whole thing as a ZIP the Plushify workbench can import.
++# Riverify scene exporter — a Blender add-on that marks where a plush goes in a backdrop
++# scene and exports the whole thing as a ZIP the Riverify workbench imports.
+ #
+ # The package is scene.glb (geometry, materials, embedded textures) plus scene.json
+-# (human-editable marker transforms). Markers carry position and rotation only — the
+-# Plushify side owns prop sizing, so scale is deliberately never exported.
++# (marker transforms). Marking is a name suffix on the object itself:
++#   .riverify:1  plush position — the default place the plush stands. Singleton.
++#   .riverify:2  custom object — a resizable prop.
++#   .riverify:3  plush position (alternate) — an extra spot the plush can be moved to in the app.
++#
++# Markers carry position and rotation only — the app owns prop sizing, so scale is never
++# exported. Anchor objects (types 1 and 3) are hidden out of the GLB so they never render;
++# the app draws clickable circles at their positions instead.
+ 
+ bl_info = {
+-    "name": "Plushify Scene Exporter",
+-    "author": "Plushify",
+-    "version": (1, 0, 0),
++    "name": "Riverify Scene Exporter",
++    "author": "Riverify",
++    "version": (2, 0, 0),
+     "blender": (4, 2, 0),
+-    "location": "View3D > Sidebar > Plushify",
+-    "description": "Mark a plush position and resizable props, then export a Plushify scene package",
++    "location": "View3D > Sidebar > Riverify",
++    "description": "Mark plush positions and resizable props, then export a Riverify scene package",
+     "category": "Export",
+ }
+ 
+ import bpy
+ import json
+ import os
++import re
+ import tempfile
+ import zipfile
+ from datetime import datetime
+ from bpy.props import StringProperty
+ from bpy_extras.io_utils import ExportHelper
+ 
+-PLUSH_MARKER_NAME = "plushify.plush"
+-CUSTOM_PROPERTY = "plushify.custom"
+-SCENE_FORMAT = "plushify-scene"
+-SCENE_FORMAT_VERSION = 1
++SCENE_FORMAT = "riverify-scene"
++SCENE_FORMAT_VERSION = 2
++
++# Marker type ids, encoded as a ".riverify:<id>" name suffix.
++PLUSH = 1
++CUSTOM = 2
++PLUSH_SPOT = 3
++
++SUFFIX = re.compile(r"\.riverify:(\d+)$")
++MARKER_NAMES = {PLUSH: "plush position", CUSTOM: "custom object", PLUSH_SPOT: "plush spot"}
++
+ 
++def marker_type(obj):
++    """The marker type encoded in this object's name, or None when it is not marked."""
++    match = SUFFIX.search(obj.name)
++    return int(match.group(1)) if match else None
+ 
+-def plush_marker(context):
+-    """The scene's single plush marker, or None. There can only ever be one."""
+-    return context.scene.objects.get(PLUSH_MARKER_NAME)
+ 
++def objects_by_type(context, kind):
++    return [obj for obj in context.scene.objects if marker_type(obj) == kind]
+ 
+-def custom_objects(context):
+-    """Every object the user has marked as a resizable prop."""
+-    return [obj for obj in context.scene.objects if obj.get(CUSTOM_PROPERTY)]
++
++from mathutils import Vector
+ 
+ 
+ def marker_entry(obj):
+-    """position + rotation only — scale is owned by the Plushify side."""
++    """The surface the plush stands on, and the marker's facing — scale is owned by the app.
++
++    An object's origin sits at its centre, which would park the plush inside the marker; the
++    highest corner of the world-space bounding box is the surface it stands on. An empty's
++    bounding box is zero-size, so this degrades to its origin.
++    """
+     rotation = obj.matrix_world.to_quaternion()
+-    position = obj.matrix_world.translation
++    corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
++    top = max(corners, key=lambda corner: corner.y)
+     return {
+         "name": obj.name,
+-        "position": [round(position.x, 6), round(position.y, 6), round(position.z, 6)],
++        "position": [round(top.x, 6), round(top.y, 6), round(top.z, 6)],
+         "rotation": [round(rotation.x, 6), round(rotation.y, 6), round(rotation.z, 6), round(rotation.w, 6)],
+-        "baseScale": round(max(obj.dimensions), 6) if obj.dimensions.length else 1.0,
+     }
+ 
+ 
+-class PLUSHIFY_OT_add_plush_position(bpy.types.Operator):
+-    """Drop a marker showing where the plush model will stand. Only one per scene."""
+-    bl_idname = "plushify.add_plush_position"
+-    bl_label = "Add plush position"
++def mark_selected(context, kind):
++    """Apply the marker suffix to the selected object, replacing any marker it already carries.
++
++    Returns (ok, message). The plush position stays a singleton: a second type-1 mark is refused
++    here, and the importer refuses it again, so a hand-edited package cannot bypass the rule.
++    """
++    obj = context.active_object
++    if obj is None:
++        return False, "Select an object to mark it."
++    if marker_type(obj) == kind:
++        return False, f"{obj.name} is already marked as a {MARKER_NAMES[kind]}."
++    if kind == PLUSH and any(marker_type(other) == PLUSH for other in context.scene.objects if other != obj):
++        return False, "This scene already has a plush position. Unmark it to move the plush."
++    match = SUFFIX.search(obj.name)
++    if match:
++        obj.name = obj.name[: match.start()]
++    obj.name = f"{obj.name}.riverify:{kind}"
++    return True, f"Marked as {MARKER_NAMES[kind]}: {obj.name}"
++
++
++class RIVERIFY_OT_mark_plush(bpy.types.Operator):
++    """Mark the selected object as the default plush position. Only one per scene."""
++    bl_idname = "riverify.mark_plush"
++    bl_label = "Mark as plush position"
+     bl_options = {"REGISTER", "UNDO"}
+ 
++    @classmethod
++    def poll(cls, context):
++        return context.active_object is not None
++
+     def execute(self, context):
+-        if plush_marker(context) is not None:
+-            # The singleton rule is enforced here first; the importer checks it again, so a
+-            # hand-edited package that sneaks a second marker past Blender is still rejected.
+-            self.report({"ERROR"}, "This scene already has a plush position. Delete it to move the plush.")
+-            return {"CANCELLED"}
+-        marker = bpy.data.objects.new(PLUSH_MARKER_NAME, None)
+-        marker.empty_display_type = "PLAIN_AXES"
+-        marker.empty_display_size = 0.5
+-        marker.matrix_world = context.scene.cursor.matrix.copy()
+-        context.collection.objects.link(marker)
+-        self.report({"INFO"}, "Plush position placed at the 3D cursor.")
+-        return {"FINISHED"}
++        ok, message = mark_selected(context, PLUSH)
++        self.report({"INFO" if ok else "ERROR"}, message)
++        return {"FINISHED"} if ok else {"CANCELLED"}
+ 
+ 
+-class PLUSHIFY_OT_mark_custom(bpy.types.Operator):
+-    """Mark the selected object as a resizable prop in the Plushify viewport."""
+-    bl_idname = "plushify.mark_custom"
++class RIVERIFY_OT_mark_custom(bpy.types.Operator):
++    """Mark the selected object as a resizable prop in the Riverify viewport."""
++    bl_idname = "riverify.mark_custom"
+     bl_label = "Mark as custom object"
+     bl_options = {"REGISTER", "UNDO"}
+ 
+     @classmethod
+     def poll(cls, context):
+-        return context.active_object is not None and context.active_object.type == "MESH"
++        return context.active_object is not None
+ 
+     def execute(self, context):
+-        context.active_object[CUSTOM_PROPERTY] = True
+-        self.report({"INFO"}, f"{context.active_object.name} is now a resizable custom object.")
+-        return {"FINISHED"}
++        ok, message = mark_selected(context, CUSTOM)
++        self.report({"INFO" if ok else "ERROR"}, message)
++        return {"FINISHED"} if ok else {"CANCELLED"}
+ 
+ 
+-class PLUSHIFY_OT_unmark_custom(bpy.types.Operator):
+-    """Stop the selected object being a resizable prop."""
+-    bl_idname = "plushify.unmark_custom"
+-    bl_label = "Unmark custom object"
++class RIVERIFY_OT_mark_plush_spot(bpy.types.Operator):
++    """Mark the selected object as an extra plush position — a spot the plush can be moved to."""
++    bl_idname = "riverify.mark_plush_spot"
++    bl_label = "Mark as plush spot"
+     bl_options = {"REGISTER", "UNDO"}
+ 
+     @classmethod
+     def poll(cls, context):
+-        return context.active_object is not None and bool(context.active_object.get(CUSTOM_PROPERTY))
++        return context.active_object is not None
+ 
+     def execute(self, context):
+-        del context.active_object[CUSTOM_PROPERTY]
++        ok, message = mark_selected(context, PLUSH_SPOT)
++        self.report({"INFO" if ok else "ERROR"}, message)
++        return {"FINISHED"} if ok else {"CANCELLED"}
++
++
++class RIVERIFY_OT_unmark(bpy.types.Operator):
++    """Remove the marker suffix from the selected object."""
++    bl_idname = "riverify.unmark"
++    bl_label = "Unmark object"
++    bl_options = {"REGISTER", "UNDO"}
++
++    @classmethod
++    def poll(cls, context):
++        return context.active_object is not None and marker_type(context.active_object) is not None
++
++    def execute(self, context):
++        match = SUFFIX.search(context.active_object.name)
++        if match:
++            context.active_object.name = context.active_object.name[: match.start()]
++            self.report({"INFO"}, f"Unmarked: {context.active_object.name}")
+         return {"FINISHED"}
+ 
+ 
+-class PLUSHIFY_OT_export_scene(bpy.types.Operator, ExportHelper):
+-    """Export this scene as a Plushify package (ZIP with scene.glb + scene.json)"""
+-    bl_idname = "plushify.export_scene"
+-    bl_label = "Export Plushify scene"
++class RIVERIFY_OT_export_scene(bpy.types.Operator, ExportHelper):
++    """Export this scene as a Riverify package (ZIP with scene.glb + scene.json)"""
++    bl_idname = "riverify.export_scene"
++    bl_label = "Export Riverify scene"
+     bl_options = {"REGISTER"}
+ 
+     filename_ext = ".zip"
+     filter_glob: StringProperty(default="*.zip", options={"HIDDEN"})
+ 
+     def execute(self, context):
+-        marker = plush_marker(context)
+-        if marker is None:
+-            self.report({"WARNING"}, "No plush position marker — the plush will stay at the origin.")
++        plushes = objects_by_type(context, PLUSH)
++        customs = objects_by_type(context, CUSTOM)
++        spots = objects_by_type(context, PLUSH_SPOT)
++        if len(plushes) > 1:
++            self.report({"ERROR"}, "This scene has more than one plush position; only one is allowed.")
++            return {"CANCELLED"}
++        if not plushes and not spots:
++            self.report({"WARNING"}, "No plush position — the plush will stay at the origin.")
+ 
+         scene_json = {
+             "format": SCENE_FORMAT,
+@@ -124,15 +184,20 @@ class PLUSHIFY_OT_export_scene(bpy.types.Operator, ExportHelper):
+             "exportedAt": datetime.now().isoformat(timespec="seconds"),
+             "blender": bpy.app.version_string,
+             "name": context.scene.name,
+-            "plush": marker_entry(marker) if marker is not None else None,
+-            "customObjects": [marker_entry(obj) for obj in custom_objects(context)],
++            "plush": marker_entry(plushes[0]) if plushes else None,
++            "customObjects": [marker_entry(obj) for obj in customs],
++            "plushPositions": [marker_entry(obj) for obj in spots],
+         }
+ 
+-        # Export the geometry into a temp GLB with the marker hidden so it never renders,
+-        # then bundle that GLB plus the JSON into the ZIP the workbench imports.
+-        was_hidden = marker.hide_viewport if marker is not None else False
+-        if marker is not None:
+-            marker.hide_viewport = True
++        # Anchor objects (the plush position and its alternates) exist only to carry a transform, so
++        # they are taken out of the scene for the export: the app draws clickable circles at their
++        # positions instead. Unlinking beats hiding — the glTF exporter's visibility handling is
++        # opt-in, but no exporter option can export an object that is in no collection.
++        anchors = plushes + spots
++        membership = [(obj, list(obj.users_collection)) for obj in anchors]
++        for obj, collections in membership:
++            for collection in collections:
++                collection.objects.unlink(obj)
+         handle, glb_path = tempfile.mkstemp(suffix=".glb")
+         os.close(handle)
+         try:
+@@ -141,45 +206,49 @@ class PLUSHIFY_OT_export_scene(bpy.types.Operator, ExportHelper):
+                 archive.write(glb_path, "scene.glb")
+                 archive.writestr("scene.json", json.dumps(scene_json, indent=2))
+         finally:
+-            if marker is not None:
+-                marker.hide_viewport = was_hidden
++            for obj, collections in membership:
++                for collection in collections:
++                    collection.objects.link(obj)
+             os.remove(glb_path)
+ 
+-        self.report({"INFO"}, "Exported Plushify scene package.")
++        self.report({"INFO"}, "Exported Riverify scene package.")
+         return {"FINISHED"}
+ 
+ 
+-class PLUSHIFY_PT_scene_panel(bpy.types.Panel):
+-    bl_label = "Plushify scene"
+-    bl_idname = "PLUSHIFY_PT_scene_panel"
++class RIVERIFY_PT_scene_panel(bpy.types.Panel):
++    bl_label = "Riverify scene"
++    bl_idname = "RIVERIFY_PT_scene_panel"
+     bl_space_type = "VIEW_3D"
+     bl_region_type = "UI"
+-    bl_category = "Plushify"
++    bl_category = "Riverify"
+ 
+     def draw(self, context):
+         layout = self.layout
+-        marker = plush_marker(context)
+-        layout.label(text="Plush position: set" if marker is not None else "Plush position: none")
+-        layout.operator(PLUSHIFY_OT_add_plush_position.bl_idname, text="Add plush position" if marker is None else "Plush position already set")
++        plushes = objects_by_type(context, PLUSH)
++        customs = objects_by_type(context, CUSTOM)
++        spots = objects_by_type(context, PLUSH_SPOT)
++        layout.label(text="Plush position: set" if plushes else "Plush position: none")
++        layout.operator(RIVERIFY_OT_mark_plush.bl_idname)
++        layout.operator(RIVERIFY_OT_mark_plush_spot.bl_idname)
++        layout.operator(RIVERIFY_OT_mark_custom.bl_idname)
++        layout.operator(RIVERIFY_OT_unmark.bl_idname)
++        for kind, group in ((PLUSH_SPOT, spots), (CUSTOM, customs)):
++            if group:
++                box = layout.box()
++                box.label(text=f"{MARKER_NAMES[kind]}s")
++                for obj in group:
++                    box.label(text=obj.name)
+         layout.separator()
+-        layout.operator(PLUSHIFY_OT_mark_custom.bl_idname)
+-        layout.operator(PLUSHIFY_OT_unmark_custom.bl_idname)
+-        marked = custom_objects(context)
+-        if marked:
+-            box = layout.box()
+-            box.label(text="Resizable props")
+-            for obj in marked:
+-                box.label(text=obj.name)
+-        layout.separator()
+-        layout.operator(PLUSHIFY_OT_export_scene.bl_idname)
++        layout.operator(RIVERIFY_OT_export_scene.bl_idname)
+ 
+ 
+ classes = (
+-    PLUSHIFY_OT_add_plush_position,
+-    PLUSHIFY_OT_mark_custom,
+-    PLUSHIFY_OT_unmark_custom,
+-    PLUSHIFY_OT_export_scene,
+-    PLUSHIFY_PT_scene_panel,
++    RIVERIFY_OT_mark_plush,
++    RIVERIFY_OT_mark_custom,
++    RIVERIFY_OT_mark_plush_spot,
++    RIVERIFY_OT_unmark,
++    RIVERIFY_OT_export_scene,
++    RIVERIFY_PT_scene_panel,
+ )
+ 
+ 
+@@ -195,3 +264,13 @@ def unregister():
+ 
+ if __name__ == "__main__":
+     register()
++
++    def poll(cls, context):
++        return context.active_object is not None and marker_type(context.active_object) is not None
++
++    def execute(self, context):
++        match = SUFFIX.search(context.active_object.name)
++        if match:
++            context.active_object.name = context.active_object.name[: match.start()]
++            self.report({"INFO"}, f"Unmarked: {context.active_object.name}")
++        return {"FINISHED"}

@@ -1,0 +1,2 @@
+npm notice run app@0.0.0 npx
+npm notice run tsc --noEmit --ignoreConfig --strict --verbatimModuleSyntax --module esnext --moduleResolution bundler --target es2023 --skipLibCheck --lib es2023,dom ../_scratch/wiring.ts

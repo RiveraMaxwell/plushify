@@ -20,7 +20,7 @@
 
 - Create `app/src/persistence/duplicateProject.ts` — pure-ish helper + DB call to copy a saved project under a new id/name.
 - Create `app/src/features/preparation/sampleProject.ts` — exports `SAMPLE_OBJ_URL`, `SAMPLE_OBJ_FILE_NAME`, `sampleProjectName()`; pure, unit-tested.
-- Add `app/public/samples/sample-plush.obj` — the bundled sample mesh (already present in the repo).
+- Add `app/public/samples/sample-plush.obj` — the bundled sample mesh (UV-mapped plush cut-out template; see Task 4 Step 1).
 - Create `app/src/features/preparation/sampleProject.test.ts` — unit tests for the sample OBJ module.
 - Modify `app/src/hooks/useProjects.ts` — add `duplicate(id)`.
 - Modify `app/src/App.tsx` (`Dashboard`, `App` routes) — confirm deletes, search filter, Duplicate button, "Load sample" wiring (passes `onLoadSample` into the `/new` route).
@@ -301,7 +301,7 @@ git commit -m "feat: duplicate a project from the dashboard"
 
 - [ ] **Step 1: Create the sample OBJ module**
 
-The sample is served as a static asset (like `/credits/credits.json`): `app/public/samples/sample-plush.obj` — a radius-1, two-subdivision icosphere (162 vertices, 320 faces, ~8.7 KB) that is closed, manifold, and near-equilateral (low stretch). The file is **already present in the repo** at that path; do not regenerate it unless it is missing. If it is missing, recreate it by pasting the output of a midpoint-subdivision icosphere generator (as a one-off `node` script) into that file — the exact generator used is kept for provenance in the module header below.
+The sample is served as a static asset (like `/credits/credits.json`): `app/public/samples/sample-plush.obj` — a nine-piece plush **cut-out template** (body, head, two ears, two arms, two legs, tail), each piece a domed disc with its own UV island: 585 vertices, 585 texture coordinates, 576 faces. Corollary of the design: the asset **must** carry a UV map, because `processObj` rejects any face corner without `v/vt` and derives pattern pieces from UV islands. A closed icosphere with no `vt` lines (what this step originally specified) is unusable as a sample — it fails the importer on the first face. The generator is committed for reproducibility: `node scripts/make-sample-obj.mjs public/samples/sample-plush.obj` from `app/`.
 
 Create `app/src/features/preparation/sampleProject.ts`:
 
@@ -352,7 +352,7 @@ Expected: FAIL — module not found.
 - [ ] **Step 4: Verify the shipped asset is importable**
 
 The OBJ at `app/public/samples/sample-plush.obj` (already in the repo) must pass the real pipeline once Task 4 Step 5 is wired:
-Run: `npm --prefix app run dev`, open `/new?sample=1`. **Acceptance:** the sample produces a preparation draft with status past `finding-scale` and **no blocker (red) findings**. If the analyzer reports a blocker (for example a stretch finding above its threshold), replace the asset with a coarser icosphere (one subdivision, 42 vertices) and re-run until clean — do not tune the analyzer thresholds.
+Verified by assertion, not by eye: `sampleProject.test.ts` reads the shipped file from disk and runs it through the real `processObj`. **Acceptance:** at least five pieces, `diagnostics.stretch.degenerateFaces` empty, and `diagnostics.stretch.score < 0.3` (the template scores 0.055). `Run: npm --prefix app test -- --run src/features/preparation/sampleProject.test.ts`. Opening `/new?sample=1` in a browser stays a good manual confirmation that the draft passes `finding-scale` with no blocker findings, but it is no longer the only guard — the shipped asset had no UV map and only a browser check would have caught it, so it shipped broken. If a future asset trips a real analyzer blocker, replace the asset; do not tune the analyzer thresholds.
 
 - [ ] **Step 5: Auto-load the sample in the preparation workspace**
 

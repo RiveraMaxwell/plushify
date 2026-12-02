@@ -1,0 +1,41 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2magumon holds the gap by construction
+[22m[39magumon: 24 pcs, usedHeight 238.6 cm (3 yd), 587 ms
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mumbreon holds the gap by construction
+[22m[39mumbreon: 25 pcs, usedHeight 181.2 cm (2 yd), 238 ms
+
+ [32m✓[39m src/features/workbench/tools/MaterialsTool.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1537[2mms[22m[39m
+   [33m[2m✓[22m[39m MaterialsToolInspector[2m > [22mrenders the fabric editor [33m 773[2mms[22m[39m
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mmiltank holds the gap by construction
+[22m[39mmiltank: 31 pcs, usedHeight 355.7 cm (4 yd), 1641 ms
+
+ [32m✓[39m src/features/colors/ColorsEditor.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 2257[2mms[22m[39m
+   [33m[2m✓[22m[39m ColorsEditor[2m > [22mactivates a brush and edits a fabric name from the opened option [33m 1151[2mms[22m[39m
+ [32m✓[39m src/features/size/CuttingPreview.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2253[2mms[22m[39m
+   [33m[2m✓[22m[39m CuttingPreview[2m > [22mrenders yard sheet with dimension arrows, yard count, and grain [33m 1030[2mms[22m[39m
+   [33m[2m✓[22m[39m CuttingPreview[2m > [22mauto-expands yards until every piece fits [33m 692[2mms[22m[39m
+ [32m✓[39m src/features/print/contourNest.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3860[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22magumon holds the gap by construction [33m 761[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mumbreon holds the gap by construction [33m 381[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mmiltank holds the gap by construction [33m 1825[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mis deterministic across runs [33m 874[2mms[22m[39m
+[90mstderr[2m | src/features/wiki/wikiPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/credits/creditsPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/cloud/CloudSavePanel.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1103[2mms[22m[39m
+   [33m[2m✓[22m[39m CloudSavePanel[2m > [22masks for the first upload, then offers an update for a remembered copy [33m 922[2mms[22m[39m
+ [32m✓[39m src/features/size/SizeEditor.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1258[2mms[22m[39m
+   [33m[2m✓[22m[39m SizeEditor forecast recalculation[2m > [22mshows changed forecast inputs as stale without automatically recalculating [33m 952[2mms[22m[39m
+   [33m[2m✓[22m[39m SizeEditor forecast recalculation[2m > [22mshows remaining seconds while recalculating [33m 302[2mms[22m[39m
+ [32m✓[39m src/features/credits/creditsPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 3122[2mms[22m[39m
+   [33m[2m✓[22m[39m credits page[2m > [22mlinks a licence chip, leaves it inert without a URL, and shows no chip without a label [33m 3099[2mms[22m[39m
+ [32m✓[39m src/features/wiki/wikiPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 3161[2mms[22m[39m
+   [33m[2m✓[22m[39m wiki page[2m > [22mrenders the active page blocks and marks its sidebar link [33m 3157[2mms[22m[39m

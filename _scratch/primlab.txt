@@ -1,0 +1,16 @@
+primarina: fabric fabric-1, 11 yard instances, 14 print pieces
+lab polygons (yard instances fed to the size arms): 11
+  6:0 6:1F 5:0 5:1F 4:0 4:1 7:0 1:0 1:1F 0:0 0:1F
+lab templates (print pieces): 14
+  8:0 6:0 5:0 10:0 11:0 4:0 12:0 13:0 9:0 14:0 15:0 7:0 1:0 0:0
+size original: 2 yd | placed 11 | unplaced 0 | audit placed 11 missing 0
+  unplaced: 
+  audit missing: 
+size contour: 2 yd | placed 11 | unplaced 0 | audit placed 11 missing 0
+  unplaced: 
+  audit missing: 
+print original: 109 pages (108 tiled) | pieces 14 | placed 0 | bins 1 | audit placed undefined missing undefined
+print contour: 109 pages (108 tiled) | pieces 14 | placed 1 | bins 1 | audit placed 1 missing 0
+print stack-4: 85 pages (0 tiled) | pieces 14 | placed 126 | bins 85 | audit placed undefined missing undefined
+blueprint keys: 6:0 6:1F 5:0 5:1F 4:0 4:1 7:0 1:0 1:1F 0:0 0:1F 8:0 6:0 5:0 10:0 11:0 4:0 12:0 13:0 9:0 14:0 15:0 7:0 1:0 0:0
+EXIT=0  

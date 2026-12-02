@@ -1,0 +1,38 @@
+import { useState, type ChangeEvent } from 'react'
+import { representativePieceId, type DecorationStroke, type MarkingAsset, type PatternMarking, type PatternPiece } from '../types/project'
+
+interface Props { assets: MarkingAsset[]; markings: PatternMarking[]; strokes: DecorationStroke[]; pattern: PatternPiece[]; selectedId?: string; selectedStrokeId?: string; drawMode: boolean; penSize: number; penColor: string; strokeShowInPattern: boolean; strokeShowIn3D: boolean; onDrawMode: (on: boolean) => void; onPenSize: (size: number) => void; onPenColor: (color: string) => void; onStrokeShowInPattern: (show: boolean) => void; onStrokeShowIn3D: (show: boolean) => void; onClearStrokes: () => void; onSelectStroke: (id?: string) => void; onUpload: (file: File) => Promise<void>; onInsert: (assetId: string, pieceId: number) => void; onRemoveAsset: (assetId: string) => void; onSelect: (id?: string) => void; onChange: (id: string, changes: Partial<PatternMarking>) => void; onRemove: (id: string) => void }
+
+export function MarkingsEditor({ assets, markings, strokes, pattern, selectedId, selectedStrokeId, drawMode, penSize, penColor, strokeShowInPattern, strokeShowIn3D, onDrawMode, onPenSize, onPenColor, onStrokeShowInPattern, onStrokeShowIn3D, onClearStrokes, onSelectStroke, onUpload, onInsert, onRemoveAsset, onSelect, onChange, onRemove }: Props) {
+  const [error, setError] = useState('')
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [targetPieceId, setTargetPieceId] = useState(pattern[0]?.id ?? 0)
+  const selected = markings.find((marking) => marking.id === selectedId)
+  const selectedAsset = selected && assets.find((asset) => asset.id === selected.assetId)
+  const family = selected ? pattern.filter((piece) => representativePieceId(pattern, piece.id) === representativePieceId(pattern, selected.pieceId)) : []
+  async function upload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try { setError(''); await onUpload(file) } catch (reason) { setError(reason instanceof Error ? reason.message : 'The image could not be added.') }
+    event.target.value = ''
+  }
+  return <div className="markings-editor">
+    <section className="marking-draw-controls">
+      <label className="marking-upload"><input type="file" accept="image/png,.png" onChange={(event) => void upload(event)} /><span>+</span> Upload PNG artwork</label>
+      <button className={drawMode ? 'marking-draw active' : 'marking-draw'} aria-pressed={drawMode} onClick={() => onDrawMode(!drawMode)}>{drawMode ? 'Drawing on' : 'Draw on map'}</button>
+      <label>Pen size <output>{penSize}</output><input aria-label="Pen size" type="range" min="1" max="100" value={penSize} onChange={(event) => onPenSize(Number(event.target.value))} /></label>
+      <label>Color <input aria-label="Pen color" type="color" value={penColor} onChange={(event) => onPenColor(event.target.value)} /></label>
+      <div className="marking-visibility">
+        <button className={strokeShowInPattern ? '' : 'active'} aria-pressed={!strokeShowInPattern} onClick={() => onStrokeShowInPattern(!strokeShowInPattern)}>Exclude from pattern</button>
+        <button className={strokeShowIn3D ? '' : 'active'} aria-pressed={!strokeShowIn3D} onClick={() => onStrokeShowIn3D(!strokeShowIn3D)}>Exclude from 3D</button>
+      </div>
+      {strokes.length > 0 && (confirmClear ? <span className="marking-clear-confirm"><button onClick={() => { onClearStrokes(); setConfirmClear(false) }}>Confirm clear</button><button onClick={() => setConfirmClear(false)}>Cancel</button></span> : <button className="marking-clear" onClick={() => setConfirmClear(true)}>Clear Drawings ({strokes.length})</button>)}
+    </section>
+    {error && <p className="marking-error" role="alert">{error}</p>}
+    {assets.length > 0 && <label>Target piece<select aria-label="Decoration target piece" value={targetPieceId} onChange={(event) => setTargetPieceId(Number(event.target.value))}>{pattern.filter((piece) => (piece.templateId ?? piece.id) === piece.id).map((piece) => <option key={piece.id} value={piece.id}>{piece.name}</option>)}</select></label>}
+    <div className="asset-library" aria-label="Decoration artwork">{assets.map((asset) => { const count = markings.filter((marking) => marking.assetId === asset.id).length; return <article key={asset.id}><img src={asset.image} alt="" /><div><strong>{asset.name}</strong><small>{count} placed</small></div><button className="asset-place" onClick={() => onInsert(asset.id, targetPieceId)}>Insert on piece</button><button className="asset-remove" aria-label={`Remove ${asset.name} and its instances`} onClick={() => onRemoveAsset(asset.id)}>×</button></article> })}{!assets.length && <p>No artwork yet. Upload artwork, then insert it directly on a 2D piece.</p>}</div>
+    {selected && selectedAsset && <section className="marking-inspector"><div className="inspector-head"><span>Edit {selectedAsset.name}</span><button onClick={() => onRemove(selected.id)}>Remove</button></div><label>Scale <span>{selected.scale.toFixed(2)}×</span><input aria-label="Marking scale" type="range" min="0.1" max="5" step="0.05" value={selected.scale} onChange={(event) => onChange(selected.id, { scale: Number(event.target.value) })} /></label><label>Rotation <span>{Math.round(selected.rotation)}°</span><input aria-label="Marking rotation" type="range" min="-180" max="180" value={selected.rotation} onChange={(event) => onChange(selected.id, { rotation: Number(event.target.value) })} /></label><button className={selected.mirrored ? 'mirror active' : 'mirror'} aria-pressed={selected.mirrored} onClick={() => onChange(selected.id, { mirrored: !selected.mirrored })}>Mirror horizontally</button><div className="marking-visibility"><button className={selected.showInPattern === false ? 'active' : ''} aria-pressed={selected.showInPattern === false} onClick={() => onChange(selected.id, { showInPattern: selected.showInPattern === false })}>Exclude from pattern</button><button className={selected.showIn3D === false ? 'active' : ''} aria-pressed={selected.showIn3D === false} onClick={() => onChange(selected.id, { showIn3D: selected.showIn3D === false })}>Exclude from 3D</button><span className="mirror-indicator">Mirrored copies: {family.filter((piece) => piece.mirrored).length}/{family.length}</span></div></section>}
+    {strokes.length > 0 && <div className="marking-list stroke-list"><div className="marking-list-head"><span>Drawings</span><small>{strokes.length}</small></div>{strokes.map((stroke, index) => <button className={stroke.id === selectedStrokeId ? 'selected' : ''} key={stroke.id} onClick={() => onSelectStroke(stroke.id)}><i className="stroke-swatch" style={{ background: stroke.color }} /><span><strong>Stroke {index + 1}</strong><small>{stroke.points.length} points · pen {stroke.size}</small></span></button>)}</div>}
+    <div className="marking-list"><div className="marking-list-head"><span>Placed artwork</span><small>{markings.length}</small></div>{markings.length ? markings.map((marking) => { const asset = assets.find((candidate) => candidate.id === marking.assetId); return <button className={marking.id === selectedId ? 'selected' : ''} key={marking.id} onClick={() => onSelect(marking.id)}><img src={asset?.image} alt="" /><span><strong>{asset?.name ?? 'Missing artwork'}</strong><small>{pattern.find((piece) => piece.id === marking.pieceId)?.name ?? 'Pattern piece'}</small></span></button> }) : <p>No markings placed yet.</p>}</div>
+  </div>
+}

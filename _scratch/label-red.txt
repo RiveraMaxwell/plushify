@@ -1,0 +1,34 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print/prePrintLayout.test.ts --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/print/prePrintLayout.test.ts[2m [ src/features/print/prePrintLayout.test.ts ][22m
+[31m[1mError[22m: Transform failed with 1 error:
+D:/source_code/plushify/app/src/features/print/prePrintLayout.test.ts:197:0: ERROR: Unexpected "}"[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mD:/source_code/plushify/app/src/features/print/prePrintLayout.test.ts[39m:197:0
+[33m  
+  [33mUnexpected "}"[33m
+  195 |    })
+  196 |    })
+  197 |  })
+      |  ^
+  [39m
+[90m [2m❯[22m failureErrorWithLog node_modules/esbuild/lib/main.js:[2m1748:15[22m[39m
+[90m [2m❯[22m node_modules/esbuild/lib/main.js:[2m1017:50[22m[39m
+[90m [2m❯[22m responseCallbacks.<computed> node_modules/esbuild/lib/main.js:[2m884:9[22m[39m
+[90m [2m❯[22m handleIncomingPacket node_modules/esbuild/lib/main.js:[2m939:12[22m[39m
+[90m [2m❯[22m Socket.readFromStdout node_modules/esbuild/lib/main.js:[2m862:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 15:08:53
+[2m   Duration [22m 5.52s[2m (transform 65ms, setup 342ms, collect 0ms, tests 0ms, environment 2.59s, prepare 302ms)[22m
+

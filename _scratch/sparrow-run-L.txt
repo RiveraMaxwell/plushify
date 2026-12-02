@@ -1,0 +1,15 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts agumon L --scale pages
+21:26:16 sparrow wasm ready — thread_count 1, shard "L", fixtures agumon
+21:26:18 agumon: 24 yard pieces, 16 templates, paper A4
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:27:31 agumon pages svgnest-stack-10 cold → 50 pages (cut 15) in 70.1 s
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:27:38 agumon pages svgnest-stack-10 warm → 50 pages (cut 15) in 3.5 s
+21:28:13 agumon pages sparrow seed 1 @ 30 s → 40 (cut 15) in 34.3 s
+21:28:44 agumon pages sparrow seed 2 @ 30 s → 39 (cut 15) in 31.5 s
+21:29:17 agumon pages sparrow seed 3 @ 30 s → 40 (cut 16) in 32.6 s
+21:31:20 agumon pages sparrow seed 1 @ 120 s → 40 (cut 16) in 123.0 s
+21:31:52 agumon pages sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+21:31:52 [1/1] agumon done in 336.1 s
+21:31:52 ok - shard "L" finished 1 document(s)

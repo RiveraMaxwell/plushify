@@ -1,0 +1,12 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print/prePrintLayout.test.ts --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/print/prePrintLayout.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 255[2mms[22m[39m
+[31m   [31m×[31m pre-print layout[2m > [22muses temporary settings for Sparrow and never changes the source project[39m[32m 124[2mms[22m[39m
+[31m     → expected 27.3 to be close to 273, received difference is 245.7, but expected 0.005[39m
+   [32m✓[39m pre-print layout[2m > [22mrejects invalid temporary page margins before invoking Sparrow[32m 31[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22mwidens the Sparrow strip so oversized patterns can be nested then tiled across pages[32m 11[2mms[22m[39m
+[31m   [31m×[31m pre-print layout[2m > [22mrotates seam marks by Sparrow placement rotation so they stay at the seam junctions[39m[32m 82[2mms[22m[39m
+[31m     → expected [ { index: 1, placements: [ …(2) ] } ] to have a length of 2 but got 1[39m

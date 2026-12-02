@@ -1,0 +1,70 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts primarina F
+21:02:35 sparrow wasm ready — thread_count 1, shard "F", fixtures primarina
+21:02:40 primarina: 11 yard pieces, 14 templates, paper A4
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:03:59 primarina yard svgnest-pool cold → 2 yd in 73.5 s
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:04:10 primarina yard svgnest-pool warm → 2 yd in 3.6 s
+21:04:44 primarina yard sparrow seed 1 @ 30 s → 2 in 33.6 s
+21:05:17 primarina yard sparrow seed 2 @ 30 s → 2 in 33.5 s
+21:05:51 primarina yard sparrow seed 3 @ 30 s → 2 in 33.9 s
+21:07:55 primarina yard sparrow seed 1 @ 120 s → 2 in 124.1 s
+21:08:29 primarina yard sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:12:05 primarina pages svgnest-stack-10 cold → 78 pages (cut 13) in 207.8 s
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:12:14 primarina pages svgnest-stack-10 warm → 78 pages (cut 13) in 6.0 s
+21:12:47 primarina pages sparrow seed 1 @ 30 s → 70 (cut 14) in 32.9 s
+21:13:20 primarina pages sparrow seed 2 @ 30 s → 70 (cut 13) in 32.4 s
+21:13:54 primarina pages sparrow seed 3 @ 30 s → 70 (cut 14) in 34.5 s
+21:16:04 primarina pages sparrow seed 1 @ 120 s → 70 (cut 14) in 129.5 s
+21:16:45 primarina pages sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+21:16:45 [1/1] primarina done in 850.1 s
+21:16:45 ok - shard "F" finished 1 document(s)

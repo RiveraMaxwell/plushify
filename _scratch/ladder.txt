@@ -1,0 +1,24 @@
+grovyle: 24 pieces, 10 cols, sheet 194.0cm, area 11227cm2, floor 3 rows
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 3, inside: true, Arotation: 0, Brotation: 0 }
+  rows  2 bin   56.2cm: seated 16 unplaced 4 spill 4 used   54.1cm pages  20 cut 13 << INCOMPLETE
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+  rows  3 bin   84.3cm: seated 22 unplaced 2 spill 0 used   81.8cm pages  27 cut 20 << INCOMPLETE
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+  rows  4 bin  112.4cm: seated 22 unplaced 2 spill 0 used   81.8cm pages  27 cut 20 << INCOMPLETE
+  rows  5 bin  140.5cm: seated 24 unplaced 0 spill 0 used  135.5cm pages  34 cut 22 OK
+  rows  6 bin  168.6cm: seated 24 unplaced 0 spill 0 used  141.2cm pages  36 cut 22 OK
+  rows  7 bin  196.7cm: seated 24 unplaced 0 spill 0 used  141.2cm pages  36 cut 22 OK
+  rows  8 bin  224.8cm: seated 24 unplaced 0 spill 0 used  141.2cm pages  36 cut 22 OK
+  rows  9 bin  252.9cm: seated 24 unplaced 0 spill 0 used  141.2cm pages  36 cut 22 OK
+  rows 10 bin  281.0cm: seated 24 unplaced 0 spill 0 used  141.2cm pages  36 cut 22 OK
+  rows 11 bin  309.1cm: seated 24 unplaced 0 spill 0 used  141.2cm pages  36 cut 22 OK
+  rows 12 bin  337.2cm: seated 24 unplaced 0 spill 0 used  141.2cm pages  36 cut 22 OK
+  rows 13 bin  365.3cm: seated 24 unplaced 0 spill 0 used  141.2cm pages  36 cut 22 OK
+tightest complete: 5 rows -> 34 pages | estimate (floor + 2 = 5 rows): 34 pages
+VERDICT: auto height is a no-op here
+EXIT=0

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlushSim — seam-aware stuffing preview</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport"></div>
+      <aside id="panel"></aside>
+      <header id="topbar">
+        <label class="button">
+          Open OBJ
+          <input id="file" type="file" accept=".obj,model/obj" hidden />
+        </label>
+        <button id="sample" type="button">Load sample</button>
+        <span id="status">Drop an OBJ anywhere, or load the sample.</span>
+      </header>
+    </div>
+    <script>
+      // Opening this file from disk cannot work: browsers block ES modules and workers on file://.
+      if (location.protocol === 'file:') {
+        document.getElementById('status').textContent =
+          'Opened from disk. Run "npm run dev" and use the http://localhost URL instead.'
+      }
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

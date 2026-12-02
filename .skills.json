@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "agent-rules-books-refactoring": {
+      "version": "1.0.0",
+      "installedAt": "2026-11-28T17:23:34.764Z",
+      "platform": "junie",
+      "contentHash": "1ecb963f37671478e579b91979f4c8fd32f5fca8ec19d9337bac0ee74b68c6ee"
+    }
+  }
+}

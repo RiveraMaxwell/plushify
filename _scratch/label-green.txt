@@ -1,0 +1,41 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print/prePrintLayout.test.ts --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/print/prePrintLayout.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 68[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22muses temporary settings for Sparrow and never changes the source project[32m 24[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22mrejects invalid temporary page margins before invoking Sparrow[32m 6[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22mproduction adapter forwards the project settings instead of hardcoding them[32m 5[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22mwidens the Sparrow strip so oversized patterns can be nested then tiled across pages[32m 4[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22mrotates seam marks by Sparrow placement rotation so they stay at the seam junctions[32m 10[2mms[22m[39m
+[31m   [31m×[31m pre-print layout[2m > [22mkeeps the label anchor inside an asymmetric piece after Sparrow rotates it[39m[32m 17[2mms[22m[39m
+[31m     → expected false to be true // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/print/prePrintLayout.test.ts[2m > [22mpre-print layout[2m > [22mkeeps the label anchor inside an asymmetric piece after Sparrow rotates it
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m src/features/print/prePrintLayout.test.ts:[2m194:20[22m[39m
+    [90m192| [39m      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - …
+    [90m193| [39m    }
+    [90m194| [39m    [34mexpect[39m(inside)[33m.[39m[34mtoBe[39m([35mtrue[39m)
+    [90m   | [39m                   [31m^[39m
+    [90m195| [39m  })
+    [90m196| [39m})
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 15:10:19
+[2m   Duration [22m 6.17s[2m (transform 309ms, setup 363ms, collect 380ms, tests 68ms, environment 2.75s, prepare 315ms)[22m
+

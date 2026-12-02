@@ -1,0 +1,16 @@
+agumon      24p  original 4 yd · contour 3 yd  |  original 60 · contour 60 · stack-10 48  7.9s
+           5 panels, 280 kB of SVG, label sizes font-size="73.152" / font-size="15.52"
+dragonite   33p  original 14 yd · contour 12 yd  |  original 240 · contour 240 · stack-10 185  13.0s
+           5 panels, 922 kB of SVG, label sizes font-size="73.152" / font-size="15.52" font-size="12.416"
+grovyle     28p  original 2 yd · contour 2 yd  |  original 65 · contour 64 · stack-10 41  4.6s
+           5 panels, 252 kB of SVG, label sizes font-size="73.152" / font-size="15.52"
+latias      27p  original 7 yd · contour 7 yd  |  original 210 · contour 211 · stack-10 155  6.6s
+           5 panels, 895 kB of SVG, label sizes font-size="73.152" / font-size="15.52" font-size="12.416"
+miltank     31p  original 5 yd · contour 4 yd  |  original 141 · contour 140 · stack-10 97  8.3s
+           5 panels, 722 kB of SVG, label sizes font-size="73.152" / font-size="15.52" font-size="12.416"
+primarina   11p  original 2 yd · contour 2 yd  |  original 109 · contour 109 · stack-10 85  4.2s
+           5 panels, 542 kB of SVG, label sizes font-size="73.152" / font-size="15.52" font-size="12.416"
+umbreon     25p  original 3 yd · contour 2 yd  |  original 52 · contour 51 · stack-10 34  4.5s
+           5 panels, 239 kB of SVG, label sizes font-size="73.152" / font-size="15.52"
+ok - 7 documents, 3.9 MB of inline SVG in total
+EXIT=0 

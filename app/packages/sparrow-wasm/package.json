@@ -1,0 +1,17 @@
+{
+  "name": "@plushify/sparrow-wasm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs"
+  },
+  "exports": {
+    "./run": {
+      "types": "./pkg/sparrow_lab_wasm.d.ts",
+      "import": "./pkg/sparrow_lab_wasm.js"
+    },
+    "./wasm": "./pkg/sparrow_lab_wasm_bg.wasm"
+  },
+  "files": ["pkg", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "src", "scripts"]
+}

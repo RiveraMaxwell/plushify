@@ -1,0 +1,23 @@
+dragonite: 33 pieces, widest 72.4 cm, tallest 212.0 cm
+  createYardLayout 1 yd -> unplaced 29
+  createYardLayout 4 yd -> unplaced 24
+  createYardLayout 6 yd -> unplaced 24
+  createYardLayout 9 yd -> unplaced 20
+  createYardLayout 12 yd -> unplaced 8
+  createYardLayout 15 yd -> unplaced 0
+  fitYardLayout -> 4 yd, unplaced 24
+  fitYardLayout(min 12) -> 14 yd, unplaced 0
+  widest unplaced at 4 yd: 72.4x202.9, 49.0x109.9, 66.1x101.4
+  polygons 33
+latias: 27 pieces, widest 89.8 cm, tallest 141.8 cm
+  createYardLayout 1 yd -> unplaced 19
+  createYardLayout 4 yd -> unplaced 12
+  createYardLayout 6 yd -> unplaced 5
+  createYardLayout 9 yd -> unplaced 0
+  createYardLayout 12 yd -> unplaced 0
+  createYardLayout 15 yd -> unplaced 0
+  fitYardLayout -> 7 yd, unplaced 0
+  fitYardLayout(min 12) -> 12 yd, unplaced 0
+  widest unplaced at 4 yd: 
+  polygons 27
+EXIT=0 

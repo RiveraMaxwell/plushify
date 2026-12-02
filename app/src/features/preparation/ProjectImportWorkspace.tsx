@@ -1,5 +1,8 @@
 import { useState, type ComponentType } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CloudImportPanel } from '../../cloud/CloudImportPanel'
+// CLOUD-SAVES: the imported copy stays linked to its cloud save, so "Update" edits the same one.
+import { rememberCloudCopy, type CloudCopy } from '../../cloud/config'
 import { saveProject } from '../../persistence/database'
 import { MAX_PROJECT_FILE_BYTES, type ImportedProject, type ProjectImportDetails } from '../../persistence/projectImport'
 import { parseProjectData } from '../../persistence/riverifyArchive'
@@ -11,7 +14,7 @@ interface ProjectImportWorkspaceProps {
   PreviewComponent: ComponentType<{ model?: ProjectModel; pattern?: PatternPiece[]; fabrics?: FabricColor[]; hideCameraPanel?: boolean }>
 }
 
-interface Review { file: File; imported: ImportedProject }
+interface Review { file: File; imported: ImportedProject; cloud?: CloudCopy }
 
 function formatBytes(bytes: number): string {
   return bytes < 1024 ? `${bytes} B` : bytes < 1024 ** 2 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`
@@ -32,7 +35,7 @@ export function ProjectImportWorkspace({ PreviewComponent }: ProjectImportWorksp
   const [parsing, setParsing] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  async function chooseFile(file?: File) {
+  async function chooseFile(file?: File, cloud?: CloudCopy) {
     if (!file) return
     setError('')
     setReview(undefined)
@@ -40,7 +43,7 @@ export function ProjectImportWorkspace({ PreviewComponent }: ProjectImportWorksp
     if (file.size > MAX_PROJECT_FILE_BYTES) { setError('This project file is larger than the 25 MB import limit.'); return }
     setParsing(true)
     try {
-      setReview({ file, imported: await parseProjectData(await file.arrayBuffer()) })
+      setReview({ file, imported: await parseProjectData(await file.arrayBuffer()), cloud })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The project could not be read.')
     } finally {
@@ -54,6 +57,7 @@ export function ProjectImportWorkspace({ PreviewComponent }: ProjectImportWorksp
     setError('')
     try {
       await saveProject(review.imported.project)
+      if (review.cloud) rememberCloudCopy(review.imported.project.id, review.cloud)
       navigate(`/workspace/${review.imported.project.id}?tool=Showcase`, { state: { importNotice: review.imported.warnings.join(' ') } })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The project could not be saved.')
@@ -64,7 +68,7 @@ export function ProjectImportWorkspace({ PreviewComponent }: ProjectImportWorksp
   const project = review?.imported.project
   const model = project?.sourceMesh.model
   return <main className="app-shell import-shell">
-    <Header hideActions backLabel="Back to dashboard" />
+    <Header backLabel="Back to dashboard" />
     <section className="workspace compact">
       <div className={`studio-card import-studio project-import-studio${model ? ' has-review' : ' without-preview'}`}>
         <section className="import-panel project-import-panel">
@@ -74,6 +78,7 @@ export function ProjectImportWorkspace({ PreviewComponent }: ProjectImportWorksp
               <input type="file" accept=".riverify" disabled={parsing} onChange={(event) => { void chooseFile(event.target.files?.[0]); event.currentTarget.value = '' }} />
               <span className="drop-icon">{parsing ? '...' : 'SF'}</span><strong>Drop or select a .riverify file</strong>
             </label>
+            <CloudImportPanel onFile={(file, cloud) => void chooseFile(file, cloud)} />
           </> : null}
           {error && <div className="error" role="alert">{error}</div>}
         </section>

@@ -1,0 +1,13 @@
+primarina: 20 rows, 3 fabrics
+Size panel rows (fabricEstimatesFromScale):
+  fabric-1 "Main fabric": 1 yd, cut area 10534 cm²
+  fabric-b06b0793-b7d8-4238-9100-6930c4652650 "Fabric 2": 1 yd, cut area 10615 cm²
+  fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 "Fabric 3": 1 yd, cut area 10751 cm²
+yard sheet fabric-1 "Main fabric": pieces 1,2,3,4,5,6 (6 templates) → 11 instances expected, sheet 2 yd has 11 placed / 0 unplaced; plan99 11/0
+yard sheet fabric-b06b0793-b7d8-4238-9100-6930c4652650 "Fabric 2": pieces 7,8 (2 templates) → 3 instances expected, sheet 3 yd has 3 placed / 0 unplaced; plan99 3/0
+yard sheet fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 "Fabric 3": pieces 9,10,11,12,13,14 (6 templates) → 6 instances expected, sheet 3 yd has 6 placed / 0 unplaced; plan99 6/0
+computeFittedEstimates (baked rows the UI shows):
+  fabric-1 "Main fabric": 2 yd
+  fabric-b06b0793-b7d8-4238-9100-6930c4652650 "Fabric 2": 3 yd
+  fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 "Fabric 3": 3 yd
+EXIT=0  

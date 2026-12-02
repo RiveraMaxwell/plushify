@@ -1,0 +1,286 @@
+=== tsc -b ===
+npm notice run app@0.0.0 npx
+npm notice run tsc -b
+TSC_EXIT=0
+=== oxlint ===
+npm notice run app@0.0.0 npx
+npm notice run oxlint
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/workbench/rotateMode.tsx:38:17]
+ 37 | 
+ 38 | export function useRotateMode() {
+    :                 ^^^^^^^^^^^^^
+ 39 |   return useContext(RotateContext)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.
+    ,-[src/features/workbench/rotateMode.tsx:13:14]
+ 12 | 
+ 13 | export const RotateContext = createContext<RotateMode | undefined>(undefined)
+    :              ^^^^^^^^^^^^^
+ 14 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/preview/SceneModel.tsx:14:17]
+ 13 |  */
+ 14 | export function configureSceneLoader(loader: GLTFLoader): void {
+    :                 ^^^^^^^^^^^^^^^^^^^^
+ 15 |   loader.setMeshoptDecoder(MeshoptDecoder)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/preview/SceneModel.tsx:38:14]
+ 37 |  */
+ 38 | export const sceneNodeName = (name: string) => PropertyBinding.sanitizeNodeName(name)
+    :              ^^^^^^^^^^^^^
+ 39 | 
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/preview/SceneModel.tsx:51:17]
+ 50 |  */
+ 51 | export function applyCustomScales(scene: Object3D, { names, customSizes, customAxes, reportCustomBase, authoredScale, centimetresPerUnit }: {
+    :                 ^^^^^^^^^^^^^^^^^
+ 52 |   names: string[]
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/preview/SceneModel.tsx:95:17]
+ 94 |  */
+ 95 | export function sceneUnitInModelUnits(centimetresPerUnit: number): number {
+    :                 ^^^^^^^^^^^^^^^^^^^^^
+ 96 |   const perUnit = Number.isFinite(centimetresPerUnit) && centimetresPerUnit > 0 ? centimetresPerUnit : CENTIMETRES_PER_SCENE_UNIT
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/preview/SceneModel.tsx:121:17]
+ 120 |  */
+ 121 | export function applySceneShading(scene: Object3D) {
+     :                 ^^^^^^^^^^^^^^^^^
+ 122 |   const shared = new Map<Material, Material>()
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/preview/SceneModel.tsx:151:17]
+ 150 |  */
+ 151 | export function applySpotVisibility(scene: Object3D, { names, occupied }: { names: string[]; occupied: string | null }) {
+     :                 ^^^^^^^^^^^^^^^^^^^
+ 152 |   const spots = new Set(names.map(sceneNodeName))
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/workbench/tools/PiecesTool.tsx:212:17]
+ 211 | const DirectionOverlayContext = createContext(false)
+ 212 | export function useDirectionOverlay() { return useContext(DirectionOverlayContext) }
+     :                 ^^^^^^^^^^^^^^^^^^^
+ 213 | 
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/workbench/sceneMode.tsx:188:17]
+ 187 | 
+ 188 | export function useSceneMode() {
+     :                 ^^^^^^^^^^^^
+ 189 |   return useContext(SceneContext)
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/workbench/sceneMode.tsx:193:14]
+ 192 | /** Lets a consumer outside the provider destructure without optional chaining. */
+ 193 | export const EMPTY_SCENE_LIBRARY: SceneLibrary = {
+     :              ^^^^^^^^^^^^^^^^^^^
+ 194 |   scenes: [], sceneId: null, activeScene: null, presets: [], presetId: null, backdropIndex: 0, customSizes: {}, customAxes: {}, customBases: {}, plushPositionOverride: null, importErrors: [], store: () => {}, scenesEnabled: false, centimetresPerUnit: 100,
+     `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/lab/LabWorkspace.tsx:29:14]
+ 28 | /** The stopwatch under the Run button: MM:SS, so a 14-minute batch reads as one number. */
+ 29 | export const mmss = (ms: number): string => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
+    :              ^^^^
+ 30 | /** Arm names in first-seen order, so a batch keeps original → contour → svgnest-stack across rows. */
+    `----
+
+Found 12 warnings and 0 errors.
+Finished in 160ms on 210 files with 103 rules using 8 threads.
+OXLINT_EXIT=0
+=== vitest run ===
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2magumon holds the gap by construction
+[22m[39magumon: 24 pcs, usedHeight 238.6 cm (3 yd), 686 ms
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mumbreon holds the gap by construction
+[22m[39mumbreon: 25 pcs, usedHeight 181.2 cm (2 yd), 348 ms
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mmiltank holds the gap by construction
+[22m[39mmiltank: 31 pcs, usedHeight 355.7 cm (4 yd), 2183 ms
+
+ [32m✓[39m src/features/size/CuttingPreview.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3040[2mms[22m[39m
+   [33m[2m✓[22m[39m CuttingPreview[2m > [22mrenders yard sheet with dimension arrows, yard count, and grain [33m 1581[2mms[22m[39m
+   [33m[2m✓[22m[39m CuttingPreview[2m > [22mauto-expands yards until every piece fits [33m 729[2mms[22m[39m
+ [32m✓[39m src/features/print/contourNest.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 5233[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22magumon holds the gap by construction [33m 980[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mumbreon holds the gap by construction [33m 578[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mmiltank holds the gap by construction [33m 2502[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mis deterministic across runs [33m 1146[2mms[22m[39m
+ [32m✓[39m src/features/colors/ColorsEditor.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 3101[2mms[22m[39m
+   [33m[2m✓[22m[39m ColorsEditor[2m > [22mactivates a brush and edits a fabric name from the opened option [33m 1612[2mms[22m[39m
+   [33m[2m✓[22m[39m ColorsEditor[2m > [22mhides fur sliders unless fur editing is enabled [33m 301[2mms[22m[39m
+   [33m[2m✓[22m[39m ColorsEditor[2m > [22mopens one fabric option at a time from the row [33m 649[2mms[22m[39m
+[90mstderr[2m | src/features/wiki/wikiPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/credits/creditsPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/lab/lab.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 10248[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mclears both caches and re-runs when Clean cache is pressed [33m 2286[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mfills the tables from the Run button [33m 596[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mcounts while a run is live, freezes when it ends, and resets on the next Run [33m 3035[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mwalks every source, one table row and one panel per arm per document [33m 3343[2mms[22m[39m
+ [32m✓[39m src/features/credits/creditsPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 3766[2mms[22m[39m
+   [33m[2m✓[22m[39m credits page[2m > [22mlinks a licence chip, leaves it inert without a URL, and shows no chip without a label [33m 3761[2mms[22m[39m
+ [32m✓[39m src/features/wiki/wikiPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 4230[2mms[22m[39m
+   [33m[2m✓[22m[39m wiki page[2m > [22mrenders the active page blocks and marks its sidebar link [33m 4227[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/MaterialsTool.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1639[2mms[22m[39m
+   [33m[2m✓[22m[39m MaterialsToolInspector[2m > [22mrenders the fabric editor [33m 923[2mms[22m[39m
+ [32m✓[39m src/features/preparation/ProjectImportWorkspace.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1454[2mms[22m[39m
+   [33m[2m✓[22m[39m ProjectImportWorkspace[2m > [22mdoes not show the 3D viewport before a project file is opened [33m 818[2mms[22m[39m
+   [33m[2m✓[22m[39m ProjectImportWorkspace[2m > [22mreviews a valid project before saving it and imports only on confirmation [33m 562[2mms[22m[39m
+ [32m✓[39m src/features/seams/SeamEditor.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1464[2mms[22m[39m
+   [33m[2m✓[22m[39m SeamEditor[2m > [22mswitches between vertex and knife mode via the icon switch [33m 1204[2mms[22m[39m
+ [32m✓[39m src/features/preparation/sampleProject.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 24300[2mms[22m[39m
+   [33m[2m✓[22m[39m sampleProject[2m > [22mships a sample the real importer accepts [33m 24289[2mms[22m[39m
+ [32m✓[39m src/features/preparation/PreparationWorkspace.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 789[2mms[22m[39m
+   [33m[2m✓[22m[39m PreparationWorkspace[2m > [22mshows the 3D viewport only after an OBJ file has been opened and processed [33m 785[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/PiecesTool.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 873[2mms[22m[39m
+   [33m[2m✓[22m[39m PiecesToolInspector[2m > [22mreveals the opened menu and enables printing by default [33m 512[2mms[22m[39m
+ [32m✓[39m src/cloud/CloudSavePanel.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 831[2mms[22m[39m
+   [33m[2m✓[22m[39m CloudSavePanel[2m > [22masks for the first upload, then offers an update for a remembered copy [33m 666[2mms[22m[39m
+ [32m✓[39m src/features/pattern/MapViewport.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 594[2mms[22m[39m
+   [33m[2m✓[22m[39m MapViewport[2m > [22mcancels page scrolling and zooms the map with the wheel [33m 528[2mms[22m[39m
+ [32m✓[39m src/features/pattern/PatternWorkspace.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 695[2mms[22m[39m
+   [33m[2m✓[22m[39m PatternWorkspace[2m > [22mrenders piece labels and selects a clicked face [33m 668[2mms[22m[39m
+ [32m✓[39m src/features/layout/Header.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 720[2mms[22m[39m
+   [33m[2m✓[22m[39m brand link[2m > [22mkeeps the bare mark on the dashboard and swaps it to ← elsewhere [33m 565[2mms[22m[39m
+ [32m✓[39m src/features/lab/lab2.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 958[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab 2, tuned SVGnest[2m > [22mshows the levers and their defaults on the lab page [33m 787[2mms[22m[39m
+[90mstderr[2m | src/features/workbench/tools/DocumentTool.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/loading/LoadingScreen.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 525[2mms[22m[39m
+   [33m[2m✓[22m[39m LoadingScreen[2m > [22mannounces the loading state [33m 481[2mms[22m[39m
+[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2msupplies canonical schema-3 subdocuments to the sizing editor
+[22m[39m[forecast] bake 4.2ms (faces=1, pieces=1, fabrics=1)
+
+ [32m✓[39m src/features/workbench/tools/DocumentTool.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 595[2mms[22m[39m
+   [33m[2m✓[22m[39m DocumentToolInspector[2m > [22mowns document rename and export interactions outside the root editor [33m 591[2mms[22m[39m
+[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2mforwards editable bolt width to the forecast
+[22m[39m[forecast] bake 0.2ms (faces=1, pieces=1, fabrics=1)
+
+[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2mshows the yard buy count in the forecast row
+[22m[39m[forecast] bake 0.3ms (faces=1, pieces=1, fabrics=1)
+
+ [32m✓[39m src/features/workbench/tools/CalibrationTool.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 430[2mms[22m[39m
+   [33m[2m✓[22m[39m CalibrationToolInspector[2m > [22msupplies canonical schema-3 subdocuments to the sizing editor [33m 310[2mms[22m[39m
+ [32m✓[39m src/features/print/cuttingLayout.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 275[2mms[22m[39m
+[90mstderr[2m | src/features/preview/viewportTools.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/hooks/useDocumentSession.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 396[2mms[22m[39m
+ [32m✓[39m src/features/workbench/WorkbenchLayout.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 265[2mms[22m[39m
+ [32m✓[39m src/features/preview/viewportTools.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 732[2mms[22m[39m
+   [33m[2m✓[22m[39m ViewportTool[2m > [22mexposes the wording as an accessible name while showing only the icon [33m 585[2mms[22m[39m
+ [32m✓[39m src/geometry/mirror.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 230[2mms[22m[39m
+[90mstderr[2m | src/features/preview/SceneModel.test.ts
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/preview/SceneModel.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m src/features/print/productionCompiler.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 184[2mms[22m[39m
+ [32m✓[39m src/geometry/pieceInfoLabels.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 350[2mms[22m[39m
+ [32m✓[39m src/features/markings/MarkingsWorkspace.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 441[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkingsWorkspace[2m > [22mrenders dedicated seams over the UV face without adding edge paths [33m 437[2mms[22m[39m
+ [32m✓[39m src/persistence/riverifyArchive.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 412[2mms[22m[39m
+ [32m✓[39m src/features/print/printLayout.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/CutTool.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 148[2mms[22m[39m
+ [32m✓[39m src/features/preview/furShell.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 174[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/useMaterialsToolController.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 113[2mms[22m[39m
+ [32m✓[39m src/features/lab/pool.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 351[2mms[22m[39m
+[90mstdout[2m | src/features/size/forecastBake.test.ts[2m > [22m[2mforecast bake[2m > [22m[2mreturns the same reference when inputs are unchanged
+[22m[39m[forecast] bake 52.9ms (faces=1, pieces=1, fabrics=1)
+
+[90mstdout[2m | src/features/size/forecastBake.test.ts[2m > [22m[2mforecast bake[2m > [22m[2mrebakes when any input changes
+[22m[39m[forecast] bake 18.6ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 10.5ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 6.2ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 10.8ms (faces=1, pieces=1, fabrics=1)
+
+[90mstdout[2m | src/features/size/forecastBake.test.ts[2m > [22m[2mforecast bake[2m > [22m[2mpacks yards like the cutting layout
+[22m[39m[forecast] bake 30.0ms (faces=1, pieces=1, fabrics=1)
+
+ [32m✓[39m src/features/size/forecastBake.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 161[2mms[22m[39m
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ [32m✓[39m src/cloud/client.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m src/geometry/seams.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 198[2mms[22m[39m
+ [32m✓[39m src/geometry/knifeCut.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m src/cloud/meta.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m src/geometry/obj.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m src/features/preview/scenePackage.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m src/geometry/uvMap.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/persistence/normalizeProject.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/persistence/projectImport.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/features/print/seamMarks.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/features/print/clipperOffset.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m src/features/size/sizeMath.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/features/preview/projectScenes.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/preview/furNapDirection.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/features/wiki/wiki.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/geometry/knifeIntegrity.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/features/colors/fabricActions.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/geometry/uvMirror.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/preview/furMaterial.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/features/layout/filterProjects.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/geometry/pieceEquivalence.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/markings/markingActions.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/persistence/documentHistory.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/types/importDraft.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/credits/credits.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/features/preview/snapshotMesh.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/features/preview/modelFrame.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/geometry/objExport.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/geometry/seamPath.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/geometry/unfold.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/features/layout/moveList.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/hooks/historyStack.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/features/workbench/useEditorShortcuts.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/types/project.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/geometry/edgePicking.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/features/preview/previewTransform.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/features/size/sizeUnits.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/features/preparation/importDraftLifecycle.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/features/preview/flatShading.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/features/workbench/toolRegistry.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/persistence/duplicateProject.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/features/size/comparisonLayout.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/features/print/PrintStudio.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m79 passed[39m[22m[90m (79)[39m
+[2m      Tests [22m [1m[32m450 passed[39m[22m[90m (450)[39m
+[2m   Start at [22m 21:36:14
+[2m   Duration [22m 138.13s[2m (transform 16.21s, setup 71.15s, collect 76.94s, tests 71.33s, environment 542.89s, prepare 56.04s)[22m
+
+VITEST_EXIT=0
+=== VERIFY DONE ===

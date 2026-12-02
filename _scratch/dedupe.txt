@@ -1,0 +1,8 @@
+agumon      24 cuts =  15 distinct shapes →   114 distinct NFP pairs vs   276 id pairs (2.4× dedupe)
+dragonite   33 cuts =  19 distinct shapes →   185 distinct NFP pairs vs   528 id pairs (2.9× dedupe)
+grovyle     28 cuts =  16 distinct shapes →   132 distinct NFP pairs vs   378 id pairs (2.9× dedupe)
+latias      27 cuts =  16 distinct shapes →   131 distinct NFP pairs vs   351 id pairs (2.7× dedupe)
+miltank     31 cuts =  31 distinct shapes →   465 distinct NFP pairs vs   465 id pairs (1.0× dedupe)
+primarina   11 cuts =   7 distinct shapes →    25 distinct NFP pairs vs    55 id pairs (2.2× dedupe)
+umbreon     25 cuts =  14 distinct shapes →   102 distinct NFP pairs vs   300 id pairs (2.9× dedupe)
+EXIT=0 

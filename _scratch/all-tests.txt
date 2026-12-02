@@ -1,0 +1,211 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts
+
+ RUN  v3.2.4 d:/source_code/plushify/app
+
+ ✓ src/geometry/knifeCut.test.ts (11 tests) 54ms
+ ✓ src/geometry/edgePicking.test.ts (2 tests) 13ms
+ ✓ src/geometry/knifeIntegrity.test.ts (1 test) 23ms
+stderr | src/cloud/client.test.ts > cloud thumbnail > returns the snapshot bytes when they fit, and nothing for other formats
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+stderr | src/cloud/client.test.ts > cloud thumbnail > returns the snapshot bytes when they fit, and nothing for other formats
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+stderr | src/cloud/client.test.ts > cloud thumbnail > returns the snapshot bytes when they fit, and nothing for other formats
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ ✓ src/geometry/mirror.test.ts (10 tests) 255ms
+ ✓ src/cloud/client.test.ts (8 tests) 91ms
+ ✓ src/cloud/meta.test.ts (2 tests) 88ms
+ ✓ src/cloud/CloudSavePanel.test.tsx (3 tests) 869ms
+   ✓ CloudSavePanel > asks for the first upload, then offers an update for a remembered copy  705ms
+ ✓ src/geometry/obj.test.ts (15 tests) 54ms
+ ✓ src/geometry/objExport.test.ts (2 tests) 14ms
+ ✓ src/geometry/pieceEquivalence.test.ts (3 tests) 15ms
+ ✓ src/geometry/seamPath.test.ts (4 tests) 16ms
+ ✓ src/geometry/seams.test.ts (7 tests) 93ms
+ ✓ src/geometry/pieceInfoLabels.test.ts (12 tests) 232ms
+ ✓ src/geometry/unfold.test.ts (2 tests) 15ms
+ ✓ src/geometry/uvMap.test.ts (1 test) 56ms
+ ✓ src/geometry/uvMirror.test.ts (3 tests) 18ms
+ ✓ src/hooks/historyStack.test.ts (3 tests) 17ms
+ ✓ src/persistence/duplicateProject.test.ts (3 tests) 13ms
+ ✓ src/persistence/documentHistory.test.ts (3 tests) 15ms
+ ✓ src/persistence/normalizeProject.test.ts (15 tests) 48ms
+ ✓ src/hooks/useDocumentSession.test.ts (6 tests) 400ms
+ ✓ src/persistence/projectImport.test.ts (3 tests) 58ms
+ ✓ src/persistence/riverifyArchive.test.ts (11 tests) 742ms
+ ✓ src/types/importDraft.test.ts (1 test) 16ms
+ ✓ src/features/credits/credits.test.ts (6 tests) 17ms
+ ✓ src/types/project.test.ts (4 tests) 12ms
+ ✓ src/features/colors/ColorsEditor.test.tsx (9 tests) 2220ms
+   ✓ ColorsEditor > activates a brush and edits a fabric name from the opened option  1197ms
+   ✓ ColorsEditor > opens one fabric option at a time from the row  377ms
+ ✓ src/features/colors/fabricActions.test.ts (8 tests) 26ms
+stderr | src/features/credits/creditsPage.test.tsx
+THREE.WARNING: Multiple instances of Three.js being imported.
+
+ ✓ src/features/layout/filterProjects.test.ts (4 tests) 17ms
+ ✓ src/features/lab/pool.test.ts (7 tests) 307ms
+ ✓ src/features/lab/lab2.test.tsx (6 tests) 1217ms
+   ✓ nesting lab 2, tuned SVGnest > shows the levers and their defaults on the lab page  843ms
+ ✓ src/features/layout/Header.test.tsx (2 tests) 1099ms
+   ✓ brand link > keeps the bare mark on the dashboard and swaps it to ← elsewhere  788ms
+   ✓ brand link > shows the Price/Credits actions only on the dashboard  306ms
+ ✓ src/features/layout/moveList.test.ts (6 tests) 18ms
+ ❯ src/features/lab/lab.test.tsx (18 tests | 1 failed) 7276ms
+   ✓ nesting lab > slices a block placement into one copy per page it touches, and counts the seam 12ms
+   ✓ nesting lab > packs two squares with the vendored SVGnest core 96ms
+   ✓ nesting lab > compresses the bolt length instead of its width under gravity: length 43ms
+   ✓ nesting lab > runs the pooled SVGnest as the only SVGnest, with the same nest either way 117ms
+   ✓ nesting lab > runs only the half the scope names, and both by default 83ms
+   ✓ nesting lab > clears both caches and re-runs when Clean cache is pressed  2014ms
+   ✓ nesting lab > runs every arm on a document and never prints more pages than the shipped packer 48ms
+   ✓ nesting lab > draws every page a per-page arm reports, tiled pile included 49ms
+   ✓ nesting lab > never draws a second bin on top of the block 80ms
+   ✓ nesting lab > packs the yard arms for the chosen fabric, falling back to the first when the id is unknown 91ms
+   ✓ nesting lab > fills the tables from the Run button  547ms
+   ✓ nesting lab > reads the stopwatch as MM:SS 1ms
+   × nesting lab > counts while a run is live, freezes when it ends, and resets on the next Run 1367ms
+     → expected 'Elapsed 00:00' to be 'Elapsed 00:01' // Object.is equality
+   ✓ nesting lab > sizes the yard and page numbers at 80% of the sheet's usable short side 7ms
+   ✓ nesting lab > shrinks a number 20% per digit past the second 2ms
+   ✓ nesting lab > reads test_file over the dev endpoint and degrades to nothing when it is absent 24ms
+   ✓ nesting lab > walks every source, one table row and one panel per arm per document  2681ms
+   ✓ nesting lab > hands a saved project to the lab only once it has been cut 2ms
+ ✓ src/features/markings/markingActions.test.ts (2 tests) 20ms
+ ✓ src/features/credits/creditsPage.test.tsx (1 test) 3465ms
+   ✓ credits page > links a licence chip, leaves it inert without a URL, and shows no chip without a label  3462ms
+ ✓ src/features/markings/MarkingsWorkspace.test.tsx (1 test) 436ms
+   ✓ MarkingsWorkspace > renders dedicated seams over the UV face without adding edge paths  432ms
+ ✓ src/features/loading/LoadingScreen.test.tsx (2 tests) 653ms
+   ✓ LoadingScreen > announces the loading state  591ms
+ ✓ src/features/pattern/MapViewport.test.tsx (2 tests) 1076ms
+   ✓ MapViewport > cancels page scrolling and zooms the map with the wheel  941ms
+ ✓ src/features/pattern/PatternWorkspace.test.tsx (2 tests) 877ms
+   ✓ PatternWorkspace > renders piece labels and selects a clicked face  848ms
+ ✓ src/features/preparation/PreparationWorkspace.test.tsx (1 test) 1043ms
+   ✓ PreparationWorkspace > shows the 3D viewport only after an OBJ file has been opened and processed  1039ms
+ ✓ src/features/preparation/ProjectImportWorkspace.test.tsx (3 tests) 1529ms
+   ✓ ProjectImportWorkspace > does not show the 3D viewport before a project file is opened  975ms
+   ✓ ProjectImportWorkspace > reviews a valid project before saving it and imports only on confirmation  482ms
+ ✓ src/features/preview/furMaterial.test.ts (4 tests) 20ms
+ ✓ src/features/preview/furNapDirection.test.ts (10 tests) 31ms
+ ✓ src/features/preview/furShell.test.ts (22 tests) 186ms
+ ✓ src/features/preview/modelFrame.test.ts (2 tests) 15ms
+ ✓ src/features/preview/previewTransform.test.ts (4 tests) 24ms
+ ✓ src/features/preview/projectScenes.test.ts (6 tests) 22ms
+stderr | src/features/preview/SceneModel.test.ts
+THREE.WARNING: Multiple instances of Three.js being imported.
+
+ ✓ src/features/preview/SceneModel.test.ts (15 tests) 209ms
+ ✓ src/features/preview/scenePackage.test.ts (11 tests) 71ms
+ ✓ src/features/preview/snapshotMesh.test.ts (2 tests) 19ms
+ ✓ src/features/preparation/sampleProject.test.ts (3 tests) 19597ms
+   ✓ sampleProject > ships a sample the real importer accepts  19587ms
+ ✓ src/features/print/clipperOffset.test.ts (1 test) 38ms
+stdout | src/features/print/contourNest.test.ts > nestContours > agumon holds the gap by construction
+agumon: 24 pcs, usedHeight 238.6 cm (3 yd), 803 ms
+
+stdout | src/features/print/contourNest.test.ts > nestContours > umbreon holds the gap by construction
+umbreon: 25 pcs, usedHeight 181.2 cm (2 yd), 356 ms
+
+stderr | src/features/preview/viewportTools.test.tsx
+THREE.WARNING: Multiple instances of Three.js being imported.
+
+ ✓ src/features/print/cuttingLayout.test.ts (10 tests) 380ms
+stdout | src/features/print/contourNest.test.ts > nestContours > miltank holds the gap by construction
+miltank: 31 pcs, usedHeight 355.7 cm (4 yd), 1948 ms
+
+ ✓ src/features/preview/viewportTools.test.tsx (20 tests) 860ms
+   ✓ ViewportTool > exposes the wording as an accessible name while showing only the icon  707ms
+ ✓ src/features/print/printLayout.test.ts (15 tests) 275ms
+ ✓ src/features/print/contourNest.test.ts (8 tests) 4865ms
+   ✓ nestContours > agumon holds the gap by construction  1018ms
+   ✓ nestContours > umbreon holds the gap by construction  659ms
+   ✓ nestContours > miltank holds the gap by construction  2179ms
+   ✓ nestContours > is deterministic across runs  985ms
+ ✓ src/features/print/PrintStudio.test.tsx (2 tests) 10ms
+ ✓ src/features/print/productionCompiler.test.ts (12 tests) 249ms
+ ✓ src/features/print/seamMarks.test.ts (5 tests) 36ms
+ ✓ src/features/workbench/useEditorShortcuts.test.ts (5 tests) 14ms
+ ✓ src/features/wiki/wiki.test.ts (6 tests) 25ms
+ ✓ src/features/seams/SeamEditor.test.tsx (2 tests) 1409ms
+   ✓ SeamEditor > switches between vertex and knife mode via the icon switch  1176ms
+ ✓ src/features/workbench/WorkbenchLayout.test.tsx (4 tests) 279ms
+ ✓ src/features/size/comparisonLayout.test.ts (2 tests) 13ms
+ ✓ src/features/size/CuttingPreview.test.tsx (8 tests) 2096ms
+   ✓ CuttingPreview > renders yard sheet with dimension arrows, yard count, and grain  933ms
+   ✓ CuttingPreview > auto-expands yards until every piece fits  640ms
+stderr | src/features/wiki/wikiPage.test.tsx
+THREE.WARNING: Multiple instances of Three.js being imported.
+
+stdout | src/features/size/forecastBake.test.ts > forecast bake > returns the same reference when inputs are unchanged
+[forecast] bake 88.7ms (faces=1, pieces=1, fabrics=1)
+
+stdout | src/features/size/forecastBake.test.ts > forecast bake > rebakes when any input changes
+[forecast] bake 47.9ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 44.9ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 6.8ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 11.6ms (faces=1, pieces=1, fabrics=1)
+
+stdout | src/features/size/forecastBake.test.ts > forecast bake > packs yards like the cutting layout
+[forecast] bake 5.3ms (faces=1, pieces=1, fabrics=1)
+
+ ✓ src/features/size/forecastBake.test.ts (3 tests) 236ms
+ ✓ src/features/size/sizeMath.test.ts (11 tests) 31ms
+ ✓ src/features/wiki/wikiPage.test.tsx (1 test) 3730ms
+   ✓ wiki page > renders the active page blocks and marks its sidebar link  3723ms
+ ✓ src/features/size/sizeUnits.test.ts (3 tests) 40ms
+stdout | src/features/workbench/tools/CalibrationTool.test.tsx > CalibrationToolInspector > supplies canonical schema-3 subdocuments to the sizing editor
+[forecast] bake 5.5ms (faces=1, pieces=1, fabrics=1)
+
+stdout | src/features/workbench/tools/CalibrationTool.test.tsx > CalibrationToolInspector > forwards editable bolt width to the forecast
+[forecast] bake 0.2ms (faces=1, pieces=1, fabrics=1)
+
+stdout | src/features/workbench/tools/CalibrationTool.test.tsx > CalibrationToolInspector > shows the yard buy count in the forecast row
+[forecast] bake 0.2ms (faces=1, pieces=1, fabrics=1)
+
+ ✓ src/features/workbench/tools/CalibrationTool.test.tsx (4 tests) 474ms
+   ✓ CalibrationToolInspector > supplies canonical schema-3 subdocuments to the sizing editor  366ms
+ ✓ src/features/workbench/tools/CutTool.test.tsx (2 tests) 134ms
+ ✓ src/features/preparation/importDraftLifecycle.test.ts (7 tests) 41ms
+ ✓ src/features/preview/flatShading.test.ts (7 tests) 20ms
+ ✓ src/features/workbench/toolRegistry.test.ts (3 tests) 21ms
+stderr | src/features/workbench/tools/DocumentTool.test.tsx
+THREE.WARNING: Multiple instances of Three.js being imported.
+
+ ✓ src/features/workbench/tools/DocumentTool.test.tsx (1 test) 558ms
+   ✓ DocumentToolInspector > owns document rename and export interactions outside the root editor  552ms
+ ✓ src/features/workbench/tools/useMaterialsToolController.test.ts (1 test) 79ms
+ ✓ src/features/workbench/tools/MaterialsTool.test.tsx (6 tests) 1205ms
+   ✓ MaterialsToolInspector > renders the fabric editor  627ms
+ ✓ src/features/workbench/tools/PiecesTool.test.tsx (5 tests) 909ms
+   ✓ PiecesToolInspector > reveals the opened menu and enables printing by default  513ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/lab/lab.test.tsx > nesting lab > counts while a run is live, freezes when it ends, and resets on the next Run
+AssertionError: expected 'Elapsed 00:00' to be 'Elapsed 00:01' // Object.is equality
+
+Expected: "Elapsed 00:01"
+Received: "Elapsed 00:00"
+
+ ❯ src/features/lab/lab.test.tsx:299:21
+    297|     // Counting while the 1.2 s load is still in flight.
+    298|     await run(1150)
+    299|     expect(clock()).toBe('Elapsed 00:01')
+       |                     ^
+    300|     // The load is done and so is the run: the reading stops moving.
+    301|     await wait(400)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 78 passed (79)
+      Tests  1 failed | 447 passed (448)
+   Start at  16:17:11
+   Duration  162.81s (transform 36.50s, setup 78.15s, collect 106.03s, tests 62.74s, environment 651.03s, prepare 67.44s)
+
+===TEST-EXIT 1=

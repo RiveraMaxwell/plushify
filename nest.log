@@ -1,0 +1,75 @@
+  nfp 25 (40359 ms)
+  nfp 50 (89989 ms)
+  nfp 75 (122351 ms)
+  nfp 100 (148743 ms)
+  nfp 125 (170455 ms)
+  nfp 150 (182315 ms)
+  nfp 175 (193494 ms)
+  nfp 200 (203436 ms)
+  nfp 225 (212044 ms)
+  nfp 250 (222694 ms)
+  nfp 275 (229886 ms)
+  nfp 300 (237779 ms)
+  nfp 25 (64518 ms)
+  nfp 50 (101717 ms)
+  nfp 75 (114748 ms)
+  nfp 100 (127335 ms)
+  nfp 125 (162135 ms)
+  nfp 150 (175551 ms)
+  nfp 175 (198088 ms)
+  nfp 200 (215567 ms)
+  nfp 225 (231208 ms)
+  nfp 250 (237896 ms)
+  nfp 275 (243882 ms)
+  nfp 300 (247143 ms)
+  nfp 325 (250792 ms)
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+  nfp 25 (13238 ms)
+  nfp 50 (28708 ms)
+  nfp 25 (144689 ms)
+  nfp 50 (193147 ms)
+  nfp 75 (293150 ms)
+  nfp 100 (344319 ms)
+  nfp 125 (380097 ms)
+  nfp 150 (401811 ms)
+  nfp 175 (416819 ms)
+  nfp 200 (431434 ms)
+  nfp 225 (443649 ms)
+  nfp 250 (455261 ms)
+  nfp 275 (467570 ms)
+  nfp 300 (478114 ms)
+  nfp 325 (502211 ms)
+  nfp 350 (526041 ms)
+  nfp 375 (547331 ms)
+  nfp 400 (567580 ms)
+  nfp 425 (577794 ms)
+  nfp 450 (582571 ms)
+  nfp 475 (585098 ms)
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+  nfp 25 (10409 ms)
+  nfp 50 (17762 ms)
+  nfp 75 (27312 ms)
+  nfp 100 (38241 ms)
+  nfp 125 (48252 ms)
+  nfp 150 (53241 ms)
+  nfp 175 (55993 ms)
+  nfp 200 (58910 ms)
+  nfp 225 (60601 ms)
+| fixture | pcs | area floor | original | contour | svgnest |
+|---|---|---|---|---|---|
+| agumon | 24 | 1.46 yd | 4 yd / 2190 ms | 3 yd / 268 ms | 3 yd / 239058 ms |
+| umbreon | 25 | 1.17 yd | 3 yd / 1139 ms | 2 yd / 260 ms | 2 yd / 251888 ms |
+| miltank | 31 | 2.30 yd | 5 yd / 2172 ms | 4 yd / 1170 ms | 4 yd / 588405 ms |
+
+| fixture | paper | fit/total | tiled | original | contour | svgnest |
+|---|---|---|---|---|---|---|
+| agumon | A3 | 6/16 | 36 | 41 pg / 221 ms | 41 pg / 2 ms | 40 pg / 3558 ms |
+| umbreon | A3 | 11/14 | 11 | 20 pg / 182 ms | 20 pg / 7 ms | 17 pg / 30896 ms (1 unplaced) |
+| miltank | A3 | 20/35 | 62 | 78 pg / 436 ms | 77 pg / 12 ms (1 unplaced) | 72 pg / 60949 ms (1 unplaced) |
+
+agumon A3: 6/16 templates fit a page; 36 tiled pages are identical in every arm
+umbreon A3: 11/14 templates fit a page; 11 tiled pages are identical in every arm
+miltank A3: 20/35 templates fit a page; 62 tiled pages are identical in every arm
+
+wrote d:\source_code\plushify\nesting\lab\out
+EXIT=0 

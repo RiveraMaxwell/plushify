@@ -14,6 +14,51 @@
       }
     },
     {
+      "name": "PlushSim Dev Server",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev -- --host 127.0.0.1 --port 5174 --strictPort",
+      "cwd": "${workspaceFolder}/plushsim",
+      "serverReadyAction": {
+        "pattern": "Local:\\s+(https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "none"
+      }
+    },
+    {
+      "name": "Launch Chromium for PlushSim",
+      "type": "chrome",
+      "request": "launch",
+      "runtimeExecutable": "D:\\chrome-win64\\chrome.exe",
+      "runtimeArgs": [
+        "--remote-debugging-port=9223",
+        "--user-data-dir=D:\\chrome-win64\\plushsim-profile",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "http://127.0.0.1:5174"
+      ],
+      "port": 9223,
+      "webRoot": "${workspaceFolder}/plushsim",
+      "preLaunchTask": "wait-for-plushsim"
+    },
+    {
+      "name": "Attach to Chrome for PlushSim (port 9223)",
+      "type": "chrome",
+      "request": "attach",
+      "port": 9223,
+      "webRoot": "${workspaceFolder}/plushsim"
+    },
+    {
+      "name": "PlushSim Tests",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["test"],
+      "cwd": "${workspaceFolder}/plushsim",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
       "name": "Launch Chromium for Plushify",
       "type": "chrome",
       "request": "launch",
@@ -98,6 +143,11 @@
     {
       "name": "Dev Server → Chromium",
       "configurations": ["Launch Plushify Web Clone", "Server inside Chromium"],
+      "stopAll": true
+    },
+    {
+      "name": "PlushSim Dev + Chromium",
+      "configurations": ["PlushSim Dev Server", "Launch Chromium for PlushSim"],
       "stopAll": true
     }
   ]

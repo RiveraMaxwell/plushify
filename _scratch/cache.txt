@@ -1,0 +1,4 @@
+grovyle 1 yd bin: 2 bin(s), 0 unplaced, 24.5915654 s total, 406 NFPs in 24.3 s, place 0.2 s
+grovyle 2 yd bin: 1 bin(s), 0 unplaced, 0.2632802999999985 s total, 28 NFPs in 0.0 s, place 0.3 s
+grovyle 3 yd bin: 1 bin(s), 0 unplaced, 0.29029019999999944 s total, 28 NFPs in 0.0 s, place 0.3 s
+EXIT=0 

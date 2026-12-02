@@ -1,0 +1,6 @@
+d:\source_code\plushify\Stretch heatmap
+d:\source_code\plushify\Stretchheatmap_archive
+d:\source_code\plushify\docs\stretch-heatmap-all-red-fix-plan.md
+d:\source_code\plushify\docs\stretch-heatmap-all-red-root-cause.md
+d:\source_code\plushify\Stretch heatmap\stretch-heatmap-all-red-fix-plan.md
+d:\source_code\plushify\Stretch heatmap\stretch-heatmap-all-red-root-cause.md

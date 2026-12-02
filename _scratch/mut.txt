@@ -1,0 +1,51 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts src/features/lab/lab.test.tsx
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/lab/lab.test.tsx [2m([22m[2m18 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 7859[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mslices a block placement into one copy per page it touches, and counts the seam[32m 5[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mpacks two squares with the vendored SVGnest core[32m 29[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mcompresses the bolt length instead of its width under gravity: length[32m 26[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mruns the pooled SVGnest as the only SVGnest, with the same nest either way[32m 44[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mruns only the half the scope names, and both by default[32m 34[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mclears both caches and re-runs when Clean cache is pressed [33m 1141[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mruns every arm on a document and never prints more pages than the shipped packer[32m 10[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mdraws every page a per-page arm reports, tiled pile included[32m 19[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mnever draws a second bin on top of the block[32m 27[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mpacks the yard arms for the chosen fabric, falling back to the first when the id is unknown[32m 30[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mfills the tables from the Run button [33m 454[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mreads the stopwatch as MM:SS[32m 0[2mms[22m[39m
+[31m   [31m×[31m nesting lab[2m > [22mcounts while a run is live, freezes when it ends, and resets on the next Run[39m[33m 3579[2mms[22m[39m
+[31m     → expected 'Elapsed 00:01' to be 'Elapsed 00:00' // Object.is equality[39m
+   [32m✓[39m nesting lab[2m > [22msizes the yard and page numbers at 80% of the sheet's usable short side[32m 2[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mshrinks a number 20% per digit past the second[32m 2[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mreads test_file over the dev endpoint and degrades to nothing when it is absent[32m 11[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mwalks every source, one table row and one panel per arm per document [33m 2441[2mms[22m[39m
+   [32m✓[39m nesting lab[2m > [22mhands a saved project to the lab only once it has been cut[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/lab/lab.test.tsx[2m > [22mnesting lab[2m > [22mcounts while a run is live, freezes when it ends, and resets on the next Run
+[31m[1mAssertionError[22m: expected 'Elapsed 00:01' to be 'Elapsed 00:00' // Object.is equality[39m
+
+Expected: [32m"Elapsed 00:0[7m0[27m"[39m
+Received: [31m"Elapsed 00:0[7m1[27m"[39m
+
+[36m [2m❯[22m src/features/lab/lab.test.tsx:[2m309:21[22m[39m
+    [90m307| [39m      [35mawait[39m [34mwait[39m([34m50[39m)
+    [90m308| [39m    })
+    [90m309| [39m    [34mexpect[39m([34mclock[39m())[33m.[39m[34mtoBe[39m([32m'Elapsed 00:00'[39m)
+    [90m   | [39m                    [31m^[39m
+    [90m310| [39m    [35mawait[39m [34mwait[39m([34m1400[39m)
+    [90m311| [39m    [34mexpect[39m([34mclock[39m())[33m.[39m[34mtoBe[39m([32m'Elapsed 00:01'[39m)
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m17 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 04:00:56
+[2m   Duration [22m 18.79s[2m (transform 858ms, setup 680ms, collect 1.54s, tests 7.86s, environment 5.43s, prepare 386ms)[22m
+
+===EXIT 1=== 

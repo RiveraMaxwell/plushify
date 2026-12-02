@@ -1,7 +1,13 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CalibrationToolInspector, CalibrationToolViewport, type CalibrationPreviewProps } from './CalibrationTool'
 import { createProject, type ProjectModel, type StudioDocument } from '../../../types/project'
+
+// The forecast bakes asynchronously behind the real nester (and jsdom has no Worker). Stub it so the
+// row renders a known estimate instead of failing the solve.
+vi.mock('../../size/forecastBake', () => ({
+  getBakedEstimates: async () => [{ colorId: 'fabric-1', name: 'Fabric', value: '#c55', areaCm2: 100, lengthCm: 100, yards: 1 }],
+}))
 
 const model: ProjectModel = {
   vertices: [[0, 0, 0], [2, 0, 0], [0, 3, 0]],
@@ -33,8 +39,9 @@ describe('CalibrationToolInspector', () => {
     expect(onFabricWidthChange).toHaveBeenCalledWith(110)
   })
 
-  it('shows the yard buy count in the forecast row', () => {
+  it('shows the yard buy count in the forecast row', async () => {
     renderInspector(createProject('Fox', model, [{ id: 0, displayId: 1, name: 'Piece 1', faceIds: [0], colorId: 'fabric-1', rotation: 0 }]))
+    await act(async () => {})
 
     expect(screen.getByText('1 yard')).toBeInTheDocument()
   })

@@ -1,25 +1,42 @@
 {
-  "eyebrow": "Attribution",
   "title": "Credits",
   "sections": [
     {
-      "image": "/credits/poly.pizza_u_madtrollstudio.png",
-      "heading": "3D Human Model",
-      "text": "<strong>Character Base</strong> by <a href=\"https://poly.pizza/m/qbDLeTtb8K\" target=\"_blank\" rel=\"noopener noreferrer\">madtrollstudio</a>",
-      "links": [
-        { "label": "Licensed under Creative Commons Attribution 3.0 (CC-BY)", "href": "https://creativecommons.org/licenses/by/3.0/" },
-        { "label": "Available via Poly Pizza", "href": "https://poly.pizza/m/qbDLeTtb8K" }
-      ]
+      "image": "/credits/plushify.png",
+      "heading": "plushify.net",
+      "text": "<strong>this project inspired by</strong> <a href=\"https://plushify.net/\" target=\"_blank\" rel=\"noopener noreferrer\">plushify.net</a>"
     },
     {
-      "image": "/credits/riverify.png",
-      "heading": "Riverify",
-      "text": "A browser-based pattern studio for creating plush toys and soft sculptures."
+      "image": "/credits/poly.pizza_u_madtrollstudio.png",
+      "license": "CC-BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "heading": "3D Human Model",
+      "text": "<strong>Character Base</strong> by <a href=\"https://poly.pizza/m/qbDLeTtb8K\" target=\"_blank\" rel=\"noopener noreferrer\">madtrollstudio</a>"
     },
     {
       "image": "/credits/sketchfab.com_Legeaf.png",
+      "license": "CC-BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "heading": "Bedroom scene",
-      "text": "Low Poly Bedroom."
+      "text": "<strong>Low Poly Bedroom. </strong> by <a href=\"https://sketchfab.com/3d-models/free-low-poly-bedroom-74a255c17a63496698fd1ad1f9b26a9e\" target=\"_blank\" rel=\"noopener noreferrer\">Legeaf</a>"
+    },
+    {
+      "image": "/credits/sketchfab.com_game_travel.png",
+      "license": "CC-BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "heading": "Desk ＆ Chair (Low Poly)",
+      "text": "<strong>Desk ＆ Chair (Low Poly)</strong> by <a href=\"https://sketchfab.com/3d-models/desk-chair-low-poly-fb57ac474adf4960ab61d77560a49202\" target=\"_blank\" rel=\"noopener noreferrer\">game_travel</a>"
+    },
+    {
+      "image": "/credits/foxlogobnw.jpg",
+      "heading": "official riverify logo",
+      "text": "original design by <a href=\"https://www.deviantart.com/metrosaurus\" target=\"_blank\" rel=\"noopener noreferrer\">metrosaurus</a>"
+    },
+    {
+      "image": "/credits/flaticon-color-negative.png",
+      "license": "Flaticon Free License",
+      "heading": "flaticon.com",
+      "text": "Uicons by <a href=\"https://www.flaticon.com/uicons\">Flaticon</a>"
     }
   ]
 }

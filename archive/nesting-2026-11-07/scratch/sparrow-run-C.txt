@@ -1,0 +1,9 @@
+20:31:38 sparrow wasm ready — thread_count 1, shard "C", fixtures miltank
+20:31:43 miltank: 31 yard pieces, 35 templates, paper A4
+20:35:20 miltank yard svgnest-pool cold → 4 yd in 211.3 s
+20:35:29 miltank yard svgnest-pool warm → 4 yd in 5.6 s
+20:36:01 miltank yard sparrow seed 1 @ 30 s → 4 in 32.1 s
+20:36:36 miltank yard sparrow seed 2 @ 30 s → 4 in 34.5 s
+20:37:10 miltank yard sparrow seed 3 @ 30 s → 4 in 34.2 s
+20:39:14 miltank yard sparrow seed 1 @ 120 s → 4 in 124.0 s
+20:39:50 miltank yard sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT

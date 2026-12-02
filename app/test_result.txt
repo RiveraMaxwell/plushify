@@ -1,0 +1,46 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/source_code/plushify/app[39m
+
+ [32m✓[39m src/features/print/sparrow/persist.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 401[2mms[22m[39m
+   [33m[2m✓[22m[39m sparrow persist[2m > [22mhashes the instance, so a large one still makes a short key [33m 375[2mms[22m[39m
+ [32m✓[39m src/features/preview/SceneModel.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 365[2mms[22m[39m
+ [32m✓[39m src/features/print/printLayout.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 402[2mms[22m[39m
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2magumon holds the gap by construction
+[22m[39magumon: 24 pcs, usedHeight 238.6 cm (3 yd), 2581 ms
+
+ [32m✓[39m src/features/print/productionCompiler.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 569[2mms[22m[39m
+ [32m✓[39m src/features/print/cuttingLayout.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1182[2mms[22m[39m
+   [33m[2m✓[22m[39m per-fabric cutting layout[2m > [22mkeeps the exact shelf layout when Web Workers are unavailable [33m 427[2mms[22m[39m
+   [33m[2m✓[22m[39m yard sheet layout[2m > [22mkeeps climbing through a flat stretch instead of giving up on it [33m 330[2mms[22m[39m
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mumbreon holds the gap by construction
+[22m[39mumbreon: 25 pcs, usedHeight 181.2 cm (2 yd), 604 ms
+
+ [32m✓[39m src/features/print/PrePrintPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 3625[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mlists fixtures and saved projects and loads one selected source [33m 2102[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mlogs Sparrow errors without rendering an alert or fallback layout [33m 714[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mkeeps all four controls local and sends their values to Sparrow layout [33m 803[2mms[22m[39m
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mmiltank holds the gap by construction
+[22m[39mmiltank: 31 pcs, usedHeight 355.7 cm (4 yd), 3295 ms
+
+ [32m✓[39m src/features/print/contourNest.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 10132[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22magumon holds the gap by construction [33m 2993[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mumbreon holds the gap by construction [33m 1230[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mmiltank holds the gap by construction [33m 3666[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mis deterministic across runs [33m 1960[2mms[22m[39m
+ [32m✓[39m src/features/print/prePrintLayout.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 433[2mms[22m[39m
+ [32m✓[39m src/features/print/clipperOffset.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m src/features/print/seamMarks.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+ [32m✓[39m src/types/importDraft.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/features/print/sparrow/instance.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/features/preview/modelFrame.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/print/PrintStudio.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/features/print/sparrowClient.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 575[2mms[22m[39m
+   [33m[2m✓[22m[39m sparrowClient pool[2m > [22mspawns a second worker for a second concurrent solve [33m 510[2mms[22m[39m
+ [32m✓[39m src/features/preparation/importDraftLifecycle.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+ [32m✓[39m src/features/print/sparrow/errorMessage.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m      Tests [22m [1m[32m98 passed[39m[22m[90m (98)[39m
+[2m   Start at [22m 13:49:34
+[2m   Duration [22m 90.84s[2m (transform 45.79s, setup 58.14s, collect 67.85s, tests 18.11s, environment 276.26s, prepare 37.95s)[22m
+

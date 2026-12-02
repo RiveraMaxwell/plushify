@@ -1,0 +1,6 @@
+const fs = require('fs')
+const [file, a, b] = process.argv.slice(2)
+const L = fs.readFileSync(file, 'utf8').split('\n')
+const from = Math.max(1, Number(a) || 1)
+const to = Math.min(L.length, Number(b) || L.length)
+for (let i = from; i <= to; i++) console.log(i + '| ' + L[i - 1])

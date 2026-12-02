@@ -1,0 +1,182 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2magumon holds the gap by construction
+[22m[39magumon: 24 pcs, usedHeight 238.6 cm (3 yd), 1231 ms
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mumbreon holds the gap by construction
+[22m[39mumbreon: 25 pcs, usedHeight 181.2 cm (2 yd), 525 ms
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mmiltank holds the gap by construction
+[22m[39mmiltank: 31 pcs, usedHeight 355.7 cm (4 yd), 1870 ms
+
+ [32m✓[39m src/features/print/contourNest.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 6065[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22magumon holds the gap by construction [33m 1508[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mumbreon holds the gap by construction [33m 913[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mmiltank holds the gap by construction [33m 2229[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mis deterministic across runs [33m 1391[2mms[22m[39m
+ [32m✓[39m src/features/size/CuttingPreview.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3814[2mms[22m[39m
+   [33m[2m✓[22m[39m CuttingPreview[2m > [22mrenders yard sheet with dimension arrows, yard count, and grain [33m 1982[2mms[22m[39m
+   [33m[2m✓[22m[39m CuttingPreview[2m > [22mauto-expands yards until every piece fits [33m 1033[2mms[22m[39m
+ [32m✓[39m src/features/colors/ColorsEditor.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 5560[2mms[22m[39m
+   [33m[2m✓[22m[39m ColorsEditor[2m > [22mactivates a brush and edits a fabric name from the opened option [33m 3564[2mms[22m[39m
+   [33m[2m✓[22m[39m ColorsEditor[2m > [22mopens one fabric option at a time from the row [33m 1152[2mms[22m[39m
+[90mstderr[2m | src/features/credits/creditsPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/wiki/wikiPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/lab/lab.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 10154[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mclears both caches and re-runs when Clean cache is pressed [33m 2214[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mfills the tables from the Run button [33m 675[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mcounts while a run is live, freezes when it ends, and resets on the next Run [33m 3313[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mwalks every source, one table row and one panel per arm per document [33m 3227[2mms[22m[39m
+ [32m✓[39m src/features/lab/lab2.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1188[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab 2, tuned SVGnest[2m > [22mshows the levers and their defaults on the lab page [33m 954[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/MaterialsTool.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1675[2mms[22m[39m
+   [33m[2m✓[22m[39m MaterialsToolInspector[2m > [22mrenders the fabric editor [33m 933[2mms[22m[39m
+ [32m✓[39m src/features/preparation/ProjectImportWorkspace.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1888[2mms[22m[39m
+   [33m[2m✓[22m[39m ProjectImportWorkspace[2m > [22mdoes not show the 3D viewport before a project file is opened [33m 1094[2mms[22m[39m
+   [33m[2m✓[22m[39m ProjectImportWorkspace[2m > [22mreviews a valid project before saving it and imports only on confirmation [33m 713[2mms[22m[39m
+ [32m✓[39m src/features/preparation/sampleProject.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 25754[2mms[22m[39m
+   [33m[2m✓[22m[39m sampleProject[2m > [22mships a sample the real importer accepts [33m 25742[2mms[22m[39m
+ [32m✓[39m src/features/credits/creditsPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 4675[2mms[22m[39m
+   [33m[2m✓[22m[39m credits page[2m > [22mlinks a licence chip, leaves it inert without a URL, and shows no chip without a label [33m 4671[2mms[22m[39m
+ [32m✓[39m src/features/wiki/wikiPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 5083[2mms[22m[39m
+   [33m[2m✓[22m[39m wiki page[2m > [22mrenders the active page blocks and marks its sidebar link [33m 5078[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/PiecesTool.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1284[2mms[22m[39m
+   [33m[2m✓[22m[39m PiecesToolInspector[2m > [22mreveals the opened menu and enables printing by default [33m 711[2mms[22m[39m
+[90mstderr[2m | src/features/preview/viewportTools.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/workbench/tools/DocumentTool.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/preparation/PreparationWorkspace.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1495[2mms[22m[39m
+   [33m[2m✓[22m[39m PreparationWorkspace[2m > [22mshows the 3D viewport only after an OBJ file has been opened and processed [33m 1490[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/DocumentTool.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 929[2mms[22m[39m
+   [33m[2m✓[22m[39m DocumentToolInspector[2m > [22mowns document rename and export interactions outside the root editor [33m 924[2mms[22m[39m
+ [32m✓[39m src/features/preview/viewportTools.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 926[2mms[22m[39m
+   [33m[2m✓[22m[39m ViewportTool[2m > [22mexposes the wording as an accessible name while showing only the icon [33m 741[2mms[22m[39m
+ [32m✓[39m src/features/seams/SeamEditor.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1410[2mms[22m[39m
+   [33m[2m✓[22m[39m SeamEditor[2m > [22mswitches between vertex and knife mode via the icon switch [33m 1024[2mms[22m[39m
+   [33m[2m✓[22m[39m SeamEditor[2m > [22mshows the auto-seam checkbox only in knife mode and toggles it [33m 381[2mms[22m[39m
+ [32m✓[39m src/features/pattern/MapViewport.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1222[2mms[22m[39m
+   [33m[2m✓[22m[39m MapViewport[2m > [22mcancels page scrolling and zooms the map with the wheel [33m 1103[2mms[22m[39m
+ [32m✓[39m src/cloud/CloudSavePanel.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1449[2mms[22m[39m
+   [33m[2m✓[22m[39m CloudSavePanel[2m > [22masks for the first upload, then offers an update for a remembered copy [33m 1233[2mms[22m[39m
+ [32m✓[39m src/features/pattern/PatternWorkspace.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 2235[2mms[22m[39m
+   [33m[2m✓[22m[39m PatternWorkspace[2m > [22mrenders piece labels and selects a clicked face [33m 2122[2mms[22m[39m
+ [32m✓[39m src/features/layout/Header.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1519[2mms[22m[39m
+   [33m[2m✓[22m[39m brand link[2m > [22mkeeps the bare mark on the dashboard and swaps it to ← elsewhere [33m 1200[2mms[22m[39m
+   [33m[2m✓[22m[39m brand link[2m > [22mshows the Price/Credits actions only on the dashboard [33m 314[2mms[22m[39m
+ [32m✓[39m src/features/loading/LoadingScreen.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1943[2mms[22m[39m
+   [33m[2m✓[22m[39m LoadingScreen[2m > [22mannounces the loading state [33m 1874[2mms[22m[39m
+[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2msupplies canonical schema-3 subdocuments to the sizing editor
+[22m[39m[forecast] bake 5.5ms (faces=1, pieces=1, fabrics=1)
+
+ [32m✓[39m src/geometry/mirror.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 781[2mms[22m[39m
+   [33m[2m✓[22m[39m buildMirrorEdgeMap[2m > [22mindexes large meshes without scanning every vertex pair [33m 758[2mms[22m[39m
+[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2mforwards editable bolt width to the forecast
+[22m[39m[forecast] bake 0.3ms (faces=1, pieces=1, fabrics=1)
+
+[90mstdout[2m | src/features/workbench/tools/CalibrationTool.test.tsx[2m > [22m[2mCalibrationToolInspector[2m > [22m[2mshows the yard buy count in the forecast row
+[22m[39m[forecast] bake 0.6ms (faces=1, pieces=1, fabrics=1)
+
+ [32m✓[39m src/features/workbench/tools/CalibrationTool.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1452[2mms[22m[39m
+   [33m[2m✓[22m[39m CalibrationToolInspector[2m > [22msupplies canonical schema-3 subdocuments to the sizing editor [33m 897[2mms[22m[39m
+   [33m[2m✓[22m[39m CalibrationToolInspector[2m > [22mforwards editable bolt width to the forecast [33m 310[2mms[22m[39m
+ [32m✓[39m src/hooks/useDocumentSession.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 899[2mms[22m[39m
+   [33m[2m✓[22m[39m useDocumentSession[2m > [22mreports saved once the loaded document is the last persisted one [33m 401[2mms[22m[39m
+[90mstderr[2m | src/features/preview/SceneModel.test.ts
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/preview/SceneModel.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 604[2mms[22m[39m
+ [32m✓[39m src/features/print/productionCompiler.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 347[2mms[22m[39m
+ [32m✓[39m src/persistence/riverifyArchive.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 783[2mms[22m[39m
+   [33m[2m✓[22m[39m Riverify archives[2m > [22mround-trips split project data and external marking artwork [33m 609[2mms[22m[39m
+ [32m✓[39m src/features/print/cuttingLayout.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 418[2mms[22m[39m
+ [32m✓[39m src/features/lab/pool.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 307[2mms[22m[39m
+ [32m✓[39m src/features/workbench/WorkbenchLayout.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 274[2mms[22m[39m
+ [32m✓[39m src/features/markings/MarkingsWorkspace.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 420[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkingsWorkspace[2m > [22mrenders dedicated seams over the UV face without adding edge paths [33m 412[2mms[22m[39m
+ [32m✓[39m src/geometry/pieceInfoLabels.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 328[2mms[22m[39m
+ [32m✓[39m src/features/print/printLayout.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 317[2mms[22m[39m
+[90mstdout[2m | src/features/size/forecastBake.test.ts[2m > [22m[2mforecast bake[2m > [22m[2mreturns the same reference when inputs are unchanged
+[22m[39m[forecast] bake 77.9ms (faces=1, pieces=1, fabrics=1)
+
+[90mstdout[2m | src/features/size/forecastBake.test.ts[2m > [22m[2mforecast bake[2m > [22m[2mrebakes when any input changes
+[22m[39m[forecast] bake 18.1ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 15.6ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 91.2ms (faces=1, pieces=1, fabrics=1)
+[forecast] bake 7.7ms (faces=1, pieces=1, fabrics=1)
+
+[90mstdout[2m | src/features/size/forecastBake.test.ts[2m > [22m[2mforecast bake[2m > [22m[2mpacks yards like the cutting layout
+[22m[39m[forecast] bake 9.7ms (faces=1, pieces=1, fabrics=1)
+
+ [32m✓[39m src/features/size/forecastBake.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 256[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/CutTool.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 246[2mms[22m[39m
+ [32m✓[39m src/features/preview/furShell.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 736[2mms[22m[39m
+   [33m[2m✓[22m[39m createFurShell[2m > [22memits one instanced surface with a per-instance shell index [33m 635[2mms[22m[39m
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ [32m✓[39m src/cloud/client.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 221[2mms[22m[39m
+ [32m✓[39m src/geometry/seams.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 125[2mms[22m[39m
+ [32m✓[39m src/features/workbench/tools/useMaterialsToolController.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 160[2mms[22m[39m
+ [32m✓[39m src/cloud/meta.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+ [32m✓[39m src/geometry/obj.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 97[2mms[22m[39m
+ [32m✓[39m src/geometry/knifeCut.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m src/geometry/uvMap.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m src/features/preview/scenePackage.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m src/persistence/normalizeProject.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m src/features/print/seamMarks.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/persistence/projectImport.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/features/size/sizeMath.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/features/print/clipperOffset.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/features/preview/furNapDirection.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/geometry/knifeIntegrity.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/features/layout/moveList.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/features/wiki/wiki.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/features/colors/fabricActions.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m src/features/preview/projectScenes.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/features/credits/credits.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/types/importDraft.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/geometry/uvMirror.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/hooks/historyStack.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/features/preview/modelFrame.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/preview/previewTransform.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/features/preview/furMaterial.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/features/preview/snapshotMesh.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/features/markings/markingActions.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/features/workbench/useEditorShortcuts.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/geometry/edgePicking.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/geometry/pieceEquivalence.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/persistence/documentHistory.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/features/layout/filterProjects.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/geometry/seamPath.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/geometry/objExport.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/types/project.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/geometry/unfold.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/features/print/PrintStudio.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/features/preparation/importDraftLifecycle.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m src/features/preview/flatShading.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/features/workbench/toolRegistry.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/features/size/comparisonLayout.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/features/size/sizeUnits.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/persistence/duplicateProject.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m79 passed[39m[22m[90m (79)[39m
+[2m      Tests [22m [1m[32m450 passed[39m[22m[90m (450)[39m
+[2m   Start at [22m 13:44:43
+[2m   Duration [22m 245.43s[2m (transform 48.23s, setup 134.18s, collect 172.79s, tests 90.20s, environment 917.62s, prepare 108.13s)[22m
+

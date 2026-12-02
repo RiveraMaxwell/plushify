@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><style>
+:root{--paper:#0c1110;--line:#2c3935;--coral:#ef7d60;--muted:#8b9a95}
+body{margin:0;background:var(--paper);display:flex;font:11px monospace;color:#8b9a95}
+.rail{width:48px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.rail>button{position:relative;width:48px;min-width:48px;height:48px;border:0;border-top:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+.rail>button>img{width:23px;height:23px;object-fit:contain;opacity:.62;display:block}
+.rail>button:hover>img{opacity:1;transform:scale(1.06)}
+.rail>button.active{background:var(--coral)}
+.rail>button.active>img{opacity:1;filter:brightness(.18)}
+.col{flex:1;display:flex;align-items:center;gap:10px;padding-left:14px}
+</style></head>
+<body>
+<aside class="rail">
+<button class="active"><img src="../app/public/editor-icons/overview.svg" alt=""></button>
+<button><img src="../app/public/editor-icons/seams.svg" alt=""></button>
+<button><img src="../app/public/editor-icons/pattern.svg" alt=""></button>
+<button><img src="../app/public/editor-icons/colors.svg" alt=""></button>
+<button><img src="../app/public/editor-icons/markings.svg" alt=""></button>
+<button><img src="../app/public/editor-icons/size.svg" alt=""></button>
+<button><img src="../app/public/editor-icons/print.svg" alt=""></button>
+</aside>
+<div class="col">icon rail @23px, active = coral + brightness(.18)</div>
+</body>
+</html>

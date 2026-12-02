@@ -1,0 +1,239 @@
+{
+ "name": "dragonite",
+ "bolt": 150,
+ "clearance": 0.5,
+ "totalMs": 101348,
+ "rows": [
+  [
+   "\"Main fabric\"",
+   "9",
+   "33/0",
+   "ok",
+   "0/0/0/0",
+   "37298/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ],
+  [
+   "\"Fabric 2\"",
+   "2",
+   "4/0",
+   "ok",
+   "0/0/0/0",
+   "438/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ],
+  [
+   "\"Fabric 3\"",
+   "1",
+   "2/0",
+   "ok",
+   "0/0/0/0",
+   "20576/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ],
+  [
+   "\"Fabric 4\"",
+   "1",
+   "18/0",
+   "ok",
+   "0/0/0/0",
+   "31844/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ]
+ ],
+ "details": [
+  {
+   "fabricId": "fabric-1",
+   "name": "Main fabric",
+   "bolt": 150,
+   "estimateYards": 7,
+   "yards": 9,
+   "placed": 33,
+   "unplaced": 0,
+   "coldMs": 37298,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 746.3914794921875,
+   "instances": 33,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:1hca983unqn:30:42:0.5:standard",
+   "rotations": {
+    "0": 8,
+    "90": 8,
+    "-180": 10,
+    "-90": 7
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  },
+  {
+   "fabricId": "fabric-5c39b1e0-6f36-4330-9beb-c7ac1dbd7cd2",
+   "name": "Fabric 2",
+   "bolt": 150,
+   "estimateYards": 2,
+   "yards": 2,
+   "placed": 4,
+   "unplaced": 0,
+   "coldMs": 438,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 171.282958984375,
+   "instances": 4,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:1feh27zxmp4:30:42:0.5:standard",
+   "rotations": {
+    "0": 2,
+    "90": 1,
+    "-90": 1
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  },
+  {
+   "fabricId": "fabric-919e4a20-a2f2-4a50-b35b-3e5bb3671160",
+   "name": "Fabric 3",
+   "bolt": 150,
+   "estimateYards": 1,
+   "yards": 1,
+   "placed": 2,
+   "unplaced": 0,
+   "coldMs": 20576,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 83.77226257324219,
+   "instances": 2,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:252pyuikkpf:30:42:0.5:standard",
+   "rotations": {
+    "90": 1,
+    "-90": 1
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  },
+  {
+   "fabricId": "fabric-32969350-95ce-4901-89a9-7d3dbbc1c9bb",
+   "name": "Fabric 4",
+   "bolt": 150,
+   "estimateYards": 1,
+   "yards": 1,
+   "placed": 18,
+   "unplaced": 0,
+   "coldMs": 31844,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 20.983407974243164,
+   "instances": 18,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:1ucsn77fkh1:30:42:0.5:standard",
+   "rotations": {
+    "0": 2,
+    "90": 6,
+    "-180": 2,
+    "-90": 8
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  }
+ ]
+}

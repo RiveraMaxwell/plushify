@@ -1,0 +1,8 @@
+agumon     svgnest-stack-10   44 pages, 15 cut, missing 0, block 194 × 133 cm, 24 s
+dragonite  svgnest-stack-10   128 pages, 25 cut, missing 0, block 194 × 357 cm, 53 s
+grovyle    svgnest-stack-10   34 pages, 22 cut, missing 0, block 194 × 135 cm, 35 s
+latias     svgnest-stack-10   113 pages, 25 cut, missing 0, block 194 × 304 cm, 134 s
+miltank    svgnest-stack-10   82 pages, 33 cut, missing 0, block 194 × 223 cm, 146 s
+primarina  svgnest-stack-10   65 pages, 14 cut, missing 0, block 194 × 176 cm, 38 s
+umbreon    svgnest-stack-10   31 pages, 12 cut, missing 0, block 194 × 100 cm, 18 s
+EXIT=0

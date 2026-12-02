@@ -1,0 +1,17 @@
+npm notice run app@0.0.0 npx
+npm notice run tsx _labrecalc-check.ts agumon dragonite grovyle
+agumon
+  cut edges 616 -> +3
+  cv     original 19.7% | rebuilt-same 19.7% | rebuilt+3 19.7%
+  median original 17.7% | rebuilt-same 17.7% | rebuilt+3 17.7%
+  degenerate faces original 0 | rebuilt-same 0 | rebuilt+3 0
+dragonite
+  cut edges 966 -> +3
+  cv     original 12.0% | rebuilt-same 12.0% | rebuilt+3 12.0%
+  median original 11.4% | rebuilt-same 11.4% | rebuilt+3 11.4%
+  degenerate faces original 0 | rebuilt-same 0 | rebuilt+3 0
+grovyle
+  cut edges 682 -> +3
+  cv     original 17.5% | rebuilt-same 17.5% | rebuilt+3 17.5%
+  median original 15.3% | rebuilt-same 15.3% | rebuilt+3 15.3%
+  degenerate faces original 0 | rebuilt-same 0 | rebuilt+3 0

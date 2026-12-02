@@ -1,0 +1,182 @@
+{
+ "name": "primarina",
+ "bolt": 150,
+ "clearance": 0.5,
+ "totalMs": 105626,
+ "rows": [
+  [
+   "\"Main fabric\"",
+   "2",
+   "11/0",
+   "ok",
+   "0/0/0/0",
+   "35407/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ],
+  [
+   "\"Fabric 2\"",
+   "2",
+   "3/0",
+   "ok",
+   "0/0/0/0",
+   "31391/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ],
+  [
+   "\"Fabric 3\"",
+   "2",
+   "6/0",
+   "ok",
+   "0/0/0/0",
+   "32746/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ]
+ ],
+ "details": [
+  {
+   "fabricId": "fabric-1",
+   "name": "Main fabric",
+   "bolt": 150,
+   "estimateYards": 1,
+   "yards": 2,
+   "placed": 11,
+   "unplaced": 0,
+   "coldMs": 35407,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 95.74507141113281,
+   "instances": 11,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:1cdx5stqx2w:30:42:0.5:standard",
+   "rotations": {
+    "0": 2,
+    "90": 3,
+    "-180": 2,
+    "-90": 4
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  },
+  {
+   "fabricId": "fabric-b06b0793-b7d8-4238-9100-6930c4652650",
+   "name": "Fabric 2",
+   "bolt": 150,
+   "estimateYards": 1,
+   "yards": 2,
+   "placed": 3,
+   "unplaced": 0,
+   "coldMs": 31391,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 117.1259994506836,
+   "instances": 3,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:1o89owhppaq:30:42:0.5:standard",
+   "rotations": {
+    "90": 1,
+    "-90": 2
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  },
+  {
+   "fabricId": "fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819",
+   "name": "Fabric 3",
+   "bolt": 150,
+   "estimateYards": 1,
+   "yards": 2,
+   "placed": 6,
+   "unplaced": 0,
+   "coldMs": 32746,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 132.4296417236328,
+   "instances": 6,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:7up95uv9zz:30:42:0.5:standard",
+   "rotations": {
+    "0": 2,
+    "90": 1,
+    "-180": 2,
+    "-90": 1
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  }
+ ]
+}

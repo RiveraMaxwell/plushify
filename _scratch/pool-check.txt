@@ -1,0 +1,10 @@
+=== L3 + L4 at fixture scale, in process (Node has no `Worker` and no IndexedDB)
+=== pairs = the pool's work list; computed = what its workers paid for (shape dedupe, per slice)
+=== the pool's seconds are NOT a speed signal here: the "workers" run in this thread, one after another
+grovyle     4 orders  28 pcs   378 pairs  pool  318 computed / 0 failed in 6w (of 20.39s)  serial  195 NFPs 15.70s / pooled 20.39s / warm  16 NFPs 0.83s  cached=378  same=true
+miltank     4 orders  31 pcs   465 pairs  pool  465 computed / 0 failed in 6w (of 99.61s)  serial  606 NFPs 119.67s / pooled 99.61s / warm  31 NFPs 1.63s  cached=465  same=true
+
+=== OK
+- grovyle: 318 pairs over 6 workers, placements identical, warm cache = 16 bin NFPs, second pass 378 from disk in 1.70s
+- miltank: 465 pairs over 6 workers, placements identical, warm cache = 31 bin NFPs, second pass 465 from disk in 3.17s
+EXIT=0 

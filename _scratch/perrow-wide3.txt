@@ -1,0 +1,29 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print src/cloud --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [32m✓[39m src/features/print/sparrow/persist.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 257[2mms[22m[39m
+ [32m✓[39m src/features/print/cuttingLayout.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 338[2mms[22m[39m
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2magumon holds the gap by construction
+[22m[39magumon: 24 pcs, usedHeight 238.6 cm (3 yd), 574 ms
+
+ [32m✓[39m src/features/print/printLayout.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 233[2mms[22m[39m
+ [32m✓[39m src/features/print/productionCompiler.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 260[2mms[22m[39m
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mumbreon holds the gap by construction
+[22m[39mumbreon: 25 pcs, usedHeight 181.2 cm (2 yd), 253 ms
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mmiltank holds the gap by construction
+[22m[39mmiltank: 31 pcs, usedHeight 355.7 cm (4 yd), 1589 ms
+
+ [32m✓[39m src/features/print/PrePrintPage.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2211[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mlists fixtures and saved projects and loads one selected source [33m 1283[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mkeeps all four controls local and sends their values to Sparrow layout [33m 342[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mlabels the fit button with the layout block width [33m 303[2mms[22m[39m
+ [32m✓[39m src/cloud/CloudSavePanel.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1298[2mms[22m[39m
+   [33m[2m✓[22m[39m CloudSavePanel[2m > [22masks for the first upload, then offers an update for a remembered copy [33m 1096[2mms[22m[39m
+ [32m✓[39m src/features/print/contourNest.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 4214[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22magumon holds the gap by construction [33m 905[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mumbreon holds the gap by construction [33m 422[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mmiltank holds the gap by construction [33m 1888[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mis deterministic across runs [33m 969[2mms[22m[39m

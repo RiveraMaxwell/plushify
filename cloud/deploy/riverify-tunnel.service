@@ -1,0 +1,19 @@
+[Unit]
+Description=Cloudflare quick tunnel for Riverify cloud saves
+After=network-online.target riverify-cloud.service
+Wants=network-online.target riverify-cloud.service
+# Like mcp-tunnel: no Requires=, because a quick-tunnel URL is tied to the tunnel
+# process lifetime. Restarting riverify-cloud must not hand out a new URL.
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+ExecStart=/usr/local/bin/cloudflared tunnel --url http://127.0.0.1:8787 --no-autoupdate --loglevel info
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

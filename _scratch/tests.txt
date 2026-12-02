@@ -1,1 +1,423 @@
-===VITEST-EXIT 0=
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/source_code/plushify/app[39m
+
+[90mstderr[2m | src/features/credits/creditsPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/wiki/wikiPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/workbench/tools/DocumentTool.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/preview/viewportTools.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+[90mstderr[2m | src/features/preview/SceneModel.test.ts
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/preparation/importDraftLifecycle.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m src/features/workbench/toolRegistry.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/features/preview/flatShading.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 76 [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/cloud/client.test.ts[2m [ src/cloud/client.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/cloud/client.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/cloud/CloudSavePanel.test.tsx[2m [ src/cloud/CloudSavePanel.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/cloud/CloudSavePanel.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/cloud/meta.test.ts[2m [ src/cloud/meta.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/cloud/meta.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/edgePicking.test.ts[2m [ src/geometry/edgePicking.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/edgePicking.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/knifeCut.test.ts[2m [ src/geometry/knifeCut.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/knifeCut.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/knifeIntegrity.test.ts[2m [ src/geometry/knifeIntegrity.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/knifeIntegrity.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/mirror.test.ts[2m [ src/geometry/mirror.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/mirror.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/obj.test.ts[2m [ src/geometry/obj.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/obj.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/objExport.test.ts[2m [ src/geometry/objExport.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/objExport.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/pieceEquivalence.test.ts[2m [ src/geometry/pieceEquivalence.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/pieceEquivalence.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/pieceInfoLabels.test.ts[2m [ src/geometry/pieceInfoLabels.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/pieceInfoLabels.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/seamPath.test.ts[2m [ src/geometry/seamPath.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/seamPath.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/seams.test.ts[2m [ src/geometry/seams.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/seams.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/unfold.test.ts[2m [ src/geometry/unfold.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/unfold.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/uvMap.test.ts[2m [ src/geometry/uvMap.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/uvMap.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/geometry/uvMirror.test.ts[2m [ src/geometry/uvMirror.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/geometry/uvMirror.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/hooks/historyStack.test.ts[2m [ src/hooks/historyStack.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/hooks/historyStack.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/hooks/useDocumentSession.test.ts[2m [ src/hooks/useDocumentSession.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/hooks/useDocumentSession.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/persistence/documentHistory.test.ts[2m [ src/persistence/documentHistory.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/persistence/documentHistory.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/persistence/duplicateProject.test.ts[2m [ src/persistence/duplicateProject.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/persistence/duplicateProject.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/persistence/normalizeProject.test.ts[2m [ src/persistence/normalizeProject.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/persistence/normalizeProject.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/persistence/projectImport.test.ts[2m [ src/persistence/projectImport.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/persistence/projectImport.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/persistence/riverifyArchive.test.ts[2m [ src/persistence/riverifyArchive.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/persistence/riverifyArchive.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/types/importDraft.test.ts[2m [ src/types/importDraft.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/types/importDraft.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/types/project.test.ts[2m [ src/types/project.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/types/project.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/colors/ColorsEditor.test.tsx[2m [ src/features/colors/ColorsEditor.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/colors/ColorsEditor.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/colors/fabricActions.test.ts[2m [ src/features/colors/fabricActions.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/colors/fabricActions.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/lab/lab.test.tsx[2m [ src/features/lab/lab.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/lab/lab.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/lab/lab2.test.tsx[2m [ src/features/lab/lab2.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/lab/lab2.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/lab/pool.test.ts[2m [ src/features/lab/pool.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/lab/pool.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/layout/filterProjects.test.ts[2m [ src/features/layout/filterProjects.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/layout/filterProjects.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/layout/Header.test.tsx[2m [ src/features/layout/Header.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/layout/Header.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/layout/moveList.test.ts[2m [ src/features/layout/moveList.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/layout/moveList.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/credits/credits.test.ts[2m [ src/features/credits/credits.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/credits/credits.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/credits/creditsPage.test.tsx[2m [ src/features/credits/creditsPage.test.tsx ][22m
+[31m[1mError[22m: ENOENT: no such file or directory, open 'd:\source_code\plushify\src\App.css'[39m
+[36m [2m❯[22m src/features/credits/creditsPage.test.tsx:[2m11:16[22m[39m
+    [90m  9| [39m// Vitest stubs `App.css?raw` to an empty string, so the sheet is read…
+    [90m 10| [39m[90m// app root) the same way sampleProject.test.ts reads its asset.[39m
+    [90m 11| [39mconst appCss = readFileSync(join(process.cwd(), 'src', 'App.css'), 'ut…
+    [90m   | [39m               [31m^[39m
+    [90m 12| [39m
+    [90m 13| [39m[34mdescribe[39m([32m'credits page'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/loading/LoadingScreen.test.tsx[2m [ src/features/loading/LoadingScreen.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/loading/LoadingScreen.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preparation/PreparationWorkspace.test.tsx[2m [ src/features/preparation/PreparationWorkspace.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preparation/PreparationWorkspace.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preparation/ProjectImportWorkspace.test.tsx[2m [ src/features/preparation/ProjectImportWorkspace.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preparation/ProjectImportWorkspace.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preparation/sampleProject.test.ts[2m [ src/features/preparation/sampleProject.test.ts ][22m
+[31m[1mError[22m: ENOENT: no such file or directory, open 'd:\source_code\plushify\public\samples\sample-plush.obj'[39m
+[36m [2m❯[22m src/features/preparation/sampleProject.test.ts:[2m9:15[22m[39m
+    [90m  7| [39m// read the shipped file straight from disk (vitest always runs from t…
+    [90m  8| [39m// trusting the constants, which would pass even if the asset itself w…
+    [90m  9| [39mconst asset = readFileSync(join(process.cwd(), 'public', 'samples', SA…
+    [90m   | [39m              [31m^[39m
+    [90m 10| [39m
+    [90m 11| [39m[34mdescribe[39m([32m'sampleProject'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/pattern/MapViewport.test.tsx[2m [ src/features/pattern/MapViewport.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/pattern/MapViewport.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/pattern/PatternWorkspace.test.tsx[2m [ src/features/pattern/PatternWorkspace.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/pattern/PatternWorkspace.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/markings/markingActions.test.ts[2m [ src/features/markings/markingActions.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/markings/markingActions.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/markings/MarkingsWorkspace.test.tsx[2m [ src/features/markings/MarkingsWorkspace.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/markings/MarkingsWorkspace.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/furMaterial.test.ts[2m [ src/features/preview/furMaterial.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preview/furMaterial.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/furNapDirection.test.ts[2m [ src/features/preview/furNapDirection.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preview/furNapDirection.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/furShell.test.ts[2m [ src/features/preview/furShell.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preview/furShell.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/modelFrame.test.ts[2m [ src/features/preview/modelFrame.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preview/modelFrame.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/previewTransform.test.ts[2m [ src/features/preview/previewTransform.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preview/previewTransform.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/projectScenes.test.ts[2m [ src/features/preview/projectScenes.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preview/projectScenes.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/SceneModel.test.ts[2m [ src/features/preview/SceneModel.test.ts ][22m
+[31m[1mError[22m: ENOENT: no such file or directory, open 'd:\source_code\plushify\src\features\preview\fixtures\meshopt-box.glb'[39m
+[36m [2m❯[22m src/features/preview/SceneModel.test.ts:[2m195:17[22m[39m
+    [90m193| [39m */[39m
+    [90m194| [39m[35mconst[39m meshoptScene [33m=[39m (() [33m=>[39m {
+    [90m195| [39m  const bytes = readFileSync(join(process.cwd(), 'src', 'features', 'p…
+    [90m   | [39m                [31m^[39m
+    [90m196| [39m  // Copied into this realm: node's Buffer comes from another one, and…
+    [90m197| [39m  // `data instanceof ArrayBuffer`, which is false for an ArrayBuffer …
+[90m [2m❯[22m src/features/preview/SceneModel.test.ts:[2m199:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/scenePackage.test.ts[2m [ src/features/preview/scenePackage.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preview/scenePackage.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/snapshotMesh.test.ts[2m [ src/features/preview/snapshotMesh.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/preview/snapshotMesh.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/preview/viewportTools.test.tsx[2m [ src/features/preview/viewportTools.test.tsx ][22m
+[31m[1mError[22m: Vitest failed to find the runner. This is a bug in Vitest. Please, open an issue with reproduction.[39m
+[36m [2m❯[22m src/features/preview/viewportTools.test.tsx:[2m13:1[22m[39m
+    [90m 11| [39m */[39m
+    [90m 12| [39m
+    [90m 13| [39m[34mafterEach[39m(cleanup)
+    [90m   | [39m[31m^[39m
+    [90m 14| [39m
+    [90m 15| [39m[34mdescribe[39m([32m'ViewportTool'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/size/comparisonLayout.test.ts[2m [ src/features/size/comparisonLayout.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/size/comparisonLayout.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/size/CuttingPreview.test.tsx[2m [ src/features/size/CuttingPreview.test.tsx ][22m
+[31m[1mError[22m: Vitest failed to find the runner. This is a bug in Vitest. Please, open an issue with reproduction.[39m
+[36m [2m❯[22m src/features/size/CuttingPreview.test.tsx:[2m22:1[22m[39m
+    [90m 20| [39m}
+    [90m 21| [39m
+    [90m 22| [39m[34mafterEach[39m(cleanup)
+    [90m   | [39m[31m^[39m
+    [90m 23| [39m
+    [90m 24| [39m[34mdescribe[39m([32m'CuttingPreview'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/size/forecastBake.test.ts[2m [ src/features/size/forecastBake.test.ts ][22m
+[31m[1mError[22m: Vitest failed to find the runner. This is a bug in Vitest. Please, open an issue with reproduction.[39m
+[36m [2m❯[22m src/features/size/forecastBake.test.ts:[2m30:1[22m[39m
+    [90m 28| [39m}
+    [90m 29| [39m
+    [90m 30| [39m[34mbeforeEach[39m(clearForecastBake)
+    [90m   | [39m[31m^[39m
+    [90m 31| [39m
+    [90m 32| [39m[34mdescribe[39m([32m'forecast bake'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/size/sizeMath.test.ts[2m [ src/features/size/sizeMath.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/size/sizeMath.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/size/sizeUnits.test.ts[2m [ src/features/size/sizeUnits.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/size/sizeUnits.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/print/clipperOffset.test.ts[2m [ src/features/print/clipperOffset.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/print/clipperOffset.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/print/contourNest.test.ts[2m [ src/features/print/contourNest.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/print/contourNest.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/print/cuttingLayout.test.ts[2m [ src/features/print/cuttingLayout.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/print/cuttingLayout.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/print/printLayout.test.ts[2m [ src/features/print/printLayout.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/print/printLayout.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/print/PrintStudio.test.tsx[2m [ src/features/print/PrintStudio.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/print/PrintStudio.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/print/productionCompiler.test.ts[2m [ src/features/print/productionCompiler.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/print/productionCompiler.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/print/seamMarks.test.ts[2m [ src/features/print/seamMarks.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/print/seamMarks.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/seams/SeamEditor.test.tsx[2m [ src/features/seams/SeamEditor.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/seams/SeamEditor.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[66/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/wiki/wiki.test.ts[2m [ src/features/wiki/wiki.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/wiki/wiki.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[67/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/wiki/wikiPage.test.tsx[2m [ src/features/wiki/wikiPage.test.tsx ][22m
+[31m[1mError[22m: ENOENT: no such file or directory, open 'd:\source_code\plushify\src\App.css'[39m
+[36m [2m❯[22m src/features/wiki/wikiPage.test.tsx:[2m11:16[22m[39m
+    [90m  9| [39m// Vitest stubs `App.css?raw` to an empty string, so the sheet is read…
+    [90m 10| [39m[90m// app root) the same way creditsPage.test.tsx does.[39m
+    [90m 11| [39mconst appCss = readFileSync(join(process.cwd(), 'src', 'App.css'), 'ut…
+    [90m   | [39m               [31m^[39m
+    [90m 12| [39m
+    [90m 13| [39m[34mdescribe[39m([32m'wiki page'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[68/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/workbench/useEditorShortcuts.test.ts[2m [ src/features/workbench/useEditorShortcuts.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/workbench/useEditorShortcuts.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[69/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/workbench/WorkbenchLayout.test.tsx[2m [ src/features/workbench/WorkbenchLayout.test.tsx ][22m
+[31m[1mError[22m: Vitest failed to find the runner. This is a bug in Vitest. Please, open an issue with reproduction.[39m
+[36m [2m❯[22m src/features/workbench/WorkbenchLayout.test.tsx:[2m17:1[22m[39m
+    [90m 15| [39mconst columns = (shell: Element) => Array.from(shell.children).map((ch…
+    [90m 16| [39m
+    [90m 17| [39m[34mafterEach[39m(cleanup)
+    [90m   | [39m[31m^[39m
+    [90m 18| [39m
+    [90m 19| [39m[34mdescribe[39m([32m'WorkbenchLayout'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[70/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/workbench/tools/CalibrationTool.test.tsx[2m [ src/features/workbench/tools/CalibrationTool.test.tsx ][22m
+[31m[1mError[22m: Vitest failed to find the runner. This is a bug in Vitest. Please, open an issue with reproduction.[39m
+[36m [2m❯[22m src/features/workbench/tools/CalibrationTool.test.tsx:[2m18:1[22m[39m
+    [90m 16| [39m}
+    [90m 17| [39m
+    [90m 18| [39m[34mafterEach[39m(cleanup)
+    [90m   | [39m[31m^[39m
+    [90m 19| [39m
+    [90m 20| [39m[34mdescribe[39m([32m'CalibrationToolInspector'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[71/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/workbench/tools/CutTool.test.tsx[2m [ src/features/workbench/tools/CutTool.test.tsx ][22m
+[31m[1mError[22m: Vitest failed to find the runner. This is a bug in Vitest. Please, open an issue with reproduction.[39m
+[36m [2m❯[22m src/features/workbench/tools/CutTool.test.tsx:[2m10:1[22m[39m
+    [90m  8| [39mconst fabrics: FabricColor[] = [{ id: 'pink', name: 'Pink', value: '#f…
+    [90m  9| [39m
+    [90m 10| [39m[34mafterEach[39m(cleanup)
+    [90m   | [39m[31m^[39m
+    [90m 11| [39m
+    [90m 12| [39m[34mdescribe[39m([32m'CutToolViewport'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[72/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/workbench/tools/DocumentTool.test.tsx[2m [ src/features/workbench/tools/DocumentTool.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/workbench/tools/DocumentTool.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[73/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/workbench/tools/MaterialsTool.test.tsx[2m [ src/features/workbench/tools/MaterialsTool.test.tsx ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/workbench/tools/MaterialsTool.test.tsx[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[74/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/workbench/tools/PiecesTool.test.tsx[2m [ src/features/workbench/tools/PiecesTool.test.tsx ][22m
+[31m[1mError[22m: Vitest failed to find the runner. This is a bug in Vitest. Please, open an issue with reproduction.[39m
+[36m [2m❯[22m src/features/workbench/tools/PiecesTool.test.tsx:[2m11:1[22m[39m
+    [90m  9| [39mconst fabrics: FabricColor[] = [{ id: 'pink', name: 'Pink', value: '#f…
+    [90m 10| [39m
+    [90m 11| [39m[34mafterEach[39m(cleanup)
+    [90m   | [39m[31m^[39m
+    [90m 12| [39m
+    [90m 13| [39m[34mdescribe[39m([32m'PiecesToolViewport'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[75/76]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/workbench/tools/useMaterialsToolController.test.ts[2m [ src/features/workbench/tools/useMaterialsToolController.test.ts ][22m
+[31m[1mError[22m: No test suite found in file D:/source_code/plushify/app/src/features/workbench/tools/useMaterialsToolController.test.ts[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[76/76]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m76 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (79)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 16:13:07
+[2m   Duration [22m 157.80s[2m (transform 14.09s, setup 135.85s, collect 38.41s, tests 107ms, environment 640.14s, prepare 69.69s)[22m
+

@@ -1,0 +1,4 @@
+npm notice run app@0.0.0 npx
+npm notice run oxlint src/features/lab
+Found 0 warnings and 0 errors.
+Finished in 47ms on 20 files with 103 rules using 8 threads.

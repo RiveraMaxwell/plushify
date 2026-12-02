@@ -1,0 +1,180 @@
+  size height 2 yd
+  nfp 25 (40674 ms)
+  nfp 50 (83528 ms)
+  nfp 75 (109671 ms)
+  nfp 100 (130801 ms)
+  nfp 125 (152815 ms)
+  nfp 150 (164387 ms)
+  nfp 175 (172893 ms)
+  nfp 200 (182938 ms)
+  nfp 225 (194343 ms)
+  nfp 250 (203682 ms)
+  nfp 275 (210416 ms)
+  nfp 300 (216736 ms)
+  size height 3 yd
+  size height 7 yd
+  nfp 25 (19396 ms)
+  nfp 50 (38166 ms)
+  nfp 75 (50490 ms)
+  nfp 100 (64933 ms)
+  nfp 125 (83327 ms)
+  nfp 150 (105679 ms)
+  nfp 175 (130860 ms)
+  nfp 200 (160092 ms)
+  nfp 225 (197683 ms)
+  nfp 250 (224234 ms)
+  nfp 275 (238584 ms)
+  nfp 300 (255044 ms)
+  nfp 325 (284502 ms)
+  nfp 350 (303640 ms)
+  nfp 375 (322796 ms)
+  nfp 400 (335162 ms)
+  nfp 425 (345752 ms)
+  nfp 450 (359359 ms)
+  nfp 475 (376881 ms)
+  nfp 500 (393967 ms)
+  nfp 525 (396068 ms)
+  nfp 550 (398133 ms)
+  size height 8 yd
+  size height 9 yd
+  size height 10 yd
+  nfp 25 (404 ms)
+  nfp 50 (594 ms)
+  size height 1 yd
+  nfp 25 (15260 ms)
+  nfp 50 (38290 ms)
+  nfp 75 (54147 ms)
+  nfp 100 (66788 ms)
+  nfp 125 (80244 ms)
+  nfp 150 (94789 ms)
+  nfp 175 (107755 ms)
+  nfp 200 (121122 ms)
+  nfp 225 (128565 ms)
+  nfp 250 (135134 ms)
+  nfp 275 (142088 ms)
+  nfp 300 (148577 ms)
+  nfp 325 (153624 ms)
+  nfp 350 (158539 ms)
+  nfp 375 (169647 ms)
+  nfp 400 (180781 ms)
+  size height 2 yd
+  nfp 25 (12798 ms)
+  nfp 50 (25046 ms)
+  nfp 75 (33729 ms)
+  nfp 100 (40380 ms)
+  nfp 125 (45728 ms)
+  nfp 150 (52727 ms)
+  size height 4 yd
+  nfp 25 (24969 ms)
+  nfp 50 (46505 ms)
+  nfp 75 (62532 ms)
+  nfp 100 (83398 ms)
+  nfp 125 (110578 ms)
+  nfp 150 (136343 ms)
+  nfp 175 (149308 ms)
+  nfp 200 (169799 ms)
+  nfp 225 (193399 ms)
+  nfp 250 (206292 ms)
+  nfp 275 (222289 ms)
+  nfp 300 (237564 ms)
+  nfp 325 (252403 ms)
+  nfp 350 (274239 ms)
+  nfp 375 (292273 ms)
+  size height 5 yd
+  size height 6 yd
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+  nfp 25 (6770 ms)
+  size height 3 yd
+  nfp 25 (167718 ms)
+  nfp 50 (222242 ms)
+  nfp 75 (326896 ms)
+  nfp 100 (380562 ms)
+  nfp 125 (422320 ms)
+  nfp 150 (446451 ms)
+  nfp 175 (462956 ms)
+  nfp 200 (477680 ms)
+  nfp 225 (491026 ms)
+  nfp 250 (503961 ms)
+  nfp 275 (517906 ms)
+  nfp 300 (530704 ms)
+  nfp 325 (558350 ms)
+  nfp 350 (586678 ms)
+  nfp 375 (607669 ms)
+  nfp 400 (630338 ms)
+  nfp 425 (645701 ms)
+  nfp 450 (652611 ms)
+  nfp 475 (655883 ms)
+  size height 4 yd
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+  nfp 25 (14617 ms)
+  nfp 50 (24493 ms)
+  nfp 75 (42334 ms)
+  nfp 100 (60430 ms)
+  nfp 125 (72872 ms)
+  nfp 150 (79177 ms)
+  nfp 175 (82397 ms)
+  nfp 200 (86952 ms)
+  nfp 225 (88816 ms)
+  size height 1 yd
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 3, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+  nfp 25 (38755 ms)
+  nfp 50 (98240 ms)
+  size height 2 yd
+  size height 2 yd
+  nfp 25 (76032 ms)
+  nfp 50 (121792 ms)
+  nfp 75 (147398 ms)
+  nfp 100 (166074 ms)
+  nfp 125 (226977 ms)
+  nfp 150 (251486 ms)
+  nfp 175 (276440 ms)
+  nfp 200 (294163 ms)
+  nfp 225 (311769 ms)
+  nfp 250 (320972 ms)
+  nfp 275 (326503 ms)
+  nfp 300 (332494 ms)
+  nfp 325 (337368 ms)
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+  nfp 25 (11724 ms)
+  nfp 50 (26452 ms)
+| fixture | pcs | area floor | original | contour | svgnest |
+|---|---|---|---|---|---|
+| agumon | 24 | 1.46 yd | 4 yd / 1.6 s | 3 yd / 0.46 s | 3 yd / 3 min 38 s |
+| dragonite | 33 | 6.09 yd | 14 yd / 1.4 s | 12 yd / 0.90 s | 10 yd / 6 min 43 s |
+| grovyle | 28 | 0.70 yd | 2 yd / 0.75 s | 2 yd / 0.13 s | 2 yd / 3 min 4 s |
+| latias | 27 | 3.05 yd | 7 yd / 1.4 s | 7 yd / 0.43 s | 6 yd / 4 min 57 s |
+| miltank | 31 | 2.30 yd | 5 yd / 2.5 s | 4 yd / 1.7 s | 4 yd / 11 min 1 s |
+| primarina | 11 | 0.78 yd | 2 yd / 0.84 s | 2 yd / 0.02 s | 2 yd / 1 min 45 s |
+| umbreon | 25 | 1.17 yd | 3 yd / 0.81 s | 2 yd / 0.20 s | 2 yd / 5 min 39 s |
+
+| fixture | paper | placed/total | tiled | original | contour | svgnest | stack |
+|---|---|---|---|---|---|---|---|
+| agumon | A3 | 6/16 | 36 | 41 pg / 0.21 s | 41 pg / 0.00 s | 40 pg / 2.2 s | 27 pg / 0.14 s (13 cut) |
+| dragonite | A3 | 10/31 | 125 | 128 pg / 0.29 s | 128 pg / 0.00 s | 128 pg / 0.64 s | 90 pg / 0.43 s (25 cut) |
+| grovyle | A3 | 17/24 | 22 | 33 pg / 0.15 s | 34 pg / 0.01 s | 31 pg / 53.2 s | 24 pg / 0.10 s (20 cut) |
+| latias | A3 | 7/27 | 105 | 109 pg / 1.3 s | 109 pg / 0.00 s | 108 pg / 8.0 s (1 unplaced) | 78 pg / 0.43 s (23 cut) |
+| miltank | A3 | 20/35 | 62 | 78 pg / 0.59 s | 77 pg / 0.01 s (1 unplaced) | 72 pg / 1 min 29 s (1 unplaced) | 48 pg / 0.20 s (29 cut) |
+| primarina | A3 | 3/14 | 58 | 61 pg / 0.39 s | 60 pg / 0.00 s | 60 pg / 3.6 s | 46 pg / 0.05 s (13 cut) |
+| umbreon | A3 | 11/14 | 11 | 20 pg / 0.19 s | 20 pg / 0.01 s | 17 pg / 29.1 s (1 unplaced) | 18 pg / 0.03 s (12 cut) |
+
+agumon A3: 6/16 templates fit a page; 36 tiled pages in the per-page arms, none in the stack
+agumon A3: stack 10c = 27 pages for all 16 pieces (13 cut at seams; block 281 × 98 cm) vs 41 per-page
+dragonite A3: 10/31 templates fit a page; 125 tiled pages in the per-page arms, none in the stack
+dragonite A3: stack 10c = 90 pages for all 31 pieces (25 cut at seams; block 281 × 349 cm) vs 128 per-page
+grovyle A3: 17/24 templates fit a page; 22 tiled pages in the per-page arms, none in the stack
+grovyle A3: stack 10c = 24 pages for all 24 pieces (20 cut at seams; block 281 × 135 cm) vs 34 per-page
+latias A3: 7/27 templates fit a page; 105 tiled pages in the per-page arms, none in the stack
+latias A3: stack 10c = 78 pages for all 27 pieces (23 cut at seams; block 281 × 316 cm) vs 109 per-page
+miltank A3: 20/35 templates fit a page; 62 tiled pages in the per-page arms, none in the stack
+miltank A3: stack 10c = 48 pages for all 35 pieces (29 cut at seams; block 281 × 166 cm) vs 77 per-page
+primarina A3: 3/14 templates fit a page; 58 tiled pages in the per-page arms, none in the stack
+primarina A3: stack 10c = 46 pages for all 14 pieces (13 cut at seams; block 281 × 176 cm) vs 60 per-page
+umbreon A3: 11/14 templates fit a page; 11 tiled pages in the per-page arms, none in the stack
+umbreon A3: stack 10c = 18 pages for all 14 pieces (12 cut at seams; block 281 × 98 cm) vs 20 per-page
+
+report: D:\source_code\plushify\nesting\lab\REPORT.md
+panels: D:\source_code\plushify\nesting\lab\out\index.html
+EXIT=0 

@@ -1,0 +1,47 @@
+  item 0: rotation=-90 across=140.3 along=0.4 area=4961cm2
+  item 2: rotation=0 across=0.5 along=30.2 area=5222cm2
+  item 4: rotation=-180 across=175.7 along=200.1 area=2033cm2
+  item 3: rotation=-180 across=130.9 along=148.8 area=3008cm2
+  item 5: rotation=0 across=132.9 along=65.7 area=2821cm2
+  item 1: rotation=0 across=174.3 along=122.1 area=899cm2
+  item 8: rotation=0 across=26.5 along=114.2 area=996cm2
+  item 9: rotation=0 across=84.2 along=144.6 area=1206cm2
+  item 6: rotation=-90 across=60.3 along=181.8 area=684cm2
+  item 16: rotation=-180 across=35.6 along=182.9 area=990cm2
+  item 10: rotation=-180 across=83.9 along=190.8 area=863cm2
+  item 13: rotation=0 across=137.2 along=0.4 area=742cm2
+  item 7: rotation=90 across=0.4 along=209.4 area=518cm2
+  item 15: rotation=0 across=112.1 along=50.1 area=743cm2
+  item 11: rotation=0 across=0.4 along=99.5 area=513cm2
+  item 18: rotation=-90 across=114.1 along=188.0 area=575cm2
+  item 12: rotation=-90 across=178.3 along=52.5 area=352cm2
+  item 17: rotation=-180 across=74.9 along=149.8 area=289cm2
+  item 14: rotation=90 across=111.5 along=209.4 area=302cm2
+  item 19: rotation=90 across=161.3 along=17.3 area=425cm2
+  item 20: rotation=-90 across=193.6 along=37.9 area=256cm2
+  item 22: rotation=-90 across=182.5 along=192.4 area=331cm2
+  item 23: rotation=90 across=124.4 along=135.6 area=322cm2
+  item 25: rotation=90 across=164.3 along=38.7 area=370cm2
+  item 21: rotation=-180 across=193.6 along=77.7 area=304cm2
+  item 27: rotation=-180 across=53.9 along=184.6 area=319cm2
+  item 26: rotation=-180 across=173.8 along=181.4 area=315cm2
+  item 28: rotation=90 across=14.1 along=145.8 area=307cm2
+  item 24: rotation=90 across=88.5 along=75.0 area=248cm2
+  item 30: rotation=-180 across=164.1 along=55.6 area=232cm2
+  item 29: rotation=-180 across=76.2 along=209.4 area=240cm2
+  item 32: rotation=90 across=159.1 along=152.7 area=175cm2
+  item 31: rotation=-180 across=26.2 along=125.2 area=128cm2
+  item 33: rotation=90 across=146.0 along=197.7 area=121cm2
+  item 34: rotation=90 across=0.5 along=9.7 area=75cm2
+
+block: 35/35 placed, strip 194.0 wide × 209.8 long
+  OVERLAP 2 & 24: 144.9 cm2
+  OVERLAP 4 & 18: 474.4 cm2
+  OVERLAP 4 & 23: 19.1 cm2
+  OVERLAP 4 & 32: 164.0 cm2
+  OVERLAP 3 & 23: 58.1 cm2
+  OVERLAP 3 & 24: 92.2 cm2
+  OVERLAP 1 & 22: 69.9 cm2
+  OVERLAP 9 & 6: 368.6 cm2
+block-space overlap pairs: 18; pieces exceeding strip bounds: 117
+rotation histogram: {"undefined":35}

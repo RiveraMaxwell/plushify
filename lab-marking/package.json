@@ -1,0 +1,20 @@
+{
+  "name": "lab-marking",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "jsdom": "^29.1.1",
+    "typescript": "~6.0.2",
+    "vitest": "^3.2.4",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  }
+}

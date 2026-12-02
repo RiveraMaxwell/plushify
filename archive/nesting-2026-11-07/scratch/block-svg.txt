@@ -1,0 +1,15 @@
+agumon     10c bin 194×141: 136 NFPs 35 s, bins 1/5, unplaced 0 + 0, cells 44, cut 15/16 → 44 pages 35 s
+agumon     10c bin 194×141: 16 NFPs 0.00 s, bins 1/5, unplaced 0 + 0, cells 44, cut 15/16 → 44 pages 0.21 s
+dragonite  10c bin 194×365: 496 NFPs 75 s, bins 2/13, unplaced 0 + 0, cells 128, cut 25/31 → 128 pages 76 s
+dragonite  10c bin 194×365: 31 NFPs 0.01 s, bins 2/13, unplaced 0 + 0, cells 128, cut 25/31 → 128 pages 0.77 s
+grovyle    10c bin 194×141: 300 NFPs 41 s, bins 1/5, unplaced 0 + 0, cells 34, cut 22/24 → 34 pages 41 s
+grovyle    10c bin 194×141: 24 NFPs 0.00 s, bins 1/5, unplaced 0 + 0, cells 34, cut 22/24 → 34 pages 0.39 s
+latias     10c bin 194×309: 378 NFPs 103 s, bins 2/11, unplaced 0 + 0, cells 113, cut 25/27 → 113 pages 103 s
+latias     10c bin 194×309: 27 NFPs 0.00 s, bins 2/11, unplaced 0 + 0, cells 113, cut 25/27 → 113 pages 0.44 s
+miltank    10c bin 194×225: 630 NFPs 153 s, bins 2/8, unplaced 0 + 0, cells 82, cut 33/35 → 82 pages 154 s
+miltank    10c bin 194×225: 35 NFPs 0.00 s, bins 2/8, unplaced 0 + 0, cells 82, cut 33/35 → 82 pages 0.82 s
+primarina  10c bin 194×197: 105 NFPs 52 s, bins 2/7, unplaced 0 + 0, cells 65, cut 14/14 → 65 pages 53 s
+primarina  10c bin 194×197: 14 NFPs 0.00 s, bins 2/7, unplaced 0 + 0, cells 65, cut 14/14 → 65 pages 0.24 s
+umbreon    10c bin 194×112: 105 NFPs 25 s, bins 1/4, unplaced 0 + 0, cells 31, cut 12/14 → 31 pages 25 s
+umbreon    10c bin 194×112: 14 NFPs 0.00 s, bins 1/4, unplaced 0 + 0, cells 31, cut 12/14 → 31 pages 0.18 s
+EXIT=0 

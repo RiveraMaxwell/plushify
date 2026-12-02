@@ -7,6 +7,8 @@ describe('workspace tool registry', () => {
     expect(WORKSPACE_TOOLS.map((tool) => tool.id)).toEqual(['Showcase', 'Cutter', 'Pattern', 'Color', 'Marking', 'Size', 'Print'])
     expect(new Set(WORKSPACE_TOOLS.map((tool) => tool.group))).toEqual(new Set(['Prepare', 'Cut', 'Compose', 'Verify', 'Print']))
     expect(WORKSPACE_TOOLS.at(-1)).toMatchObject({ id: 'Print', group: 'Print', label: 'Print', inspectorTitle: 'Print' })
+    // Print owns the viewport: no inspector column, no 3D scene. The nesting lab is a page of its own.
+    expect(WORKSPACE_TOOLS.filter((tool) => tool.outputOnly).map((tool) => tool.id)).toEqual(['Print'])
   })
 
   it('falls back to cut and translates old bookmarks at the compatibility boundary', () => {

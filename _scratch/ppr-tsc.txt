@@ -1,0 +1,3 @@
+npm notice run app@0.0.0 npx
+npm notice run tsc -b
+src/features/print/printLayout.ts(8,48): error TS6133: 'SparrowSolution' is declared but its value is never read.

@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "skills": {
+    "anti-vibe-coding": {
+      "source": "madeinlowcode/anti-vibe-coding",
+      "commit": "e78abdf096386262ce78e8ffa042c810ebac33e9",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "9b16ff87b666b69f6a806345db826371b6fcc13f54a6ec682caa338212b0a69d"
+    },
+    "api-design-coach": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/process-quality/api-design-coach/SKILL.md",
+      "computedHash": "003acc70893e8604046815b91d152cdc5cc31edf93d6964f22d5d94d156ea362"
+    },
+    "architect-interrogator": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/core-inversions/architect-interrogator/SKILL.md",
+      "computedHash": "1154591865d0176b5d5cbf93d8a339820776a77668c9f19940b6a0ac2c0b1a83"
+    },
+    "code-review-challenger": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/core-inversions/code-review-challenger/SKILL.md",
+      "computedHash": "6e53a03de54d26dec178a440d25d158a3122b49659d0ed3ad370dce02e571125"
+    },
+    "complexity-cop": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/cognitive-forcing/complexity-cop/SKILL.md",
+      "computedHash": "44f3e533f67e2b51c02699a73065bde94e0d4eda5f53a482d9c398e665bcc5b0"
+    },
+    "devils-advocate-mode": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/cognitive-forcing/devils-advocate-mode/SKILL.md",
+      "computedHash": "3a0e85478c58730583f5a95f46ee362be1fe49c0238283aa2c2d20fb17f53294"
+    },
+    "docs-interrogator": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/process-quality/docs-interrogator/SKILL.md",
+      "computedHash": "69bac735c1eb2593141f41590574e21c628e8a0b1cf3cf5ab0e0043cea39c707"
+    },
+    "first-principles-mode": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/cognitive-forcing/first-principles-mode/SKILL.md",
+      "computedHash": "d39dccbaf5c610defad0ebfe6dcd13cffcf09949cd918acf2b716eb7e586bc87"
+    },
+    "pre-review-guide": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/process-quality/pre-review-guide/SKILL.md",
+      "computedHash": "45cce312d3f3a764aaf7153e1788539ccda402fd4b6d3c69d1d2d021a07603c4"
+    },
+    "refactor-guide": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/process-quality/refactor-guide/SKILL.md",
+      "computedHash": "16ac6dd47dd2279f2c1d0348e4cd256344cdb2dbfe2536a0ee12be00e43c3eaa"
+    },
+    "reverse-vibe-coding": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/core-inversions/reverse-vibe-coding/SKILL.md",
+      "computedHash": "8343e87b81bfe06cb3fdac0cd2d1d91cb25f9b13ab65f4a1516b53f6eeee7239"
+    },
+    "rubber-duck-plus": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/cognitive-forcing/rubber-duck-plus/SKILL.md",
+      "computedHash": "7c61208c58c974ceddde21246310350ff3e35a5fef15aaf622012a7256649091"
+    },
+    "security-threat-guide": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/process-quality/security-threat-guide/SKILL.md",
+      "computedHash": "5e15a7a6a994a8efe1886fa68a90b50c96b62ac36452ee6bda7c004ef449d1c7"
+    },
+    "socratic-debugger": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/core-inversions/socratic-debugger/SKILL.md",
+      "computedHash": "1886734f1eed9e1ff8b6cf20c22cc2cb81280318660589d4c054ba0f0c3d3b41"
+    },
+    "test-first-mentor": {
+      "source": "mohitmishra786/anti-vibe-skills",
+      "commit": "65dcd0c597e743c7354be6e11fdfbc2e1d23611a",
+      "sourceType": "github",
+      "skillPath": "skills/core-inversions/test-first-mentor/SKILL.md",
+      "computedHash": "4202a75fd6c12e704934e3172aa305a6239299583756851afbc8470046fa789d"
+    }
+  }
+}

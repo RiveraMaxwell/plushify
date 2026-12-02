@@ -1,0 +1,19 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print/prePrintLayout.test.ts -t asymmetric --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+[90mstdout[2m | src/features/print/prePrintLayout.test.ts[2m > [22m[2mpre-print layout[2m > [22m[2mkeeps the label anchor inside an asymmetric piece after Sparrow rotates it
+[22m[39mlabel-anchor-debug {
+  anchor: [ [33m4.819661[39m, [33m7.7983400000000005[39m ],
+  polygon: [ [ [33m22.155[39m, [33m11.078[39m ], [ [33m21.791[39m, [33m12.618[39m ], [ [33m0[39m, [33m12.618[39m ], [ [33m0[39m, [33m0[39m ] ],
+  paths: [ [32m'M22.155 11.078 L21.791 12.618 L0.000 12.618 L0.000 0.000 Z'[39m ]
+}
+
+ [32m✓[39m src/features/print/prePrintLayout.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[32m 26[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m5 skipped[39m[90m (6)[39m
+[2m   Start at [22m 15:11:59
+[2m   Duration [22m 6.24s[2m (transform 322ms, setup 330ms, collect 385ms, tests 26ms, environment 2.88s, prepare 313ms)[22m
+

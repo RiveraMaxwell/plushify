@@ -1,0 +1,6 @@
+npm notice run npx
+npm notice run tsx _scratch/_uvdiagnose.mts
+miltank | faces: 14994 | uv-size SAME: 14994 | uv-size CHANGED (re-projected): 0 | degenerate: 0
+   stretch median before: 10.6% -> after: 10.6%
+latias | faces: 6206 | uv-size SAME: 6206 | uv-size CHANGED (re-projected): 0 | degenerate: 0
+   stretch median before: 10.0% -> after: 10.0%

@@ -1,0 +1,10 @@
+20:31:38 sparrow wasm ready — thread_count 1, shard "D", fixtures latias
+20:31:42 latias: 27 yard pieces, 27 templates, paper A4
+20:32:35 latias yard svgnest-pool cold → 6 yd in 48.2 s
+20:32:45 latias yard svgnest-pool warm → 6 yd in 6.1 s
+20:33:19 latias yard sparrow seed 1 @ 30 s → 5 in 33.9 s
+20:33:52 latias yard sparrow seed 2 @ 30 s → 5 in 32.9 s
+20:34:24 latias yard sparrow seed 3 @ 30 s → 5 in 32.4 s
+20:36:31 latias yard sparrow seed 1 @ 120 s → 5 in 126.4 s
+20:37:04 latias yard sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+20:39:35 latias pages svgnest-stack-10 cold → 135 pages (cut 25) in 148.2 s

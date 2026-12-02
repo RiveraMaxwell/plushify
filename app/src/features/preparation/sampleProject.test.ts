@@ -24,6 +24,7 @@ describe('sampleProject', () => {
     expect(result.pieces.length).toBeGreaterThanOrEqual(5)
     expect(result.diagnostics.stretch.degenerateFaces).toEqual([])
     expect(result.diagnostics.stretch.score).toBeLessThan(0.3)
-  })
+  }, 120_000) // full OBJ import of the 2.4 MB / 70k-line shipped sample: ~13 s alone, and past 30 s
+             // when the suite's parallel workers are all importing at once — the old 30 s cap flaked
 })
 

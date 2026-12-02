@@ -1,10 +1,11 @@
 import { meshEdgeKey, type DecorationElement, type MeshFace, type PatternPiece, type ProjectModel, type Vec2, type Vec3 } from '../types/project'
 import { classifyMirroredPieces } from './mirror'
 import { findEquivalentPieces } from './pieceEquivalence'
+import { flattenLscm } from './lscm'
 
 type EdgeUse = { faceId: number; edge: number }
 type Anchor = { marking: DecorationElement; faceId: number; weights: Vec3 }
-type Projection = { faceIds: number[]; points: Map<number, Vec2>; coordinates: 'uv' | 'vertex' }
+export type Projection = { faceIds: number[]; points: Map<number, Vec2>; coordinates: 'uv' | 'vertex' }
 
 export interface SeamRebuildResult {
   model: ProjectModel
@@ -26,14 +27,28 @@ export function meshEdges(model: ProjectModel): Map<string, EdgeUse[]> {
 
 export interface SeamRebuildInput { model: ProjectModel; pattern: PatternPiece[]; markings: DecorationElement[] }
 
+/**
+ * Rebuilds UVs for the given cut graph using the shipped planar projector (`projectComponent`).
+ * The flattened component that loses its UV island gets a naive axis-drop; this is the production
+ * behavior. See `rebuildFromSeamsWith` for a lab-only override that can swap the projector.
+ */
 export function rebuildFromSeams(project: SeamRebuildInput, requested: Iterable<string>): SeamRebuildResult {
+  return rebuildFromSeamsWith(project, requested, projectComponent)
+}
+
+/**
+ * Same rebuild, but the caller supplies the re-projector for pieces that must be re-laid-out.
+ * Additive refactor so the lab can swap `projectComponent` for a real flattener (LSCM) without
+ * changing shipped behavior. All callers use `projectComponent` today.
+ */
+export function rebuildFromSeamsWith(project: SeamRebuildInput, requested: Iterable<string>, projector: (model: ProjectModel, faceIds: number[]) => Projection): SeamRebuildResult {
   const edgeUses = meshEdges(project.model)
   const seams = new Set([...requested].filter((key) => edgeUses.has(key)))
   edgeUses.forEach((uses, key) => { if (uses.length === 1) seams.add(key) })
   const groups = faceComponents(project.model, edgeUses, seams)
   const anchors = project.markings.flatMap((marking) => markingAnchor(project, marking))
   const reuses = groups.map((faceIds) => reusableLayout(project.model, faceIds))
-  const projections = groups.map((faceIds, pieceId) => reuses[pieceId] ? preserveComponent(project.model, faceIds) : projectComponent(project.model, faceIds))
+  const projections = groups.map((faceIds, pieceId) => reuses[pieceId] ? preserveComponent(project.model, faceIds) : projector(project.model, faceIds))
   pack(projections)
 
   const uvs: Vec2[] = []
@@ -69,7 +84,7 @@ function uvFaceArea(model: ProjectModel, faceId: number): number {
   return Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
 }
 
-function faceComponents(model: ProjectModel, edges: Map<string, EdgeUse[]>, seams: Set<string>): number[][] {
+export function faceComponents(model: ProjectModel, edges: Map<string, EdgeUse[]>, seams: Set<string>): number[][] {
   const neighbors = model.faces.map(() => [] as number[])
   edges.forEach((uses, key) => {
     if (seams.has(key) || uses.length !== 2) return
@@ -136,7 +151,7 @@ function preserveComponent(model: ProjectModel, faceIds: number[]): Projection {
 // Each island is projected onto the plane where its area-weighted normal is
 // strongest. This is deterministic and stable; curved islands can be refined
 // by adding seams where the preview overlaps or stretches.
-function projectComponent(model: ProjectModel, faceIds: number[]): Projection {
+export function projectComponent(model: ProjectModel, faceIds: number[]): Projection {
   const normal: Vec3 = [0, 0, 0]
   faceIds.forEach((faceId) => {
     const face = model.faces[faceId], a = model.vertices[face.vertices[0]], b = model.vertices[face.vertices[1]], c = model.vertices[face.vertices[2]]
@@ -155,7 +170,54 @@ function projectComponent(model: ProjectModel, faceIds: number[]): Projection {
   return { faceIds, points, coordinates: 'vertex' }
 }
 
-function pack(projections: Projection[]) {
+/**
+ * Lab-only flattener: least-squares conformal map (LSCM) of one component to UV.
+ *
+ * This is the real unwrapping that `projectComponent` (planar axis-drop above) fails to do: LSCM
+ * actually unrolls curvature, so a curved belly becomes a slightly lens-shaped panel instead of
+ * being squashed flat. Falls back to the planar `projectComponent` when the patch cannot be solved
+ * (degenerate / single face / solver failure), so callers never get a undefined result.
+ *
+ * Lab-only: the shipped Cutter still uses `projectComponent` until this is validated on real fixtures.
+ */
+export function flattenComponent(model: ProjectModel, faceIds: number[]): Projection {
+  const flat = flattenLscm(model, faceIds)
+  if (!flat) return projectComponent(model, faceIds)
+  return { faceIds, points: flat, coordinates: 'vertex' }
+}
+
+/**
+ * Force EVERY component through `projector` (ignore the reuse path) and lay the results out.
+ *
+ * This is the lab's "flatten everything with this projector" probe: `rebuildFromSeams` re-projects
+ * only pieces that LOSE their UV island (the reuse path wins for unsplit pieces), so it can't show
+ * what a given flattener does to a whole mesh. Re-projecting all pieces measures the projector's own
+ * distortion end-to-end — the same worst case `projectComponent` hits on a curved belly. The result
+ * is a ProjectModel whose uvs come entirely from `projector`, laid out like Apply would.
+ */
+export function reprojectAll(model: ProjectModel, projector: (model: ProjectModel, faceIds: number[]) => Projection): ProjectModel {
+  const edgeUses = meshEdges(model)
+  const boundary = new Set<string>()
+  edgeUses.forEach((uses, key) => { if (uses.length === 1) boundary.add(key) })
+  const groups = faceComponents(model, edgeUses, boundary)
+  const projections = groups.map((faceIds) => projector(model, faceIds))
+  pack(projections)
+
+  const uvs: Vec2[] = []
+  const faces: MeshFace[] = model.faces.map((face) => ({ ...face, uvs: [...face.uvs] as [number, number, number] }))
+  projections.forEach((projection) => {
+    const uvIds = new Map<number, number>()
+    projection.points.forEach((point, coordinateId) => uvIds.set(coordinateId, uvs.push(point) - 1))
+    projection.faceIds.forEach((faceId) => {
+      const source = model.faces[faceId]
+      faces[faceId] = { ...source, uvs: source[projection.coordinates === 'uv' ? 'uvs' : 'vertices'].map((coordinateId) => uvIds.get(coordinateId)!) as [number, number, number] }
+    })
+  })
+  return { ...model, uvs, faces }
+}
+
+/** Lay out projected islands in a rough shelf order (translate only — no scaling, no rotation). */
+export function pack(projections: Projection[]) {
   const gap = .08, target = Math.sqrt(projections.reduce((sum, item) => sum + bounds(item.points).area, 0) || 1)
   let x = 0, y = 0, rowHeight = 0
   projections.forEach((projection) => {
@@ -167,7 +229,8 @@ function pack(projections: Projection[]) {
   })
 }
 
-function buildPattern(previous: PatternPiece[], groups: number[][]): PatternPiece[] {
+/** Group faces into `PatternPiece`s by overlapping the previous pattern (keeps names/colors stable). */
+export function buildPattern(previous: PatternPiece[], groups: number[][]): PatternPiece[] {
   const uses = new Map<number, number>()
   return groups.map((faceIds, id) => {
     const source = previous.map((piece) => ({ piece, overlap: piece.faceIds.filter((faceId) => faceIds.includes(faceId)).length })).sort((a, b) => b.overlap - a.overlap)[0]?.piece

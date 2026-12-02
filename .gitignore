@@ -11,3 +11,11 @@ console.txt
 # Standalone repo, published separately (has its own .git)
 fur-clone/
 
+# Upstream reference clones for the sparrow/jagua-rs evaluation (each has its own .git)
+jagua-rs+sparrow-studio/
+
+# VPS MCP credentials for the deployment helper in cloud/ (bearer token = root access)
+cloud/.vps.json
+# Deployed env carries the Telegram bot token; the example is the committed template
+cloud/deploy/riverify-cloud.env
+

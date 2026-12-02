@@ -1,0 +1,14 @@
+npm notice run app@0.0.0 npx
+npm notice run tsx _proj-check.ts
+miltank
+  pieces 65
+  cv     original 11.0% -> projected 6027.6%
+  median projected 86.5%
+  degenerate faces original 0 -> projected 0
+  red faces (>30%) original 543 -> projected 7378
+latias
+  pieces 45
+  cv     original 9.4% -> projected 1958.2%
+  median projected 70.4%
+  degenerate faces original 0 -> projected 0
+  red faces (>30%) original 260 -> projected 2452

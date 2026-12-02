@@ -1,0 +1,44 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts umbreon E
+21:02:36 sparrow wasm ready — thread_count 1, shard "E", fixtures umbreon
+21:02:41 umbreon: 25 yard pieces, 14 templates, paper A4
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:06:02 umbreon yard svgnest-pool cold → 2 yd in 188.8 s
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:06:25 umbreon yard svgnest-pool warm → 2 yd in 13.2 s
+21:07:01 umbreon yard sparrow seed 1 @ 30 s → 2 in 36.1 s
+21:07:41 umbreon yard sparrow seed 2 @ 30 s → 2 in 39.7 s
+21:08:19 umbreon yard sparrow seed 3 @ 30 s → 2 in 37.7 s
+21:10:27 umbreon yard sparrow seed 1 @ 120 s → 2 in 127.3 s
+21:11:01 umbreon yard sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:12:28 umbreon pages svgnest-stack-10 cold → 32 pages (cut 14) in 83.7 s
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+21:12:35 umbreon pages svgnest-stack-10 warm → 32 pages (cut 14) in 2.6 s
+21:12:37 umbreon pages sparrow seed 1 @ 30 s → 32 (cut 12) in 2.2 s
+21:12:39 umbreon pages sparrow seed 2 @ 30 s → 32 (cut 12) in 1.1 s
+21:12:40 umbreon pages sparrow seed 3 @ 30 s → 32 (cut 12) in 1.2 s
+21:12:42 umbreon pages sparrow seed 1 @ 120 s → 32 (cut 12) in 1.8 s
+21:12:43 umbreon pages sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+21:12:43 [1/1] umbreon done in 607.4 s
+21:12:43 ok - shard "E" finished 1 document(s)

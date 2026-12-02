@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Wiki editor</title>
+<style>
+:root { --ink:#e9e6dd; --paper:#0c1110; --cream:#141a18; --panel:#19211f; --line:#2c3935; --muted:#8b9a95; --coral:#ef7d60; }
+* { box-sizing:border-box; }
+body { margin:0; padding:32px clamp(18px,4vw,44px) 60px; color:var(--ink); background:var(--paper); font:400 13px/1.55 'Segoe UI',system-ui,sans-serif; }
+h1 { margin:0; font:500 32px/1 Georgia,serif; letter-spacing:-.02em; }
+button,.file { padding:9px 13px; color:var(--ink); background:transparent; border:1px solid var(--line); border-radius:6px; cursor:pointer; font:700 10px/1 ui-monospace,Consolas,monospace; text-transform:uppercase; letter-spacing:.06em; }
+button:hover,.file:hover { border-color:var(--coral); }
+button:disabled { opacity:.4; cursor:default; }
+button.primary { color:#111614; background:var(--coral); border-color:var(--coral); }
+header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+header h1 { flex:1 1 260px; }
+.where,#status { margin:14px 0 0; color:var(--muted); font-size:12px; }
+#error { margin:8px 0 0; color:#f39a8a; font-size:12px; white-space:pre-wrap; }
+#title { width:100%; max-width:420px; margin-top:6px; padding:8px 10px; color:var(--ink); background:#0d1311; border:1px solid #354641; border-radius:4px; font:400 13px/1.4 inherit; }
+main { display:grid; grid-template-columns:230px minmax(0,340px) minmax(0,1fr); gap:24px; align-items:start; margin-top:20px; }
+.col { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.list { display:flex; flex-direction:column; gap:6px; }
+.row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.row > button { flex:1; min-width:0; text-align:left; }
+.row > button[data-action$="-up"],.row > button[data-action$="-down"],.row > button[data-action$="-remove"] { flex:none; }
+.row.selected > button:first-child { color:#111614; background:var(--coral); border-color:var(--coral); }
+.card { display:flex; flex-direction:column; gap:12px; padding:16px; background:var(--cream); border:1px solid var(--line); border-radius:9px; }
+label { display:block; flex:1; min-width:0; color:#93a59f; font:600 10px/1.4 ui-monospace,Consolas,monospace; text-transform:uppercase; letter-spacing:.06em; }
+input,textarea,select { width:100%; margin-top:6px; padding:8px 10px; color:var(--ink); background:#0d1311; border:1px solid #354641; border-radius:4px; font:400 13px/1.4 inherit; }
+input:focus,textarea:focus,select:focus { border-color:var(--coral); outline:0; }
+textarea { min-height:76px; resize:vertical; }
+.badge { display:inline-block; margin-right:8px; padding:2px 6px; color:#111614; background:#72b8aa; border-radius:4px; font:700 9px/1 ui-monospace,Consolas,monospace; text-transform:uppercase; }
+.file { position:relative; overflow:hidden; }
+.file input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+#preview { padding:22px; background:var(--panel); border:1px solid var(--line); border-radius:9px; }
+#preview h2 { margin:0 0 6px; font:500 32px/1 Georgia,serif; letter-spacing:-.02em; }
+#preview .summary { margin:0 0 18px; color:var(--muted); font-size:14px; }
+#preview h3 { margin:22px 0 10px; font:500 22px/1.2 Georgia,serif; }
+#preview p { margin:10px 0; color:var(--muted); font-size:14px; line-height:1.65; }
+#preview ul { margin:10px 0; padding-left:22px; color:var(--muted); font-size:14px; line-height:1.7; }
+#preview .note { margin:16px 0; padding:12px 15px; color:var(--ink); background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--coral); border-radius:0 8px 8px 0; font-size:13px; line-height:1.6; }
+#preview .steps { margin:14px 0; padding:0; list-style:none; counter-reset:step; display:flex; flex-direction:column; gap:10px; }
+#preview .steps li { position:relative; padding:12px 14px 12px 50px; background:var(--cream); border:1px solid var(--line); border-radius:8px; counter-increment:step; }
+#preview .steps li::before { position:absolute; left:14px; top:12px; display:flex; width:22px; height:22px; align-items:center; justify-content:center; color:#111614; background:var(--coral); border-radius:50%; content:counter(step); font:700 10px ui-monospace,Consolas,monospace; }
+#preview .steps strong { display:block; margin-bottom:3px; font-size:13px; }
+#preview .steps span { color:var(--muted); font-size:12px; line-height:1.55; }
+#preview figure { margin:16px 0; }
+#preview figure img { max-width:100%; background:#0d1311; border:1px solid var(--line); border-radius:8px; }
+#preview figcaption { margin-top:6px; color:var(--muted); font-size:12px; }
+#preview .links { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+#preview .links a { padding:7px 12px; color:var(--ink); border:1px solid var(--line); border-radius:6px; font:700 10px ui-monospace,Consolas,monospace; text-transform:uppercase; text-decoration:none; }
+#preview .links a:hover { color:#111614; background:var(--coral); }
+#preview hr { margin:22px 0; border:0; border-top:1px solid var(--line); }
+@media(max-width:1000px) { main { grid-template-columns:1fr; } }
+/* Dropping an image anywhere on the page uploads it: the whole window becomes the drop target. */
+body.dropping::after { content:'Drop an image to upload'; position:fixed; z-index:10; inset:0; display:flex; align-items:center; justify-content:center; color:#111614; background:rgba(239,125,96,.16); border:2px dashed var(--coral); font:700 14px ui-monospace,Consolas,monospace; text-transform:uppercase; letter-spacing:.06em; pointer-events:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wiki editor</h1>
+  <button id="add-page">Add page</button>
+  <button id="reload">Reload</button>
+  <button id="download">Download JSON</button>
+  <button id="save" class="primary">Save</button>
+</header>
+<label class="where">Title<input id="title" /></label>
+<p id="where" class="where"></p>
+<p id="status" class="where"></p>
+<p id="error"></p>
+<main>
+  <section id="pages" class="col" aria-label="Pages"></section>
+  <section id="blocks" class="col" aria-label="Blocks"></section>
+  <section id="preview" class="col" aria-label="Preview"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id)
+const BLOCK_TYPES = ['text', 'heading', 'steps', 'note', 'list', 'image', 'links', 'divider']
+const GROUPS = ['Prepare', 'Cut', 'Compose', 'Verify', 'Print']
+const WIDTHS = ['25%', '50%', '75%', '100%', '320px', '640px']
+const ALIGNS = ['left', 'center', 'right']
+const state = { title: '', pages: [], page: 0, block: -1, images: [] }
+
+const request = async (url, options) => {
+  const response = await fetch(url, options)
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+  return response.json()
+}
+const setStatus = (message) => { $('status').textContent = message; $('error').textContent = '' }
+const setError = (error) => { $('error').textContent = String(error?.message ?? error) }
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+const load = async () => {
+  const data = await request('/api/wiki')
+  state.title = data.title ?? ''
+  state.pages = (data.pages ?? []).map((page) => ({ id: page.id ?? '', title: page.title ?? '', group: page.group ?? '', summary: page.summary ?? '', blocks: page.blocks ?? [] }))
+  state.page = 0; state.block = -1
+  $('title').value = state.title
+  renderAll()
+}
+const loadWhere = async () => { $('where').textContent = `Editing ${(await request('/api/folder')).folder}` }
+const loadImages = async () => { state.images = await request('/api/images') }
+
+const renderPages = () => {
+  const host = $('pages')
+  host.innerHTML = ''
+  const list = document.createElement('div')
+  list.className = 'list'
+  state.pages.forEach((page, index) => {
+    const row = document.createElement('div')
+    row.className = `row${index === state.page ? ' selected' : ''}`
+    row.innerHTML = `<button data-action="select-page" data-index="${index}">${escapeHtml(page.title || page.id || 'untitled')}</button><button data-action="page-up" data-index="${index}" title="Move up" ${index === 0 ? 'disabled' : ''}>↑</button><button data-action="page-down" data-index="${index}" title="Move down" ${index === state.pages.length - 1 ? 'disabled' : ''}>↓</button><button data-action="page-remove" data-index="${index}" title="Remove page">×</button>`
+    list.append(row)
+  })
+  host.append(list)
+  const page = state.pages[state.page]
+  if (!page) return
+  const fields = document.createElement('div')
+  fields.className = 'card'
+  fields.innerHTML = `<label>id<input data-field="page.id" value="${escapeHtml(page.id)}" /></label><label>title<input data-field="page.title" value="${escapeHtml(page.title)}" /></label><label>group<input data-field="page.group" list="groups" value="${escapeHtml(page.group)}" /><datalist id="groups">${GROUPS.map((group) => `<option value="${group}">`).join('')}</datalist></label><label>summary<textarea data-field="page.summary">${escapeHtml(page.summary)}</textarea></label>`
+  host.append(fields)
+}
+
+const blockLabel = (block) => block.type === 'text' || block.type === 'heading' || block.type === 'note' ? block.text
+  : block.type === 'steps' ? (block.items[0]?.title || 'steps')
+  : block.type === 'list' ? (block.items[0] || 'list')
+  : block.type === 'image' ? block.src
+  : block.type === 'links' ? (block.links[0]?.label || 'links') : ''
+
+const renderBlocks = () => {
+  const host = $('blocks')
+  host.innerHTML = ''
+  const page = state.pages[state.page]
+  if (!page) return
+  const list = document.createElement('div')
+  list.className = 'list'
+  page.blocks.forEach((block, index) => {
+    const row = document.createElement('div')
+    row.className = `row${index === state.block ? ' selected' : ''}`
+    row.innerHTML = `<button data-action="select-block" data-index="${index}"><span class="badge">${block.type}</span>${escapeHtml(blockLabel(block))}</button><button data-action="block-up" data-index="${index}" title="Move up" ${index === 0 ? 'disabled' : ''}>↑</button><button data-action="block-down" data-index="${index}" title="Move down" ${index === page.blocks.length - 1 ? 'disabled' : ''}>↓</button><button data-action="block-remove" data-index="${index}" title="Remove block">×</button>`
+    list.append(row)
+  })
+  host.append(list)
+  const add = document.createElement('div')
+  add.className = 'row'
+  add.innerHTML = `<select id="new-type" aria-label="New block type">${BLOCK_TYPES.map((type) => `<option value="${type}">${type}</option>`).join('')}</select><button data-action="add-block">Add block</button>`
+  host.append(add)
+  const block = page.blocks[state.block]
+  if (block) host.append(blockFields(block))
+}
+
+const renderAll = () => { renderPages(); renderBlocks(); renderPreview() }
+
+const newBlock = (type) => type === 'steps' ? { type, items: [{ title: '', text: '' }] }
+  : type === 'list' ? { type, items: [''] }
+  : type === 'image' ? { type, src: '', caption: '', width: '', align: 'center' }
+  : type === 'links' ? { type, links: [{ label: '', href: '' }] }
+  : type === 'divider' ? { type }
+  : { type, text: '' }
+
+const blockFields = (block) => {
+  const card = document.createElement('div')
+  card.className = 'card'
+  if (block.type === 'text' || block.type === 'heading' || block.type === 'note') {
+    card.innerHTML = `<label>${block.type}<textarea data-field="block.text">${escapeHtml(block.text)}</textarea></label>`
+  } else if (block.type === 'steps') {
+    card.innerHTML = block.items.map((step, index) => `<div class="card"><label>title<input data-field="step.title" data-index="${index}" value="${escapeHtml(step.title)}" /></label><label>text<textarea data-field="step.text" data-index="${index}">${escapeHtml(step.text)}</textarea></label><button data-action="remove-step" data-index="${index}">Remove step</button></div>`).join('') + '<button data-action="add-step">Add step</button>'
+  } else if (block.type === 'list') {
+    card.innerHTML = `<label>items (one per line)<textarea data-field="block.items">${escapeHtml(block.items.join('\n'))}</textarea></label>`
+  } else if (block.type === 'image') {
+    card.innerHTML = `<label>src<input data-field="block.src" list="images" value="${escapeHtml(block.src)}" /><datalist id="images">${state.images.map((name) => `<option value="/wiki/${name}">`).join('')}</datalist></label><label>caption<input data-field="block.caption" value="${escapeHtml(block.caption)}" /></label><label>width<input data-field="block.width" list="widths" placeholder="100%" value="${escapeHtml(block.width ?? '')}" /><datalist id="widths">${WIDTHS.map((width) => `<option value="${width}">`).join('')}</datalist></label><label>align<select data-field="block.align">${ALIGNS.map((align) => `<option value="${align}"${align === (block.align ?? 'center') ? ' selected' : ''}>${align}</option>`).join('')}</select></label><label class="file">upload image<input type="file" accept="image/*" data-upload /></label>`
+  } else if (block.type === 'links') {
+    card.innerHTML = block.links.map((link, index) => `<div class="card"><label>label<input data-field="link.label" data-index="${index}" value="${escapeHtml(link.label)}" /></label><label>href<input data-field="link.href" data-index="${index}" value="${escapeHtml(link.href)}" /></label><button data-action="remove-link" data-index="${index}">Remove link</button></div>`).join('') + '<button data-action="add-link">Add link</button>'
+  } else {
+    card.innerHTML = '<p class="where">Divider — nothing to edit.</p>'
+  }
+  return card
+}
+
+const renderPreview = () => {
+  const page = state.pages[state.page]
+  const host = $('preview')
+  if (!page) { host.innerHTML = ''; return }
+  const blocks = page.blocks.map((block) => {
+    switch (block.type) {
+      case 'text': return `<p>${escapeHtml(block.text)}</p>`
+      case 'heading': return `<h3>${escapeHtml(block.text)}</h3>`
+      case 'note': return `<aside class="note">${escapeHtml(block.text)}</aside>`
+      case 'steps': return `<ol class="steps">${block.items.map((step) => `<li><strong>${escapeHtml(step.title)}</strong><span>${escapeHtml(step.text)}</span></li>`).join('')}</ol>`
+      case 'list': return `<ul>${block.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+      case 'image': { const margin = block.align === 'left' ? 'margin:16px auto 16px 0' : block.align === 'right' ? 'margin:16px 0 16px auto' : 'margin:16px auto'; return `<figure style="${block.width ? `width:${escapeHtml(block.width)};` : ''}${margin}"><img src="${escapeHtml(block.src)}" alt="" /><figcaption>${escapeHtml(block.caption)}</figcaption></figure>` }
+      case 'links': return `<div class="links">${block.links.map((link) => `<a href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`).join('')}</div>`
+      case 'divider': return '<hr />'
+      default: return ''
+    }
+  }).join('')
+  host.innerHTML = `<h2>${escapeHtml(page.title)}</h2>${page.summary ? `<p class="summary">${escapeHtml(page.summary)}</p>` : ''}${blocks}`
+}
+
+// --- editor actions ---
+
+const pruneBlock = (block) => {
+  switch (block.type) {
+    case 'text': case 'heading': case 'note': return block.text ? { type: block.type, text: block.text } : null
+    case 'steps': { const items = block.items.filter((step) => step.title || step.text); return items.length ? { type: 'steps', items } : null }
+    case 'list': return block.items.length ? { type: 'list', items: block.items } : null
+    case 'image': return block.src ? { type: 'image', src: block.src, ...(block.caption ? { caption: block.caption } : {}), ...(block.width ? { width: block.width } : {}), ...(block.align && block.align !== 'center' ? { align: block.align } : {}) } : null
+    case 'links': { const links = block.links.filter((link) => link.href); return links.length ? { type: 'links', links } : null }
+    case 'divider': return { type: 'divider' }
+    default: return null
+  }
+}
+
+const payload = () => ({
+  title: state.title,
+  pages: state.pages.map((page) => ({
+    id: page.id,
+    title: page.title,
+    ...(page.group ? { group: page.group } : {}),
+    ...(page.summary ? { summary: page.summary } : {}),
+    blocks: page.blocks.map(pruneBlock).filter(Boolean),
+  })),
+})
+
+document.addEventListener('input', (event) => {
+  if (event.target.id === 'title') { state.title = event.target.value; renderPreview(); return }
+  const { field, index } = event.target.dataset
+  if (!field) return
+  const page = state.pages[state.page]
+  const block = field.startsWith('block.') || field.startsWith('step.') || field.startsWith('link.') ? page.blocks[state.block] : null
+  if (field === 'page.id') page.id = event.target.value
+  else if (field === 'page.title') page.title = event.target.value
+  else if (field === 'page.group') page.group = event.target.value
+  else if (field === 'page.summary') page.summary = event.target.value
+  else if (field === 'block.text' || field === 'block.src' || field === 'block.caption' || field === 'block.width' || field === 'block.align') block[field.slice('block.'.length)] = event.target.value
+  else if (field === 'block.items') block.items = event.target.value.split('\n')
+  else if (field === 'step.title') block.items[Number(index)].title = event.target.value
+  else if (field === 'step.text') block.items[Number(index)].text = event.target.value
+  else if (field === 'link.label') block.links[Number(index)].label = event.target.value
+  else if (field === 'link.href') block.links[Number(index)].href = event.target.value
+  renderPreview()
+})
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]')
+  if (!button) return
+  const { action, index } = button.dataset
+  const at = Number(index)
+  const page = state.pages[state.page]
+  const block = page?.blocks[state.block]
+  if (action === 'select-page') { state.page = at; state.block = -1 }
+  else if (action === 'page-up') { const [moved] = state.pages.splice(at, 1); state.pages.splice(at - 1, 0, moved); state.page = at - 1; state.block = -1 }
+  else if (action === 'page-down') { const [moved] = state.pages.splice(at, 1); state.pages.splice(at + 1, 0, moved); state.page = at + 1; state.block = -1 }
+  else if (action === 'page-remove') { state.pages.splice(at, 1); state.page = Math.max(0, at - 1); state.block = -1 }
+  else if (action === 'select-block') state.block = at
+  else if (action === 'block-up') { const [moved] = page.blocks.splice(at, 1); page.blocks.splice(at - 1, 0, moved); state.block = at - 1 }
+  else if (action === 'block-down') { const [moved] = page.blocks.splice(at, 1); page.blocks.splice(at + 1, 0, moved); state.block = at + 1 }
+  else if (action === 'block-remove') { page.blocks.splice(at, 1); state.block = -1 }
+  else if (action === 'add-block') { page.blocks.push(newBlock($('new-type').value)); state.block = page.blocks.length - 1 }
+  else if (action === 'add-step') block.items.push({ title: '', text: '' })
+  else if (action === 'remove-step') block.items.splice(at, 1)
+  else if (action === 'add-link') block.links.push({ label: '', href: '' })
+  else if (action === 'remove-link') block.links.splice(at, 1)
+  renderAll()
+})
+
+const isImage = (file) => file.type.startsWith('image/')
+
+/** One upload path for the block's file input, a dropped file, and a pasted image: the active image
+ *  block takes the file, anything else gets a fresh image block appended to the current page. */
+const uploadImage = async (file) => {
+  const name = file.name || `pasted-${Date.now()}.${file.type.split('/')[1] || 'png'}`
+  const { url } = await request(`/api/image?name=${encodeURIComponent(name)}`, { method: 'POST', body: file })
+  const page = state.pages[state.page]
+  const block = page.blocks[state.block]
+  if (block?.type === 'image') block.src = url
+  else { page.blocks.push({ type: 'image', src: url, caption: '' }); state.block = page.blocks.length - 1 }
+  await loadImages()
+  renderAll()
+  setStatus(`Uploaded ${name}. Save to keep the new path.`)
+}
+
+document.addEventListener('change', async (event) => {
+  const input = event.target.closest('input[data-upload]')
+  if (!input || !input.files.length) return
+  try { await uploadImage(input.files[0]) } catch (error) { setError(error) }
+})
+
+// Drop or paste an image anywhere: same upload path, no hunting for the block's file input.
+document.addEventListener('dragover', (event) => { event.preventDefault(); document.body.classList.add('dropping') })
+document.addEventListener('dragleave', (event) => { if (event.relatedTarget === null) document.body.classList.remove('dropping') })
+document.addEventListener('drop', async (event) => {
+  event.preventDefault()
+  document.body.classList.remove('dropping')
+  const file = [...(event.dataTransfer?.files ?? [])].find(isImage)
+  if (!file) return
+  try { await uploadImage(file) } catch (error) { setError(error) }
+})
+document.addEventListener('paste', (event) => {
+  const file = [...(event.clipboardData?.files ?? [])].find(isImage)
+  if (!file) return
+  event.preventDefault()
+  uploadImage(file).catch(setError)
+})
+
+$('add-page').addEventListener('click', () => {
+  state.pages.push({ id: `page-${state.pages.length + 1}`, title: 'New page', group: '', summary: '', blocks: [{ type: 'text', text: '' }] })
+  state.page = state.pages.length - 1; state.block = -1
+  renderAll()
+})
+$('save').addEventListener('click', async () => {
+  try {
+    const { written } = await request('/api/wiki', { method: 'PUT', body: `${JSON.stringify(payload(), null, 2)}\n` })
+    setStatus(`Saved ${state.pages.length} pages to ${written}`)
+  } catch (error) { setError(error) }
+})
+$('reload').addEventListener('click', () => { void load(); void loadImages() })
+$('download').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([`${JSON.stringify(payload(), null, 2)}\n`], { type: 'application/json' }))
+  const anchor = document.createElement('a')
+  anchor.href = url; anchor.download = 'wiki.json'; anchor.click()
+  URL.revokeObjectURL(url)
+})
+
+void load()
+void loadWhere()
+void loadImages().then(renderAll)
+</script>
+</body>
+</html>

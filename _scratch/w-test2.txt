@@ -1,0 +1,85 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print src/cloud --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [32m✓[39m src/features/print/sparrow/persist.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 406[2mms[22m[39m
+   [33m[2m✓[22m[39m sparrow persist[2m > [22mhashes the instance, so a large one still makes a short key [33m 388[2mms[22m[39m
+ [32m✓[39m src/features/print/printLayout.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 246[2mms[22m[39m
+ [31m❯[39m src/features/print/productionCompiler.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 324[2mms[22m[39m
+[31m   [31m×[31m production compiler strategies[2m > [22mis deterministic, finite, and does not mutate its document[39m[32m 148[2mms[22m[39m
+[31m     → sparrow needs a Web Worker, and this environment has none.[39m
+   [32m✓[39m production compiler strategies[2m > [22mreports invalid allowance output supplied by a strategy[32m 6[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mdoes not validate templates excluded from printing[32m 3[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mvalidates triangle contours[32m 1[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mvalidates bow tie contours[32m 0[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mvalidates non-finite contours[32m 0[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mkeeps concave offset deterministic, finite, and immutable[32m 2[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mkeeps narrow offset deterministic, finite, and immutable[32m 2[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mkeeps near-collinear offset deterministic, finite, and immutable[32m 2[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mis scale invariant within numerical tolerance[32m 8[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22mkeeps deterministic seeded convex contours finite and immutable[32m 144[2mms[22m[39m
+   [32m✓[39m production compiler strategies[2m > [22moffsets outer and hole loops in opposing directions without mutating either[32m 2[2mms[22m[39m
+ [32m✓[39m src/features/print/cuttingLayout.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 557[2mms[22m[39m
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2magumon holds the gap by construction
+[22m[39magumon: 24 pcs, usedHeight 238.6 cm (3 yd), 839 ms
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mumbreon holds the gap by construction
+[22m[39mumbreon: 25 pcs, usedHeight 181.2 cm (2 yd), 206 ms
+
+[90mstdout[2m | src/features/print/contourNest.test.ts[2m > [22m[2mnestContours[2m > [22m[2mmiltank holds the gap by construction
+[22m[39mmiltank: 31 pcs, usedHeight 355.7 cm (4 yd), 1282 ms
+
+ [32m✓[39m src/cloud/CloudSavePanel.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 898[2mms[22m[39m
+   [33m[2m✓[22m[39m CloudSavePanel[2m > [22masks for the first upload, then offers an update for a remembered copy [33m 722[2mms[22m[39m
+ [32m✓[39m src/features/print/contourNest.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3712[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22magumon holds the gap by construction [33m 1028[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mumbreon holds the gap by construction [33m 326[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mmiltank holds the gap by construction [33m 1520[2mms[22m[39m
+   [33m[2m✓[22m[39m nestContours[2m > [22mis deterministic across runs [33m 816[2mms[22m[39m
+ [32m✓[39m src/features/print/PrePrintPage.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1574[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mlists fixtures and saved projects and loads one selected source [33m 1076[2mms[22m[39m
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[90mstderr[2m | src/cloud/client.test.ts[2m > [22m[2mcloud thumbnail[2m > [22m[2mreturns the snapshot bytes when they fit, and nothing for other formats
+[22m[39mNot implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ [32m✓[39m src/cloud/client.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 71[2mms[22m[39m
+ [32m✓[39m src/cloud/meta.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+ [32m✓[39m src/features/print/prePrintLayout.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m src/features/print/seamMarks.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/features/print/clipperOffset.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/features/print/sparrow/instance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/features/print/PrintStudio.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/features/print/sparrowClient.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m src/features/print/sparrow/errorMessage.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/print/productionCompiler.test.ts[2m > [22mproduction compiler strategies[2m > [22mis deterministic, finite, and does not mutate its document
+[31m[1mError[22m: sparrow needs a Web Worker, and this environment has none.[39m
+[36m [2m❯[22m runSparrow src/features/print/sparrowClient.ts:[2m109:60[22m[39m
+    [90m107| [39m  // No `Worker` (jsdom, an environment that refused one) and no wasm …
+    [90m108| [39m  // SVGnest there is nothing to run on the main thread, so the arm fa…
+    [90m109| [39m  if (typeof Worker === 'undefined') return Promise.reject(new Error('…
+    [90m   | [39m                                                           [31m^[39m
+    [90m110| [39m  [35mconst[39m id [33m=[39m nextId[33m++[39m
+    [90m111| [39m  [35mconst[39m worker [33m=[39m [35mawait[39m [34macquire[39m()
+[90m [2m❯[22m createPrePrintLayout src/features/print/printLayout.ts:[2m138:57[22m[39m
+[90m [2m❯[22m Object.tile src/features/print/productionCompiler.ts:[2m21:46[22m[39m
+[90m [2m❯[22m compileProduction src/features/print/productionCompiler.ts:[2m35:59[22m[39m
+[90m [2m❯[22m src/features/print/productionCompiler.test.ts:[2m16:51[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m15 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m91 passed[39m[22m[90m (92)[39m
+[2m   Start at [22m 06:35:05
+[2m   Duration [22m 25.11s[2m (transform 4.39s, setup 10.19s, collect 12.70s, tests 8.15s, environment 82.03s, prepare 9.50s)[22m
+
+EXITCODE=1 

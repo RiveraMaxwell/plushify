@@ -1,0 +1,88 @@
+miltank: 35 pieces → 80 pages in 35.2 s
+paper 21×29.7  margin 0.8  instance items 35
+strip_height asked: 194.00  strip_width returned: 207.57
+  page  1:  2 pieces  x[1.34, 140.97] y[1.15, 61.80]  <-- OUTSIDE printable area
+  page  2:  1 pieces  x[-16.14, 121.57] y[1.26, 61.80]  <-- OUTSIDE printable area
+  page  3:  1 pieces  x[-35.54, 102.17] y[1.26, 61.80]  <-- OUTSIDE printable area
+  page  4:  1 pieces  x[-54.94, 82.77] y[1.26, 61.80]  <-- OUTSIDE printable area
+  page  5:  1 pieces  x[-74.34, 63.37] y[1.26, 61.80]  <-- OUTSIDE printable area
+  page  6:  1 pieces  x[-93.74, 43.97] y[1.26, 61.80]  <-- OUTSIDE printable area
+  page  7:  2 pieces  x[-113.14, 45.65] y[1.26, 61.80]  <-- OUTSIDE printable area
+  page  8:  3 pieces  x[-132.54, 28.82] y[1.26, 61.80]  <-- OUTSIDE printable area
+  page  9:  3 pieces  x[-18.64, 22.63] y[2.00, 62.33]  <-- OUTSIDE printable area
+  page 10:  2 pieces  x[-14.92, 19.85] y[1.20, 62.33]  <-- OUTSIDE printable area
+  page 11:  2 pieces  x[1.17, 140.97] y[-26.24, 87.60]  <-- OUTSIDE printable area
+  page 12:  2 pieces  x[-18.23, 121.57] y[-26.24, 87.60]  <-- OUTSIDE printable area
+  page 13:  2 pieces  x[-37.63, 102.17] y[-26.24, 87.60]  <-- OUTSIDE printable area
+  page 14:  2 pieces  x[-57.03, 82.77] y[-26.24, 87.60]  <-- OUTSIDE printable area
+  page 15:  2 pieces  x[-76.43, 63.37] y[-26.24, 87.60]  <-- OUTSIDE printable area
+  page 16:  2 pieces  x[-93.74, 43.97] y[-26.24, 61.11]  <-- OUTSIDE printable area
+  page 17:  2 pieces  x[-113.14, 24.57] y[-26.24, 61.11]  <-- OUTSIDE printable area
+  page 18:  3 pieces  x[-132.54, 28.82] y[-26.24, 61.11]  <-- OUTSIDE printable area
+  page 19:  2 pieces  x[-15.00, 22.63] y[-25.05, 34.83]  <-- OUTSIDE printable area
+  page 20:  3 pieces  x[-14.92, 19.85] y[-26.30, 48.82]  <-- OUTSIDE printable area
+  page 21:  2 pieces  x[1.17, 140.97] y[-53.74, 60.10]  <-- OUTSIDE printable area
+  page 22:  2 pieces  x[-18.23, 121.57] y[-53.74, 60.10]  <-- OUTSIDE printable area
+  page 23:  2 pieces  x[-37.63, 102.17] y[-53.74, 60.10]  <-- OUTSIDE printable area
+  page 24:  3 pieces  x[-57.03, 82.77] y[-53.74, 60.10]  <-- OUTSIDE printable area
+  page 25:  3 pieces  x[-76.43, 63.37] y[-53.74, 60.10]  <-- OUTSIDE printable area
+  page 26:  4 pieces  x[-93.74, 43.97] y[-53.74, 33.61]  <-- OUTSIDE printable area
+  page 27:  4 pieces  x[-113.14, 78.02] y[-53.74, 72.75]  <-- OUTSIDE printable area
+  page 28:  4 pieces  x[-132.54, 58.62] y[-53.74, 72.75]  <-- OUTSIDE printable area
+  page 29:  3 pieces  x[-19.13, 39.22] y[-52.55, 72.75]  <-- OUTSIDE printable area
+  page 30:  3 pieces  x[-38.53, 19.85] y[-52.55, 72.75]  <-- OUTSIDE printable area
+  page 31:  2 pieces  x[1.17, 79.03] y[-51.57, 32.60]  <-- OUTSIDE printable area
+  page 32:  1 pieces  x[-18.23, 59.63] y[-51.57, 32.60]  <-- OUTSIDE printable area
+  page 33:  1 pieces  x[-37.63, 40.23] y[-51.57, 32.60]  <-- OUTSIDE printable area
+  page 34:  3 pieces  x[-57.03, 40.60] y[-51.57, 47.77]  <-- OUTSIDE printable area
+  page 35:  4 pieces  x[-76.43, 46.16] y[-51.57, 47.77]  <-- OUTSIDE printable area
+  page 36:  4 pieces  x[-18.96, 41.47] y[-31.41, 38.66]  <-- OUTSIDE printable area
+  page 37:  6 pieces  x[-37.82, 78.02] y[-31.41, 48.63]  <-- OUTSIDE printable area
+  page 38:  2 pieces  x[-21.70, 58.62] y[-31.41, 45.25]  <-- OUTSIDE printable area
+  page 39:  1 pieces  x[-19.13, 39.22] y[-20.51, 45.25]  <-- OUTSIDE printable area
+  page 40:  1 pieces  x[-38.53, 19.82] y[-20.51, 45.25]  <-- OUTSIDE printable area
+  page 41:  4 pieces  x[1.17, 79.03] y[-79.07, 38.15]  <-- OUTSIDE printable area
+  page 42:  4 pieces  x[-18.23, 59.63] y[-79.07, 55.39]  <-- OUTSIDE printable area
+  page 43:  3 pieces  x[-37.63, 40.23] y[-79.07, 55.39]  <-- OUTSIDE printable area
+  page 44:  6 pieces  x[-57.03, 62.59] y[-79.07, 58.28]  <-- OUTSIDE printable area
+  page 45:  5 pieces  x[-76.43, 46.16] y[-79.07, 58.28]  <-- OUTSIDE printable area
+  page 46:  2 pieces  x[-19.63, 26.76] y[-24.60, 42.50]  <-- OUTSIDE printable area
+  page 47:  6 pieces  x[-39.03, 78.02] y[-48.01, 88.97]  <-- OUTSIDE printable area
+  page 48:  3 pieces  x[-16.07, 58.62] y[-48.01, 88.97]  <-- OUTSIDE printable area
+  page 49:  4 pieces  x[-35.47, 39.23] y[-48.01, 98.01]  <-- OUTSIDE printable area
+  page 50:  3 pieces  x[-54.87, 19.83] y[-48.01, 98.01]  <-- OUTSIDE printable area
+  page 51:  3 pieces  x[1.82, 38.45] y[-25.79, 44.93]  <-- OUTSIDE printable area
+  page 52:  5 pieces  x[-17.58, 45.43] y[-25.79, 59.59]  <-- OUTSIDE printable area
+  page 53:  4 pieces  x[-16.36, 31.52] y[-22.36, 59.59]  <-- OUTSIDE printable area
+  page 54:  6 pieces  x[-35.76, 83.28] y[-22.36, 70.46]  <-- OUTSIDE printable area
+  page 55:  3 pieces  x[-15.62, 63.88] y[-15.89, 70.46]  <-- OUTSIDE printable area
+  page 56:  2 pieces  x[-35.02, 44.48] y[-15.89, 70.46]  <-- OUTSIDE printable area
+  page 57:  5 pieces  x[-54.42, 64.00] y[-15.92, 70.46]  <-- OUTSIDE printable area
+  page 58:  3 pieces  x[-73.82, 44.60] y[-15.92, 70.46]  <-- OUTSIDE printable area
+  page 59:  3 pieces  x[-35.47, 39.23] y[-16.76, 70.51]  <-- OUTSIDE printable area
+  page 60:  2 pieces  x[-54.87, 19.83] y[-16.76, 70.51]  <-- OUTSIDE printable area
+  page 61:  2 pieces  x[1.21, 38.45] y[-17.75, 33.55]  <-- OUTSIDE printable area
+  page 62:  3 pieces  x[-18.19, 28.29] y[-17.75, 33.55]  <-- OUTSIDE printable area
+  page 63:  3 pieces  x[-4.59, 31.52] y[-9.51, 33.16]  <-- OUTSIDE printable area
+  page 64:  4 pieces  x[-10.28, 83.28] y[-28.12, 42.96]  <-- OUTSIDE printable area
+  page 65:  2 pieces  x[-15.62, 63.88] y[-28.12, 42.96]  <-- OUTSIDE printable area
+  page 66:  1 pieces  x[-35.02, 44.48] y[-13.38, 42.96]  <-- OUTSIDE printable area
+  page 67:  2 pieces  x[-54.42, 64.00] y[-36.67, 42.96]  <-- OUTSIDE printable area
+  page 68:  2 pieces  x[-73.82, 44.60] y[-36.67, 42.96]  <-- OUTSIDE printable area
+  page 69:  2 pieces  x[-35.47, 39.23] y[-44.26, 43.01]  <-- OUTSIDE printable area
+  page 70:  2 pieces  x[-54.87, 19.83] y[-44.26, 43.01]  <-- OUTSIDE printable area
+  page 71:  2 pieces  x[1.21, 63.93] y[-10.90, 15.52]  <-- OUTSIDE printable area
+  page 72:  3 pieces  x[-18.19, 44.53] y[-37.01, 15.52]  <-- OUTSIDE printable area
+  page 73:  3 pieces  x[-32.96, 27.29] y[-37.01, 15.52]  <-- OUTSIDE printable area
+  page 74:  3 pieces  x[-52.36, 83.28] y[-40.88, 15.52]  <-- OUTSIDE printable area
+  page 75:  1 pieces  x[-15.62, 63.88] y[-40.88, 15.46]  <-- OUTSIDE printable area
+  page 76:  1 pieces  x[-35.02, 44.48] y[-40.88, 15.46]  <-- OUTSIDE printable area
+  page 77:  2 pieces  x[-54.42, 64.00] y[-64.17, 15.46]  <-- OUTSIDE printable area
+  page 78:  3 pieces  x[-73.82, 44.60] y[-64.17, 15.46]  <-- OUTSIDE printable area
+  page 79:  3 pieces  x[-35.47, 39.23] y[-71.76, 15.51]  <-- OUTSIDE printable area
+  page 80:  3 pieces  x[-54.87, 19.83] y[-71.76, 15.51]  <-- OUTSIDE printable area
+
+pages with content outside the printable area: 80/80
+pages with negative coordinates: 79
+pieces spanning more than one page: 32 (5→1+2+3+4+5+6+7+8+11+12+13+14+15+16+17+18+21+22+23+24+25+26+27+28 27→7+8+9 22→8+9+18+19+28+29 25→9+10+19+20+29+30 24→10+20 34→11+12+13+14+15+21+22+23+24+25+31+32+33+34+35+41+42+43+44+45 26→16+17+18+26+27+28+36+37+38 12→20+30)
+distinct pieces drawn: 35/35

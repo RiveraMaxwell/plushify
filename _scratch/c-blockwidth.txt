@@ -1,0 +1,7 @@
+agumon     usableWidth 19.4 cm · widest piece 45.5 cm · block 10 cols · enough 3
+dragonite  usableWidth 19.4 cm · widest piece 72.4 cm · block 10 cols · enough 4
+grovyle    usableWidth 19.4 cm · widest piece 40.5 cm · block 10 cols · enough 3
+latias     usableWidth 19.4 cm · widest piece 112.0 cm · block 10 cols · enough 6
+miltank    usableWidth 19.4 cm · widest piece 77.0 cm · block 10 cols · enough 5
+primarina  usableWidth 19.4 cm · widest piece 74.3 cm · block 10 cols · enough 4
+umbreon    usableWidth 19.4 cm · widest piece 59.9 cm · block 10 cols · enough 4

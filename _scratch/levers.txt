@@ -1,0 +1,114 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts agumon,dragonite,grovyle,latias,miltank,primarina,umbreon ROT --rotate --sweep
+21:32:22 sparrow wasm ready — thread_count 1, shard "ROT", fixtures agumon, dragonite, grovyle, latias, miltank, primarina, umbreon
+21:32:27 agumon: 24 yard pieces, 16 templates, paper A4
+21:32:59 agumon yard sparrow [rotate] seed 1 @ 30 s → 3 in 32.7 s
+21:33:33 agumon yard sparrow [rotate] seed 2 @ 30 s → 3 in 33.5 s
+21:34:08 agumon yard sparrow [rotate] seed 3 @ 30 s → 3 in 35.5 s
+21:34:08 agumon pages block 10 page(s) wide (194 cm strip)
+21:34:41 agumon pages sparrow [rotate] seed 1 @ 30 s → 40 (cut 15) in 32.9 s
+21:35:14 agumon pages sparrow [rotate] seed 2 @ 30 s → 40 (cut 16) in 33.1 s
+21:35:47 agumon pages sparrow [rotate] seed 3 @ 30 s → 40 (cut 16) in 33.0 s
+21:35:47 [1/7] agumon done in 204.9 s
+21:35:49 dragonite: 33 yard pieces, 31 templates, paper A4
+21:36:22 dragonite yard sparrow [rotate] seed 1 @ 30 s → 9 in 33.4 s
+21:36:55 dragonite yard sparrow [rotate] seed 2 @ 30 s → 9 in 32.6 s
+21:37:27 dragonite yard sparrow [rotate] seed 3 @ 30 s → 9 in 32.5 s
+21:37:27 dragonite pages block 10 page(s) wide (194 cm strip)
+21:38:00 dragonite pages sparrow [rotate] seed 1 @ 30 s → 140 (cut 27) in 32.5 s
+21:38:32 dragonite pages sparrow [rotate] seed 2 @ 30 s → 140 (cut 28) in 32.4 s
+21:39:07 dragonite pages sparrow [rotate] seed 3 @ 30 s → 140 (cut 28) in 35.3 s
+21:39:07 [2/7] dragonite done in 200.1 s
+21:39:08 grovyle: 28 yard pieces, 24 templates, paper A4
+21:39:42 grovyle yard sparrow [rotate] seed 1 @ 30 s → 1 in 33.5 s
+21:40:14 grovyle yard sparrow [rotate] seed 2 @ 30 s → 2 in 32.3 s
+21:40:47 grovyle yard sparrow [rotate] seed 3 @ 30 s → 1 in 32.9 s
+21:40:47 grovyle pages block 10 page(s) wide (194 cm strip)
+21:41:21 grovyle pages sparrow [rotate] seed 1 @ 30 s → 30 (cut 22) in 33.8 s
+21:41:53 grovyle pages sparrow [rotate] seed 2 @ 30 s → 30 (cut 22) in 32.5 s
+21:42:26 grovyle pages sparrow [rotate] seed 3 @ 30 s → 30 (cut 22) in 32.4 s
+21:42:26 [3/7] grovyle done in 198.3 s
+21:42:27 latias: 27 yard pieces, 27 templates, paper A4
+21:42:58 latias yard sparrow [rotate] seed 1 @ 30 s → 5 in 31.4 s
+21:43:31 latias yard sparrow [rotate] seed 2 @ 30 s → 5 in 32.6 s
+21:44:06 latias yard sparrow [rotate] seed 3 @ 30 s → 5 in 35.2 s
+21:44:06 latias pages block 10 page(s) wide (194 cm strip)
+21:44:40 latias pages sparrow [rotate] seed 1 @ 30 s → 120 (cut 25) in 33.7 s
+21:45:13 latias pages sparrow [rotate] seed 2 @ 30 s → 120 (cut 25) in 33.1 s
+21:45:47 latias pages sparrow [rotate] seed 3 @ 30 s → 120 (cut 24) in 34.5 s
+21:45:47 [4/7] latias done in 201.7 s
+21:45:49 miltank: 31 yard pieces, 35 templates, paper A4
+21:46:21 miltank yard sparrow [rotate] seed 1 @ 30 s → 4 in 31.6 s
+21:46:54 miltank yard sparrow [rotate] seed 2 @ 30 s → 4 in 33.7 s
+21:47:27 miltank yard sparrow [rotate] seed 3 @ 30 s → 4 in 33.1 s
+21:47:27 miltank pages block 10 page(s) wide (194 cm strip)
+21:48:00 miltank pages sparrow [rotate] seed 1 @ 30 s → 80 (cut 33) in 32.9 s
+21:48:33 miltank pages sparrow [rotate] seed 2 @ 30 s → 80 (cut 34) in 32.6 s
+21:49:06 miltank pages sparrow [rotate] seed 3 @ 30 s → 80 (cut 32) in 33.4 s
+21:49:06 [5/7] miltank done in 199.0 s
+21:49:07 primarina: 11 yard pieces, 14 templates, paper A4
+21:49:38 primarina yard sparrow [rotate] seed 1 @ 30 s → 2 in 30.6 s
+21:50:13 primarina yard sparrow [rotate] seed 2 @ 30 s → 2 in 35.5 s
+21:50:47 primarina yard sparrow [rotate] seed 3 @ 30 s → 2 in 33.6 s
+21:50:47 primarina pages block 10 page(s) wide (194 cm strip)
+21:51:20 primarina pages sparrow [rotate] seed 1 @ 30 s → 70 (cut 13) in 33.5 s
+21:51:54 primarina pages sparrow [rotate] seed 2 @ 30 s → 70 (cut 13) in 33.4 s
+21:52:26 primarina pages sparrow [rotate] seed 3 @ 30 s → 70 (cut 14) in 32.7 s
+21:52:26 [6/7] primarina done in 200.1 s
+21:52:28 umbreon: 25 yard pieces, 14 templates, paper A4
+21:53:03 umbreon yard sparrow [rotate] seed 1 @ 30 s → 2 in 34.9 s
+21:53:35 umbreon yard sparrow [rotate] seed 2 @ 30 s → 2 in 32.6 s
+21:54:08 umbreon yard sparrow [rotate] seed 3 @ 30 s → 2 in 32.3 s
+21:54:08 umbreon pages block 10 page(s) wide (194 cm strip)
+21:54:38 umbreon pages sparrow [rotate] seed 1 @ 30 s → 30 (cut 12) in 30.6 s
+21:55:10 umbreon pages sparrow [rotate] seed 2 @ 30 s → 30 (cut 13) in 31.8 s
+21:55:43 umbreon pages sparrow [rotate] seed 3 @ 30 s → 30 (cut 13) in 33.0 s
+21:55:43 [7/7] umbreon done in 196.6 s
+21:55:43 ok - shard "ROT" finished 7 document(s)
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts agumon,dragonite,grovyle,latias,miltank,primarina,umbreon PAGE --columns 1 --scale pages --sweep
+21:55:51 sparrow wasm ready — thread_count 1, shard "PAGE", fixtures agumon, dragonite, grovyle, latias, miltank, primarina, umbreon
+21:55:52 agumon: 24 yard pieces, 16 templates, paper A4
+21:55:52 agumon pages block 3 page(s) wide (58 cm strip)
+21:56:24 agumon pages sparrow [1pg block] seed 1 @ 30 s → 39 (cut 16) in 32.6 s
+21:56:56 agumon pages sparrow [1pg block] seed 2 @ 30 s → 39 (cut 15) in 31.2 s
+21:57:28 agumon pages sparrow [1pg block] seed 3 @ 30 s → 39 (cut 16) in 32.4 s
+21:57:28 [1/7] agumon done in 97.5 s
+21:57:29 dragonite: 33 yard pieces, 31 templates, paper A4
+21:57:29 dragonite pages block 4 page(s) wide (78 cm strip)
+21:58:03 dragonite pages sparrow [1pg block] seed 1 @ 30 s → 160 (cut 26) in 33.1 s
+21:58:38 dragonite pages sparrow [1pg block] seed 2 @ 30 s → 156 (cut 26) in 35.1 s
+21:59:12 dragonite pages sparrow [1pg block] seed 3 @ 30 s → 156 (cut 25) in 34.3 s
+21:59:12 [2/7] dragonite done in 103.9 s
+21:59:14 grovyle: 28 yard pieces, 24 templates, paper A4
+21:59:14 grovyle pages block 3 page(s) wide (58 cm strip)
+21:59:47 grovyle pages sparrow [1pg block] seed 1 @ 30 s → 30 (cut 23) in 33.5 s
+22:00:21 grovyle pages sparrow [1pg block] seed 2 @ 30 s → 30 (cut 21) in 33.4 s
+22:00:52 grovyle pages sparrow [1pg block] seed 3 @ 30 s → 30 (cut 23) in 31.4 s
+22:00:52 [3/7] grovyle done in 100.3 s
+22:00:54 latias: 27 yard pieces, 27 templates, paper A4
+22:00:54 latias pages block 6 page(s) wide (116 cm strip)
+22:01:32 latias pages sparrow [1pg block] seed 1 @ 30 s → 120 (cut 24) in 38.9 s
+22:02:07 latias pages sparrow [1pg block] seed 2 @ 30 s → 114 (cut 24) in 34.3 s
+22:02:44 latias pages sparrow [1pg block] seed 3 @ 30 s → 120 (cut 23) in 37.0 s
+22:02:44 [4/7] latias done in 111.5 s
+22:02:46 miltank: 31 yard pieces, 35 templates, paper A4
+22:02:46 miltank pages block 5 page(s) wide (97 cm strip)
+22:03:22 miltank pages sparrow [1pg block] seed 1 @ 30 s → 75 (cut 34) in 36.0 s
+22:03:55 miltank pages sparrow [1pg block] seed 2 @ 30 s → 75 (cut 33) in 33.0 s
+22:04:28 miltank pages sparrow [1pg block] seed 3 @ 30 s → 75 (cut 34) in 32.6 s
+22:04:28 [5/7] miltank done in 104.2 s
+22:04:29 primarina: 11 yard pieces, 14 templates, paper A4
+22:04:29 primarina pages block 4 page(s) wide (78 cm strip)
+22:05:01 primarina pages sparrow [1pg block] seed 1 @ 30 s → 72 (cut 13) in 32.1 s
+22:05:33 primarina pages sparrow [1pg block] seed 2 @ 30 s → 72 (cut 13) in 32.8 s
+22:06:05 primarina pages sparrow [1pg block] seed 3 @ 30 s → 71 (cut 13) in 32.0 s
+22:06:05 [6/7] primarina done in 97.5 s
+22:06:06 umbreon: 25 yard pieces, 14 templates, paper A4
+22:06:06 umbreon pages block 4 page(s) wide (78 cm strip)
+22:06:38 umbreon pages sparrow [1pg block] seed 1 @ 30 s → 28 (cut 11) in 31.5 s
+22:07:08 umbreon pages sparrow [1pg block] seed 2 @ 30 s → 28 (cut 14) in 30.8 s
+22:07:40 umbreon pages sparrow [1pg block] seed 3 @ 30 s → 28 (cut 11) in 32.0 s
+22:07:40 [7/7] umbreon done in 94.8 s
+22:07:40 ok - shard "PAGE" finished 7 document(s)
+LEVERS_DONE 

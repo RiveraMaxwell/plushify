@@ -1,0 +1,37 @@
+primarina: 20 PatternPiece rows, 14 templates, 3 fabrics
+  row 0 tmpl=0 mirrored=false color=fabric-1 print=true display=1 "Piece 1" → copies 1 flip 1 (copy 1, flip-copy 1)  TEMPLATE
+  row 1 tmpl=1 mirrored=false color=fabric-1 print=true display=2 "Piece 2" → copies 1 flip 1 (copy 1, flip-copy 1)  TEMPLATE
+  row 2 tmpl=0 mirrored=true color=fabric-1 print=true display=1 "Piece 1 copy 2" → copies 1 flip 1 (copy 1, flip-copy 1)
+  row 3 tmpl=1 mirrored=true color=fabric-1 print=true display=2 "Piece 3" → copies 1 flip 1 (copy 1, flip-copy 1)
+  row 4 tmpl=4 mirrored=false color=fabric-1 print=true display=3 "Piece 4" → copies 2 flip 0 (copy 2)  TEMPLATE
+  row 5 tmpl=5 mirrored=false color=fabric-1 print=true display=4 "Piece 5" → copies 1 flip 1 (copy 1, flip-copy 1)  TEMPLATE
+  row 6 tmpl=6 mirrored=false color=fabric-1 print=true display=5 "Piece 6" → copies 1 flip 1 (copy 1, flip-copy 1)  TEMPLATE
+  row 7 tmpl=7 mirrored=false color=fabric-1 print=true display=6 "Piece 7" → copies 1 flip 0 (copy 1)  TEMPLATE
+  row 8 tmpl=8 mirrored=false color=fabric-b06b0793-b7d8-4238-9100-6930c4652650 print=true display=7 "Piece 8" → copies 2 flip 0 (copy 2)  TEMPLATE
+  row 9 tmpl=9 mirrored=false color=fabric-b06b0793-b7d8-4238-9100-6930c4652650 print=true display=8 "Piece 9" → copies 1 flip 0 (copy 1)  TEMPLATE
+  row 10 tmpl=10 mirrored=false color=fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 print=true display=9 "Piece 10" → copies 1 flip 0 (copy 1)  TEMPLATE
+  row 11 tmpl=11 mirrored=false color=fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 print=true display=10 "Piece 11" → copies 1 flip 0 (copy 1)  TEMPLATE
+  row 12 tmpl=12 mirrored=false color=fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 print=true display=11 "Piece 12" → copies 1 flip 0 (copy 1)  TEMPLATE
+  row 13 tmpl=13 mirrored=false color=fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 print=true display=12 "Piece 13" → copies 1 flip 0 (copy 1)  TEMPLATE
+  row 14 tmpl=14 mirrored=false color=fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 print=true display=13 "Piece 14" → copies 1 flip 0 (copy 1)  TEMPLATE
+  row 15 tmpl=15 mirrored=false color=fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 print=true display=14 "Piece 15" → copies 1 flip 0 (copy 1)  TEMPLATE
+  row 16 tmpl=4 mirrored=false color=fabric-1 print=true display=3 "Piece 4 copy 2" → copies 2 flip 0 (copy 2)
+  row 17 tmpl=5 mirrored=true color=fabric-1 print=true display=4 "Piece 5 copy 2" → copies 1 flip 1 (copy 1, flip-copy 1)
+  row 18 tmpl=6 mirrored=true color=fabric-1 print=true display=5 "Piece 6 copy 2" → copies 1 flip 1 (copy 1, flip-copy 1)
+  row 19 tmpl=8 mirrored=false color=fabric-b06b0793-b7d8-4238-9100-6930c4652650 print=true display=7 "Piece 8 copy 2" → copies 2 flip 0 (copy 2)
+
+fabric fabric-1 "Main fabric": plan99 → 11 placed, 0 unplaced  (width cm min 5.5 med 27.7 max 32.0)
+  unplaced keys: 
+  fitYardLayout(150,1) → 2 yd, 11 placed, 0 unplaced
+
+fabric fabric-b06b0793-b7d8-4238-9100-6930c4652650 "Fabric 2": plan99 → 3 placed, 0 unplaced  (width cm min 44.4 med 58.1 max 58.1)
+  unplaced keys: 
+  fitYardLayout(150,1) → 3 yd, 3 placed, 0 unplaced
+
+fabric fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819 "Fabric 3": plan99 → 6 placed, 0 unplaced  (width cm min 36.8 med 54.3 max 74.3)
+  unplaced keys: 
+  fitYardLayout(150,1) → 3 yd, 6 placed, 0 unplaced
+
+createFullPatternLayout → 14 pieces, sheet 212.1 × 265.6 cm
+  keys: 8:0 6:0 5:0 10:0 11:0 4:0 12:0 13:0 9:0 14:0 15:0 7:0 1:0 0:0
+EXIT=0  

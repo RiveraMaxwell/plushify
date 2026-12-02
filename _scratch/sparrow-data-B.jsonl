@@ -1,0 +1,12 @@
+{"fixture":"dragonite","scale":"yard","arm":"original","variant":"baseline","value":14,"ms":2987.1661999999997,"pieces":33,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"dragonite","scale":"yard","arm":"contour","variant":"baseline","value":12,"ms":1582.6080999999995,"pieces":33,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"dragonite","scale":"yard","arm":"svgnest-pool","variant":"cold","value":10,"ms":71544.94429999999,"pieces":33,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"dragonite","scale":"yard","arm":"svgnest-pool","variant":"warm","value":10,"ms":14843.16290000001,"pieces":33,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"dragonite","scale":"yard","arm":"sparrow","variant":"seed1@30","value":9,"ms":34332.941799999986,"pieces":33,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7133334279060364,"utilization":0.7133335280270504,"phase":"Compression"}
+{"fixture":"dragonite","scale":"yard","arm":"sparrow","variant":"seed2@30","value":9,"ms":33662.74489999999,"pieces":33,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.6998268961906433,"utilization":0.6998269943491287,"phase":"Compression"}
+{"fixture":"dragonite","scale":"yard","arm":"sparrow","variant":"seed3@30","value":9,"ms":33883.52250000002,"pieces":33,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.6983274221420288,"utilization":0.6983275822401551,"phase":"Compression"}
+{"fixture":"dragonite","scale":"yard","arm":"sparrow","variant":"seed1@120","value":9,"ms":125049.3377,"pieces":33,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7280418872833252,"utilization":0.7280419947659955,"phase":"Compression"}
+{"fixture":"dragonite","scale":"yard","arm":"sparrow","variant":"determinism","value":0,"ms":37082.75469999999,"pieces":0,"missing":0}
+{"fixture":"dragonite","scale":"pages","arm":"original","variant":"baseline","value":240,"ms":1034.8046999999788,"pieces":31,"missing":0}
+{"fixture":"dragonite","scale":"pages","arm":"contour","variant":"baseline","value":240,"ms":4.735400000005029,"pieces":31,"missing":0,"overlaps":0}
+{"fixture":"dragonite","scale":"pages","arm":"svgnest-stack","variant":"cold","value":162,"ms":116004.8984,"pieces":31,"missing":0,"cut":27,"overlaps":0}

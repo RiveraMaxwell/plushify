@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addFabric, paintPiece, removeFabric } from './fabricActions'
+import { addFabric, importFabric, paintPiece, removeFabric } from './fabricActions'
 import type { FabricColor, PatternPiece } from '../../types/project'
 
 const colors: FabricColor[] = [
@@ -16,6 +16,16 @@ describe('fabric actions', () => {
   it('adds a named fabric with a stable unique id', () => {
     vi.stubGlobal('crypto', { randomUUID: () => 'new-id' })
     expect(addFabric(colors)[2]).toEqual({ id: 'fabric-new-id', name: 'Fabric 3', value: '#4f8f83' })
+    vi.unstubAllGlobals()
+  })
+
+  it('imports a fabric from another project under a fresh id', () => {
+    vi.stubGlobal('crypto', { randomUUID: () => 'imported-id' })
+    const source = { id: 'fabric-1', name: 'Sherpa', value: '#faf0d7', fur: { pileLengthCm: 1.2, density: 60, structure: 0, bendDeg: 30 } }
+    const next = importFabric(colors, source)
+    expect(next).toHaveLength(3)
+    expect(next[2]).toEqual({ ...source, id: 'fabric-imported-id' })
+    expect(colors).toHaveLength(2)
     vi.unstubAllGlobals()
   })
 

@@ -1,0 +1,12 @@
+20:12:19 sparrow wasm ready — thread_count 1, shard "quick", fixtures agumon
+20:12:20 agumon: 24 yard pieces, 16 templates, paper A4
+20:12:46 agumon yard svgnest-pool cold → 3 yd in 23.7 s
+20:12:49 agumon yard svgnest-pool warm → 3 yd in 1.9 s
+20:13:22 agumon yard sparrow seed 1 @ 30 s → 3 in 32.4 s
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+20:13:42 agumon pages svgnest-stack-10 cold → 50 pages (cut 15) in 19.9 s
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+20:13:44 agumon pages svgnest-stack-10 warm → 50 pages (cut 15) in 0.9 s
+20:14:15 agumon pages sparrow seed 1 @ 30 s → 40 (cut 13) in 30.7 s
+20:14:15 [1/1] agumon done in 115.3 s
+20:14:15 ok - shard "quick" finished 1 document(s)

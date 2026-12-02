@@ -1,0 +1,16 @@
+npm notice run npx
+npm notice run vitest run app/src/features/print/prePrintLayout.test.ts app/src/features/print/sparrow
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90mD:/source_code/plushify[39m
+
+ [32m✓[39m app/src/features/print/sparrowClient.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m app/src/features/print/sparrow/instance.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m app/src/features/print/prePrintLayout.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+ [32m✓[39m app/src/features/print/sparrow/persist.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 306[2mms[22m[39m
+ [32m✓[39m app/src/features/print/sparrow/errorMessage.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m15 passed[39m[22m[90m (15)[39m
+[2m   Start at [22m 03:39:53
+[2m   Duration [22m 2.51s[2m (tests 43%, import 30%, transform 17%, worker 9%)[22m
+

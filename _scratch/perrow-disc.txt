@@ -1,0 +1,34 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print/PrePrintPage.test.tsx --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/print/PrePrintPage.test.tsx [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1101[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mlists fixtures and saved projects and loads one selected source [33m 650[2mms[22m[39m
+   [32m✓[39m pre-print page[2m > [22mlogs Sparrow errors without rendering an alert or fallback layout[32m 45[2mms[22m[39m
+   [32m✓[39m pre-print page[2m > [22mkeeps all four controls local and sends their values to Sparrow layout[32m 158[2mms[22m[39m
+   [32m✓[39m pre-print page[2m > [22mfits the requested number of pages per row from the container width[32m 1[2mms[22m[39m
+[31m   [31m×[31m pre-print page[2m > [22mlabels the fit button with the layout block width[39m[32m 134[2mms[22m[39m
+[31m     → Cannot read properties of undefined (reading 'querySelector')[39m
+   [32m✓[39m pre-print page[2m > [22mwires the fit button to the preview zoom[32m 111[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/print/PrePrintPage.test.tsx[2m > [22mpre-print page[2m > [22mlabels the fit button with the layout block width
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'querySelector')[39m
+[36m [2m❯[22m src/features/print/PrePrintPage.test.tsx:[2m100:42[22m[39m
+    [90m 98| [39m    const button = await waitFor(() => screen.getByRole('button', { na…
+    [90m 99| [39m    [34mexpect[39m(button[33m.[39mtextContent)[33m.[39m[34mtoBe[39m([32m'3 per row'[39m)
+    [90m100| [39m    [35mconst[39m pagesContainer [33m=[39m document[33m.[39mbody[33m.[39m[34mquerySelector[39m([32m'.print-pages'[39m)[33m![39m
+    [90m   | [39m                                         [31m^[39m
+    [90m101| [39m    Object.defineProperty(pagesContainer, 'clientWidth', { configurabl…
+    [90m102| [39m    const computedStyle = vi.spyOn(window, 'getComputedStyle').mockRet…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 14:13:19
+[2m   Duration [22m 11.39s[2m (transform 547ms, setup 551ms, collect 1.14s, tests 1.10s, environment 4.62s, prepare 560ms)[22m
+

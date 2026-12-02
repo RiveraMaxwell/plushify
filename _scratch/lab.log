@@ -1,0 +1,20 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts src/features/lab
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [32m✓[39m src/features/lab/pool.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+ [32m✓[39m src/features/lab/lab2.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1594[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab 2, tuned SVGnest[2m > [22mshows the levers and their defaults on the lab page [33m 1103[2mms[22m[39m
+ [32m✓[39m src/features/lab/lab.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[33m 9199[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mclears both caches and re-runs when Clean cache is pressed [33m 2040[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mfills the tables from the Run button [33m 527[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mcounts while a run is live, freezes when it ends, and resets on the next Run [33m 3556[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mwalks every source, one table row and one panel per arm per document [33m 2450[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m37 passed[39m[22m[90m (37)[39m
+[2m   Start at [22m 17:08:47
+[2m   Duration [22m 33.79s[2m (transform 3.40s, setup 2.79s, collect 8.64s, tests 10.93s, environment 46.44s, prepare 1.83s)[22m
+
+LAB_EXIT=0 

@@ -1,0 +1,13 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts dragonite H --scale pages
+21:02:35 sparrow wasm ready — thread_count 1, shard "H", fixtures dragonite
+21:02:41 dragonite: 33 yard pieces, 31 templates, paper A4
+21:10:21 dragonite pages svgnest-stack-10 cold → 162 pages (cut 27) in 453.4 s
+21:11:09 dragonite pages svgnest-stack-10 warm → 162 pages (cut 27) in 43.1 s
+21:11:44 dragonite pages sparrow seed 1 @ 30 s → 150 (cut 28) in 34.8 s
+21:12:21 dragonite pages sparrow seed 2 @ 30 s → 150 (cut 28) in 36.3 s
+21:12:57 dragonite pages sparrow seed 3 @ 30 s → 150 (cut 30) in 35.6 s
+21:15:03 dragonite pages sparrow seed 1 @ 120 s → 150 (cut 29) in 125.1 s
+21:15:44 dragonite pages sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+21:15:44 [1/1] dragonite done in 788.7 s
+21:15:44 ok - shard "H" finished 1 document(s)

@@ -1,0 +1,60 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/lab
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/lab/pool.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 110[2mms[22m[39m
+   [32m✓[39m nested SVGnest pair pool[2m > [22mlists every pair a pass can look up, once each, in the worker's own key format[32m 7[2mms[22m[39m
+[31m   [31m×[31m nested SVGnest pair pool[2m > [22mcomputes the keys it is given, and a pass seeded with them places identically[39m[32m 57[2mms[22m[39m
+[31m     → expected 2 to be 4 // Object.is equality[39m
+[31m   [31m×[31m nested SVGnest pair pool[2m > [22mruns the whole orchestration in process and returns the serial result[39m[32m 21[2mms[22m[39m
+[31m     → expected 6 to be less than 6[39m
+   [32m✓[39m nested SVGnest pair pool[2m > [22mplaces correctly, if slower, when a pair worker fails[32m 14[2mms[22m[39m
+   [32m✓[39m nested SVGnest pair pool[2m > [22mkeeps the pairs a re-run can reuse and drops the ones tied to a bin height[32m 4[2mms[22m[39m
+   [32m✓[39m nested SVGnest pair pool[2m > [22manswers null and writes nothing where there is no IndexedDB[32m 2[2mms[22m[39m
+   [32m✓[39m nested SVGnest pair pool[2m > [22mkeys a stored cache by what changes the pairs, and by nothing else[32m 1[2mms[22m[39m
+ [32m✓[39m src/features/lab/lab2.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 435[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab 2, tuned SVGnest[2m > [22mshows the levers and their defaults on the lab page [33m 353[2mms[22m[39m
+ [32m✓[39m src/features/lab/lab.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 3150[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mfills the tables from the Run button [33m 751[2mms[22m[39m
+   [33m[2m✓[22m[39m nesting lab[2m > [22mwalks every source, one table row and one panel per arm per document [33m 2241[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/lab/pool.test.ts[2m > [22mnested SVGnest pair pool[2m > [22mcomputes the keys it is given, and a pass seeded with them places identically
+[31m[1mAssertionError[22m: expected 2 to be 4 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m src/features/lab/pool.test.ts:[2m68:29[22m[39m
+    [90m 66| [39m    [34mexpect[39m(seeded[33m.[39mbinCount)[33m.[39m[34mtoBe[39m(plain[33m.[39mbinCount)
+    [90m 67| [39m    // Nothing but the bin NFPs was left to compute: one per piece, no…
+    [90m 68| [39m    [34mexpect[39m(seeded[33m.[39mnfpCount)[33m.[39m[34mtoBe[39m([33mPIECES[39m[33m.[39mlength)
+    [90m   | [39m                            [31m^[39m
+    [90m 69| [39m  })
+    [90m 70| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/features/lab/pool.test.ts[2m > [22mnested SVGnest pair pool[2m > [22mruns the whole orchestration in process and returns the serial result
+[31m[1mAssertionError[22m: expected 6 to be less than 6[39m
+[36m [2m❯[22m src/features/lab/pool.test.ts:[2m81:27[22m[39m
+    [90m 79| [39m    [34mexpect[39m(pool[33m.[39mpairs)[33m.[39m[34mtoBe[39m([34m6[39m)
+    [90m 80| [39m    [34mexpect[39m(pool[33m.[39mfromDisk)[33m.[39m[34mtoBe[39m([34m0[39m)
+    [90m 81| [39m    [34mexpect[39m(pool[33m.[39mcomputed)[33m.[39m[34mtoBeLessThan[39m([34m6[39m)   [90m// shape dedupe again[39m
+    [90m   | [39m                          [31m^[39m
+    [90m 82| [39m    [34mexpect[39m(pool[33m.[39mfailed)[33m.[39m[34mtoBe[39m([34m0[39m)
+    [90m 83| [39m    [34mexpect[39m(pool[33m.[39mworkers)[33m.[39m[34mtoBe[39m(workers[33m.[39mlength)
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m23 passed[39m[22m[90m (25)[39m
+[2m   Start at [22m 03:25:42
+[2m   Duration [22m 12.04s[2m (transform 1.06s, setup 1.35s, collect 3.29s, tests 3.69s, environment 12.22s, prepare 1.29s)[22m
+

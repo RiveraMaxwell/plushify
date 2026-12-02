@@ -1,0 +1,13 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts miltank I --scale pages
+21:02:37 sparrow wasm ready — thread_count 1, shard "I", fixtures miltank
+21:02:49 miltank: 31 yard pieces, 35 templates, paper A4
+21:15:01 miltank pages svgnest-stack-10 cold → 80 pages (cut 32) in 719.8 s
+21:15:45 miltank pages svgnest-stack-10 warm → 80 pages (cut 32) in 33.6 s
+21:16:23 miltank pages sparrow seed 1 @ 30 s → 80 (cut 34) in 37.7 s
+21:17:00 miltank pages sparrow seed 2 @ 30 s → 80 (cut 33) in 36.4 s
+21:17:38 miltank pages sparrow seed 3 @ 30 s → 80 (cut 34) in 37.7 s
+21:19:49 miltank pages sparrow seed 1 @ 120 s → 80 (cut 34) in 130.5 s
+21:20:27 miltank pages sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+21:20:27 [1/1] miltank done in 1069.6 s
+21:20:27 ok - shard "I" finished 1 document(s)

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CuttingPreview } from './CuttingPreview'
 import type { ProductionDocument } from '../print/printLayout'
@@ -22,10 +22,10 @@ function project(): ProductionDocument {
 afterEach(cleanup)
 
 describe('CuttingPreview', () => {
-  it('renders yard sheet with dimension arrows, yard count, and grain', () => {
+  it('renders yard sheet with dimension arrows, yard count, and grain', async () => {
     render(<CuttingPreview estimate={{ colorId: 'main', name: 'Main', value: '#c55', areaCm2: 100, lengthCm: 77, yards: 1 }} fabricWidthCm={150} unit="cm" rounded={false} project={project()} onClose={vi.fn()} />)
     expect(screen.getByRole('dialog', { name: 'Cutting layout for Main' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Cutting layout for Main, 1 yard' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Cutting layout for Main, 1 yard' })).toBeInTheDocument()
     expect(screen.getByText('91.4 cm')).toBeInTheDocument()
     expect(screen.queryByText(/<---/)).toBeNull()
     expect(screen.getByText('NAP')).toBeInTheDocument()
@@ -33,47 +33,47 @@ describe('CuttingPreview', () => {
     expect(screen.queryByTestId('cutting-ruler')).not.toBeInTheDocument()
   })
 
-  it('labels the yard arrow in inches in inch mode', () => {
+  it('labels the yard arrow in inches in inch mode', async () => {
     render(<CuttingPreview estimate={{ colorId: 'main', name: 'Main', value: '#c55', areaCm2: 100, lengthCm: 77, yards: 2 }} fabricWidthCm={150} unit="in" rounded={false} project={project()} onClose={vi.fn()} />)
-    expect(screen.getByText('2 × 36 inch (2 yards)')).toBeInTheDocument()
+    expect(await screen.findByText('2 × 36 inch (2 yards)')).toBeInTheDocument()
     expect(screen.getByText('59.1 in')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Cutting layout for Main, 2 yards' })).toBeInTheDocument()
   })
 
-  it('closes on Escape and shows empty fabrics', () => {
+  it('closes on Escape and shows empty fabrics', async () => {
     const onClose = vi.fn()
     render(<CuttingPreview estimate={{ colorId: 'missing', name: 'Missing', value: '#555', areaCm2: 10, lengthCm: 8, yards: 1 }} fabricWidthCm={150} unit="cm" rounded={false} project={project()} onClose={onClose} />)
-    expect(screen.getByText('No printable pieces use this fabric.')).toBeInTheDocument()
+    expect(await screen.findByText('No printable pieces use this fabric.')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('auto-expands yards until every piece fits', () => {
+  it('auto-expands yards until every piece fits', async () => {
     const many = project()
     // Narrow bolt + many copies: 1 yard tall (91cm) can't stack them, 2+ yards can.
     many.pieceSet.pieces[0].copyCount = 100
     render(<CuttingPreview estimate={{ colorId: 'main', name: 'Main', value: '#c55', areaCm2: 400, lengthCm: 77, yards: 1 }} fabricWidthCm={10} unit="cm" rounded={false} project={many} onClose={vi.fn()} />)
-    expect(screen.getByRole('img', { name: 'Cutting layout for Main, 2 yards' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Cutting layout for Main, 2 yards' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByText(/Show \d+ yards/)).not.toBeInTheDocument()
   })
 
-  it('flags pieces that truly overflow even with more yards', () => {
+  it('flags pieces that truly overflow even with more yards', async () => {
     const big = project()
     // Narrow bolt: piece never fits width-wise, so extra yards can't help.
     big.pieceSet.pieces[0].copyCount = 30
     render(<CuttingPreview estimate={{ colorId: 'main', name: 'Main', value: '#c55', areaCm2: 400, lengthCm: 77, yards: 1 }} fabricWidthCm={1} unit="cm" rounded={false} project={big} onClose={vi.fn()} />)
-    expect(screen.getByRole('alert')).toHaveTextContent('piece(s) wider than the')
+    expect(await screen.findByRole('alert')).toHaveTextContent('piece(s) wider than the')
     expect(screen.queryByText(/Show \d+ yards/)).not.toBeInTheDocument()
   })
 
-  it('flags pieces wider than the bolt without a yard bump', () => {
+  it('flags pieces wider than the bolt without a yard bump', async () => {
     render(<CuttingPreview estimate={{ colorId: 'main', name: 'Main', value: '#c55', areaCm2: 100, lengthCm: 77, yards: 1 }} fabricWidthCm={1} unit="cm" rounded={false} project={project()} onClose={vi.fn()} />)
-    expect(screen.getByRole('alert')).toHaveTextContent('wider than the')
+    expect(await screen.findByRole('alert')).toHaveTextContent('wider than the')
     expect(screen.queryByText(/Show \d+ yards/)).not.toBeInTheDocument()
   })
 
-  it('renders no summary grid; yard svg shows every copy instance', () => {
+  it('renders no summary grid; yard svg shows every copy instance', async () => {
     const multi = project()
     multi.pieceSet.pieces.push(
       { id: 1, displayId: 1, name: 'Body copy', faceIds: [], colorId: 'main', templateId: 0, rotation: 0 },
@@ -82,16 +82,16 @@ describe('CuttingPreview', () => {
     )
     render(<CuttingPreview estimate={{ colorId: 'main', name: 'Main', value: '#c55', areaCm2: 400, lengthCm: 77, yards: 4 }} fabricWidthCm={150} unit="cm" rounded={false} project={multi} onClose={vi.fn()} />)
     expect(document.querySelector('.export-summary')).toBeNull()
-    expect(screen.getByRole('img', { name: 'Cutting layout for Main, 4 yards' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Cutting layout for Main, 4 yards' })).toBeInTheDocument()
   })
 
-  it('paints pieces gray with upright print-matching IDs', () => {
+  it('paints pieces gray with upright print-matching IDs', async () => {
     const multi = project()
     multi.pieceSet.pieces.push(
       { id: 1, displayId: 1, name: 'Body flip', faceIds: [0], colorId: 'main', templateId: 0, mirrored: true, rotation: 0 },
     )
     render(<CuttingPreview estimate={{ colorId: 'main', name: 'Main', value: '#c55', areaCm2: 400, lengthCm: 77, yards: 4 }} fabricWidthCm={150} unit="cm" rounded={false} project={multi} onClose={vi.fn()} />)
-    expect(document.querySelector('path[fill="#D6D6D6"]')).not.toBeNull()
+    await waitFor(() => expect(document.querySelector('path[fill="#D6D6D6"]')).not.toBeNull())
     expect(screen.getAllByText('ID#1').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText('(flipped)')).toBeInTheDocument()
     for (const label of screen.getAllByText('ID#1')) {

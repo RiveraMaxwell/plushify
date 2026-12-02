@@ -1,0 +1,45 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts src/features/lab/sparrowClient.test.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/lab/sparrowClient.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 107[2mms[22m[39m
+   [32m✓[39m sparrowClient pool[2m > [22mspawns a second worker for a second concurrent solve[32m 41[2mms[22m[39m
+[31m   [31m×[31m sparrowClient pool[2m > [22mqueues past the cap and reuses the freed worker instead of spawning a third[39m[32m 35[2mms[22m[39m
+[31m     → expected undefined to match object { type: 'run', id: 3, input: 'c' }[39m
+   [32m✓[39m sparrowClient pool[2m > [22man error reply rejects that solve and puts its worker back in the pool[32m 10[2mms[22m[39m
+   [32m✓[39m sparrowClient pool[2m > [22ma crashed worker fails only its own solve, and the pool carries on[32m 9[2mms[22m[39m
+   [32m✓[39m sparrowClient pool[2m > [22mstopSparrow rejects the in-flight solve and the queued one, then starts clean[32m 8[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/lab/sparrowClient.test.ts[2m > [22msparrowClient pool[2m > [22mqueues past the cap and reuses the freed worker instead of spawning a third
+[31m[1mAssertionError[22m: expected undefined to match object { type: 'run', id: 3, input: 'c' }[39m
+
+[32m- Expected:[39m 
+{
+  "id": 3,
+  "input": "c",
+  "type": "run",
+}
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m src/features/lab/sparrowClient.test.ts:[2m75:45[22m[39m
+    [90m 73| [39m    [35mawait[39m [34mtick[39m()
+    [90m 74| [39m    [34mexpect[39m([33mFakeWorker[39m[33m.[39minstances)[33m.[39m[34mtoHaveLength[39m([34m2[39m)
+    [90m 75| [39m    expect(FakeWorker.instances[0].sent[1]).toMatchObject({ type: 'run…
+    [90m   | [39m                                            [31m^[39m
+    [90m 76| [39m    FakeWorker.instances[0].reply({ type: 'done', id: 3, solution: SOL…
+    [90m 77| [39m    [34mexpect[39m([35mawait[39m third)[33m.[39m[34mtoBe[39m([33mSOLUTION[39m)
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 14:10:28
+[2m   Duration [22m 4.50s[2m (transform 169ms, setup 603ms, collect 72ms, tests 107ms, environment 1ms, prepare 436ms)[22m
+
+POOL_EXIT=1 

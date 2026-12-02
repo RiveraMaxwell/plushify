@@ -1,0 +1,809 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print/PrePrintPage.test.tsx --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/print/PrePrintPage.test.tsx [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1635[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mlists fixtures and saved projects and loads one selected source [33m 412[2mms[22m[39m
+   [32m✓[39m pre-print page[2m > [22mlogs Sparrow errors without rendering an alert or fallback layout[32m 34[2mms[22m[39m
+   [32m✓[39m pre-print page[2m > [22mkeeps all four controls local and sends their values to Sparrow layout[32m 99[2mms[22m[39m
+   [32m✓[39m pre-print page[2m > [22mfits 10 pages per row from the container width[32m 1[2mms[22m[39m
+[31m   [31m×[31m pre-print page[2m > [22mlabels the fit button with the layout block width[39m[33m 1024[2mms[22m[39m
+[31m     → Unable to find role="button" and name "Fit 3 pages per row"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<main[31m
+      [33mclass[31m=[32m"app-shell lab-page pre-print-page"[31m
+    [36m>[31m
+      [36m<header[31m
+        [33mclass[31m=[32m"topbar"[31m
+      [36m>[31m
+        [36m<a[31m
+          [33mhref[31m=[32m"/"[31m
+        [36m>[31m
+          [0mDashboard[0m
+        [36m</a>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"lab-topbar-actions"[31m
+        [36m>[31m
+          [36m<label[31m
+            [33mclass[31m=[32m"lab-project-pick"[31m
+          [36m>[31m
+            [0mDocument[0m
+            [36m<select[31m
+              [33maria-label[31m=[32m"Document"[31m
+            [36m>[31m
+              [36m<optgroup[31m
+                [33mlabel[31m=[32m"test_file"[31m
+              [36m>[31m
+                [36m<option[31m
+                  [33mvalue[31m=[32m"fixture:sample.riverify"[31m
+                [36m>[31m
+                  [0msample.riverify[0m
+                [36m</option>[31m
+              [36m</optgroup>[31m
+              [36m<optgroup[31m
+                [33mlabel[31m=[32m"Saved projects"[31m
+              [36m>[31m
+                [36m<option[31m
+                  [33mvalue[31m=[32m"saved-1"[31m
+                [36m>[31m
+                  [0mSaved plush[0m
+                [36m</option>[31m
+              [36m</optgroup>[31m
+            [36m</select>[31m
+          [36m</label>[31m
+        [36m</div>[31m
+      [36m</header>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"pre-print-layout"[31m
+      [36m>[31m
+        [36m<aside[31m
+          [33mclass[31m=[32m"print-controls"[31m
+        [36m>[31m
+          [36m<header[31m
+            [33mclass[31m=[32m"print-controls-header"[31m
+          [36m>[31m
+            [36m<h2>[31m
+              [0mPre-print test[0m
+            [36m</h2>[31m
+            [36m<p>[31m
+              [0mSparrow layout · temporary settings[0m
+            [36m</p>[31m
+          [36m</header>[31m
+          [36m<label>[31m
+            [0mPaper size[0m
+            [36m<select[31m
+              [33maria-label[31m=[32m"Paper size"[31m
+            [36m>[31m
+              [36m<option>[31m
+                [0mA4[0m
+              [36m</option>[31m
+              [36m<option>[31m
+                [0mA3[0m
+              [36m</option>[31m
+              [36m<option>[31m
+                [0mLetter[0m
+              [36m</option>[31m
+              [36m<option>[31m
+                [0mLegal[0m
+              [36m</option>[31m
+            [36m</select>[31m
+          [36m</label>[31m
+          [36m<label>[31m
+            [0mSeam allowance (mm)[0m
+            [36m<input[31m
+              [33maria-label[31m=[32m"Seam allowance in millimeters"[31m
+              [33mmax[31m=[32m"50"[31m
+              [33mmin[31m=[32m"0"[31m
+              [33mstep[31m=[32m"0.5"[31m
+              [33mtype[31m=[32m"number"[31m
+              [33mvalue[31m=[32m"8"[31m
+            [36m/>[31m
+          [36m</label>[31m
+          [36m<label>[31m
+            [0mPage margin (mm)[0m
+            [36m<input[31m
+              [33maria-label[31m=[32m"Page margin in millimeters"[31m
+              [33mmax[31m=[32m"100"[31m
+              [33mmin[31m=[32m"0"[31m
+              [33mstep[31m=[32m"0.5"[31m
+              [33mtype[31m=[32m"number"[31m
+              [33mvalue[31m=[32m"8"[31m
+            [36m/>[31m
+          [36m</label>[31m
+          [36m<label>[31m
+            [0mTile overlap (mm)[0m
+            [36m<input[31m
+              [33maria-label[31m=[32m"Tile overlap in millimeters"[31m
+              [33mmax[31m=[32m"50"[31m
+              [33mmin[31m=[32m"0"[31m
+              [33mstep[31m=[32m"0.5"[31m
+              [33mtype[31m=[32m"number"[31m
+              [33mvalue[31m=[32m"6"[31m
+            [36m/>[31m
+          [36m</label>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"export-button"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mPrint / Save PDF[0m
+          [36m</button>[31m
+        [36m</aside>[31m
+        [36m<section[31m
+          [33maria-label[31m=[32m"Pre-print preview"[31m
+          [33mclass[31m=[32m"print-preview"[31m
+        [36m>[31m
+          [36m<header>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"print-summary"[31m
+            [36m>[31m
+              [0m1 page[0m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"print-preview-controls"[31m
+            [36m>[31m
+              [36m<button[31m
+                [33maria-label[31m=[32m"Zoom out"[31m
+                [33mtype[31m=[32m"button"[31m
+              [36m>[31m
+                [0m−[0m
+              [36m</button>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"print-zoom-value"[31m
+              [36m>[31m
+                [0m70[0m
+                [0m%[0m
+              [36m</span>[31m
+              [36m<button[31m
+                [33maria-label[31m=[32m"Zoom in"[31m
+                [33mtype[31m=[32m"button"[31m
+              [36m>[31m
+                [0m+[0m
+              [36m</button>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"print-preview-controls"[31m
+            [36m>[31m
+              [36m<button[31m
+                [33maria-label[31m=[32m"Fit 10 pages per row"[31m
+                [33mtype[31m=[32m"button"[31m
+              [36m>[31m
+                [0m10[0m
+                [0m per row[0m
+              [36m</button>[31m
+            [36m</div>[31m
+            [36m<small>[31m
+              [0mA4[0m
+              [0m · [0m
+              [0m21[0m
+              [0m × [0m
+              [0m29.7[0m
+              [0m cm[0m
+            [36m</small>[31m
+          [36m</header>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"print-pages-zoom"[31m
+            [33mstyle[31m=[32m"zoom: 70%;"[31m
+          [36m>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"print-pages pattern-pages"[31m
+            [36m>[31m
+              [36m<div>[31m
+                [0mSheet [0m
+                [0m1[0m
+              [36m</div>[31m
+            [36m</div>[31m
+          [36m</div>[31m
+        [36m</section>[31m
+      [36m</div>[31m
+    [36m</main>[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div>[31m
+      [36m<main[31m
+        [33mclass[31m=[32m"app-shell lab-page pre-print-page"[31m
+      [36m>[31m
+        [36m<header[31m
+          [33mclass[31m=[32m"topbar"[31m
+        [36m>[31m
+          [36m<a[31m
+            [33mhref[31m=[32m"/"[31m
+          [36m>[31m
+            [0mDashboard[0m
+          [36m</a>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"lab-topbar-actions"[31m
+          [36m>[31m
+            [36m<label[31m
+              [33mclass[31m=[32m"lab-project-pick"[31m
+            [36m>[31m
+              [0mDocument[0m
+              [36m<select[31m
+                [33maria-label[31m=[32m"Document"[31m
+              [36m>[31m
+                [36m<optgroup[31m
+                  [33mlabel[31m=[32m"test_file"[31m
+                [36m>[31m
+                  [36m<option[31m
+                    [33mvalue[31m=[32m"fixture:sample.riverify"[31m
+                  [36m>[31m
+                    [0msample.riverify[0m
+                  [36m</option>[31m
+                [36m</optgroup>[31m
+                [36m<optgroup[31m
+                  [33mlabel[31m=[32m"Saved projects"[31m
+                [36m>[31m
+                  [36m<option[31m
+                    [33mvalue[31m=[32m"saved-1"[31m
+                  [36m>[31m
+                    [0mSaved plush[0m
+                  [36m</option>[31m
+                [36m</optgroup>[31m
+              [36m</select>[31m
+            [36m</label>[31m
+          [36m</div>[31m
+        [36m</header>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"pre-print-layout"[31m
+        [36m>[31m
+          [36m<aside[31m
+            [33mclass[31m=[32m"print-controls"[31m
+          [36m>[31m
+            [36m<header[31m
+              [33mclass[31m=[32m"print-controls-header"[31m
+            [36m>[31m
+              [36m<h2>[31m
+                [0mPre-print test[0m
+              [36m</h2>[31m
+              [36m<p>[31m
+                [0mSparrow layout · temporary settings[0m
+              [36m</p>[31m
+            [36m</header>[31m
+            [36m<label>[31m
+              [0mPaper size[0m
+              [36m<select[31m
+                [33maria-label[31m=[32m"Paper size"[31m
+              [36m>[31m
+                [36m<option>[31m
+                  [0mA4[0m
+                [36m</option>[31m
+                [36m<option>[31m
+                  [0mA3[0m
+                [36m</option>[31m
+                [36m<option>[31m
+                  [0mLetter[0m
+                [36m</option>[31m
+                [36m<option>[31m
+                  [0mLegal[0m
+                [36m</option>[31m
+              [36m</select>[31m
+            [36m</label>[31m
+            [36m<label>[31m
+              [0mSeam allowance (mm)[0m
+              [36m<input[31m
+                [33maria-label[31m=[32m"Seam allowance in millimeters"[31m
+                [33mmax[31m=[32m"50"[31m
+                [33mmin[31m=[32m"0"[31m
+                [33mstep[31m=[32m"0.5"[31m
+                [33mtype[31m=[32m"number"[31m
+                [33mvalue[31m=[32m"8"[31m
+              [36m/>[31m
+            [36m</label>[31m
+            [36m<label>[31m
+              [0mPage margin (mm)[0m
+              [36m<input[31m
+                [33maria-label[31m=[32m"Page margin in millimeters"[31m
+                [33mmax[31m=[32m"100"[31m
+                [33mmin[31m=[32m"0"[31m
+                [33mstep[31m=[32m"0.5"[31m
+                [33mtype[31m=[32m"number"[31m
+                [33mvalue[31m=[32m"8"[31m
+              [36m/>[31m
+            [36m</label>[31m
+            [36m<label>[31m
+              [0mTile overlap (mm)[0m
+              [36m<input[31m
+                [33maria-label[31m=[32m"Tile overlap in millimeters"[31m
+                [33mmax[31m=[32m"50"[31m
+                [33mmin[31m=[32m"0"[31m
+                [33mstep[31m=[32m"0.5"[31m
+                [33mtype[31m=[32m"number"[31m
+                [33mvalue[31m=[32m"6"[31m
+              [36m/>[31m
+            [36m</label>[31m
+            [36m<button[31m
+              [33mclass[31m=[32m"export-button"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mPrint / Save PDF[0m
+            [36m</button>[31m
+          [36m</aside>[31m
+          [36m<section[31m
+            [33maria-label[31m=[32m"Pre-print preview"[31m
+            [33mclass[31m=[32m"print-preview"[31m
+          [36m>[31m
+            [36m<header>[31m
+              [36m<div[31m
+                [33mclass[31m=[32m"print-summary"[31m
+              [36m>[31m
+                [0m1 page[0m
+              [36m</div>[31m
+              [36m<div[31m
+                [33mclass[31m=[32m"print-preview-controls"[31m
+              [36m>[31m
+                [36m<button[31m
+                  [33maria-label[31m=[32m"Zoom out"[31m
+                  [33mtype[31m=[32m"button"[31m
+                [36m>[31m
+                  [0m−[0m
+                [36m</button>[31m
+                [36m<span[31m
+                  [33mclass[31m=[32m"print-zoom-value"[31m
+                [36m>[31m
+                  [0m70[0m
+                  [0m%[0m
+                [36m</span>[31m
+                [36m<button[31m
+                  [33maria-label[31m=[32m"Zoom in"[31m
+                  [33mtype[31m=[32m"button"[31m
+                [36m>[31m
+                  [0m+[0m
+                [36m</button>[31m
+              [36m</div>[31m
+              [36m<div[31m
+                [33mclass[31m=[32m"print-preview-controls"[31m
+              [36m>[31m
+                [36m<button[31m
+                  [33maria-label[31m=[32m"Fit 10 pages per row"[31m
+                  [33mtype[31m=[32m"button"[31m
+                [36m>[31m
+                  [0m10[0m
+                  [0m per row[0m
+                [36m</button>[31m
+              [36m</div>[31m
+              [36m<small>[31m
+                [0mA4[0m
+                [0m · [0m
+                [0m21[0m
+                [0m × [0m
+                [0m29.7[0m
+                [0m cm[0m
+              [36m</small>[31m
+            [36m</header>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"print-pages-zoom"[31m
+              [33mstyle[31m=[32m"zoom: 70%;"[31m
+            [36m>[31m
+              [36m<div[31m
+                [33mclass[31m=[32m"print-pages pattern-pages"[31m
+              [36m>[31m
+                [36m<div>[31m
+                  [0mSheet [0m
+                  [0m1[0m
+                [36m</div>[31m
+              [36m</div>[31m
+            [36m</div>[31m
+          [36m</section>[31m
+        [36m</div>[31m
+      [36m</main>[31m
+    [36m</div>[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+   [32m✓[39m pre-print page[2m > [22mwires the fit button to the preview zoom[32m 62[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/print/PrePrintPage.test.tsx[2m > [22mpre-print page[2m > [22mlabels the fit button with the layout block width
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find role="button" and name "Fit 3 pages per row"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"app-shell lab-page pre-print-page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"topbar"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [0mDashboard[0m
+        [36m</a>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"lab-topbar-actions"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"lab-project-pick"[39m
+          [36m>[39m
+            [0mDocument[0m
+            [36m<select[39m
+              [33maria-label[39m=[32m"Document"[39m
+            [36m>[39m
+              [36m<optgroup[39m
+                [33mlabel[39m=[32m"test_file"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"fixture:sample.riverify"[39m
+                [36m>[39m
+                  [0msample.riverify[0m
+                [36m</option>[39m
+              [36m</optgroup>[39m
+              [36m<optgroup[39m
+                [33mlabel[39m=[32m"Saved projects"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"saved-1"[39m
+                [36m>[39m
+                  [0mSaved plush[0m
+                [36m</option>[39m
+              [36m</optgroup>[39m
+            [36m</select>[39m
+          [36m</label>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"pre-print-layout"[39m
+      [36m>[39m
+        [36m<aside[39m
+          [33mclass[39m=[32m"print-controls"[39m
+        [36m>[39m
+          [36m<header[39m
+            [33mclass[39m=[32m"print-controls-header"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [0mPre-print test[0m
+            [36m</h2>[39m
+            [36m<p>[39m
+              [0mSparrow layout · temporary settings[0m
+            [36m</p>[39m
+          [36m</header>[39m
+          [36m<label>[39m
+            [0mPaper size[0m
+            [36m<select[39m
+              [33maria-label[39m=[32m"Paper size"[39m
+            [36m>[39m
+              [36m<option>[39m
+                [0mA4[0m
+              [36m</option>[39m
+              [36m<option>[39m
+                [0mA3[0m
+              [36m</option>[39m
+              [36m<option>[39m
+                [0mLetter[0m
+              [36m</option>[39m
+              [36m<option>[39m
+                [0mLegal[0m
+              [36m</option>[39m
+            [36m</select>[39m
+          [36m</label>[39m
+          [36m<label>[39m
+            [0mSeam allowance (mm)[0m
+            [36m<input[39m
+              [33maria-label[39m=[32m"Seam allowance in millimeters"[39m
+              [33mmax[39m=[32m"50"[39m
+              [33mmin[39m=[32m"0"[39m
+              [33mstep[39m=[32m"0.5"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"8"[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<label>[39m
+            [0mPage margin (mm)[0m
+            [36m<input[39m
+              [33maria-label[39m=[32m"Page margin in millimeters"[39m
+              [33mmax[39m=[32m"100"[39m
+              [33mmin[39m=[32m"0"[39m
+              [33mstep[39m=[32m"0.5"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"8"[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<label>[39m
+            [0mTile overlap (mm)[0m
+            [36m<input[39m
+              [33maria-label[39m=[32m"Tile overlap in millimeters"[39m
+              [33mmax[39m=[32m"50"[39m
+              [33mmin[39m=[32m"0"[39m
+              [33mstep[39m=[32m"0.5"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"6"[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"export-button"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mPrint / Save PDF[0m
+          [36m</button>[39m
+        [36m</aside>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Pre-print preview"[39m
+          [33mclass[39m=[32m"print-preview"[39m
+        [36m>[39m
+          [36m<header>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"print-summary"[39m
+            [36m>[39m
+              [0m1 page[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"print-preview-controls"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Zoom out"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0m−[0m
+              [36m</button>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"print-zoom-value"[39m
+              [36m>[39m
+                [0m70[0m
+                [0m%[0m
+              [36m</span>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Zoom in"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0m+[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"print-preview-controls"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Fit 10 pages per row"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0m10[0m
+                [0m per row[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<small>[39m
+              [0mA4[0m
+              [0m · [0m
+              [0m21[0m
+              [0m × [0m
+              [0m29.7[0m
+              [0m cm[0m
+            [36m</small>[39m
+          [36m</header>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"print-pages-zoom"[39m
+            [33mstyle[39m=[32m"zoom: 70%;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"print-pages pattern-pages"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [0mSheet [0m
+                [0m1[0m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</section>[39m
+      [36m</div>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"app-shell lab-page pre-print-page"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"topbar"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0mDashboard[0m
+          [36m</a>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"lab-topbar-actions"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"lab-project-pick"[39m
+            [36m>[39m
+              [0mDocument[0m
+              [36m<select[39m
+                [33maria-label[39m=[32m"Document"[39m
+              [36m>[39m
+                [36m<optgroup[39m
+                  [33mlabel[39m=[32m"test_file"[39m
+                [36m>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"fixture:sample.riverify"[39m
+                  [36m>[39m
+                    [0msample.riverify[0m
+                  [36m</option>[39m
+                [36m</optgroup>[39m
+                [36m<optgroup[39m
+                  [33mlabel[39m=[32m"Saved projects"[39m
+                [36m>[39m
+                  [36m<option[39m
+                    [33mvalue[39m=[32m"saved-1"[39m
+                  [36m>[39m
+                    [0mSaved plush[0m
+                  [36m</option>[39m
+                [36m</optgroup>[39m
+              [36m</select>[39m
+            [36m</label>[39m
+          [36m</div>[39m
+        [36m</header>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"pre-print-layout"[39m
+        [36m>[39m
+          [36m<aside[39m
+            [33mclass[39m=[32m"print-controls"[39m
+          [36m>[39m
+            [36m<header[39m
+              [33mclass[39m=[32m"print-controls-header"[39m
+            [36m>[39m
+              [36m<h2>[39m
+                [0mPre-print test[0m
+              [36m</h2>[39m
+              [36m<p>[39m
+                [0mSparrow layout · temporary settings[0m
+              [36m</p>[39m
+            [36m</header>[39m
+            [36m<label>[39m
+              [0mPaper size[0m
+              [36m<select[39m
+                [33maria-label[39m=[32m"Paper size"[39m
+              [36m>[39m
+                [36m<option>[39m
+                  [0mA4[0m
+                [36m</option>[39m
+                [36m<option>[39m
+                  [0mA3[0m
+                [36m</option>[39m
+                [36m<option>[39m
+                  [0mLetter[0m
+                [36m</option>[39m
+                [36m<option>[39m
+                  [0mLegal[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</label>[39m
+            [36m<label>[39m
+              [0mSeam allowance (mm)[0m
+              [36m<input[39m
+                [33maria-label[39m=[32m"Seam allowance in millimeters"[39m
+                [33mmax[39m=[32m"50"[39m
+                [33mmin[39m=[32m"0"[39m
+                [33mstep[39m=[32m"0.5"[39m
+                [33mtype[39m=[32m"number"[39m
+                [33mvalue[39m=[32m"8"[39m
+              [36m/>[39m
+            [36m</label>[39m
+            [36m<label>[39m
+              [0mPage margin (mm)[0m
+              [36m<input[39m
+                [33maria-label[39m=[32m"Page margin in millimeters"[39m
+                [33mmax[39m=[32m"100"[39m
+                [33mmin[39m=[32m"0"[39m
+                [33mstep[39m=[32m"0.5"[39m
+                [33mtype[39m=[32m"number"[39m
+                [33mvalue[39m=[32m"8"[39m
+              [36m/>[39m
+            [36m</label>[39m
+            [36m<label>[39m
+              [0mTile overlap (mm)[0m
+              [36m<input[39m
+                [33maria-label[39m=[32m"Tile overlap in millimeters"[39m
+                [33mmax[39m=[32m"50"[39m
+                [33mmin[39m=[32m"0"[39m
+                [33mstep[39m=[32m"0.5"[39m
+                [33mtype[39m=[32m"number"[39m
+                [33mvalue[39m=[32m"6"[39m
+              [36m/>[39m
+            [36m</label>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"export-button"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPrint / Save PDF[0m
+            [36m</button>[39m
+          [36m</aside>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Pre-print preview"[39m
+            [33mclass[39m=[32m"print-preview"[39m
+          [36m>[39m
+            [36m<header>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"print-summary"[39m
+              [36m>[39m
+                [0m1 page[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"print-preview-controls"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Zoom out"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0m−[0m
+                [36m</button>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"print-zoom-value"[39m
+                [36m>[39m
+                  [0m70[0m
+                  [0m%[0m
+                [36m</span>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Zoom in"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0m+[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"print-preview-controls"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Fit 10 pages per row"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0m10[0m
+                  [0m per row[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<small>[39m
+                [0mA4[0m
+                [0m · [0m
+                [0m21[0m
+                [0m × [0m
+                [0m29.7[0m
+                [0m cm[0m
+              [36m</small>[39m
+            [36m</header>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"print-pages-zoom"[39m
+              [33mstyle[39m=[32m"zoom: 70%;"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"print-pages pattern-pages"[39m
+              [36m>[39m
+                [36m<div>[39m
+                  [0mSheet [0m
+                  [0m1[0m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+[90m [2m❯[22m Proxy.waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[36m [2m❯[22m src/features/print/PrePrintPage.test.tsx:[2m97:26[22m[39m
+    [90m 95| [39m    })
+    [90m 96| [39m    [34mrenderPage[39m()
+    [90m 97| [39m    const button = await waitFor(() => screen.getByRole('button', { na…
+    [90m   | [39m                         [31m^[39m
+    [90m 98| [39m    [34mexpect[39m(button[33m.[39mtextContent)[33m.[39m[34mtoBe[39m([32m'3 per row'[39m)
+    [90m 99| [39m    // Back to the default before any layout has landed: the button is…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 14:02:54
+[2m   Duration [22m 8.07s[2m (transform 393ms, setup 360ms, collect 833ms, tests 1.64s, environment 2.69s, prepare 341ms)[22m
+

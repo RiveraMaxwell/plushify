@@ -1,0 +1,31 @@
+
+agumon A3 (16 pieces)
+  1c 28pg 43% 14cut 251 ms
+  2c 28pg 43% 14cut 181 ms
+  3c 23pg 52% 14cut 217 ms
+  4c 24pg 50% 15cut 94 ms
+  5c 23pg 52% 14cut 62 ms
+  6c 23pg 52% 14cut 42 ms
+  8c 24pg 50% 14cut 30 ms
+  10c 27pg 44% 13cut 30 ms
+
+umbreon A3 (14 pieces)
+  1c 15pg 54% 13cut 65 ms
+  2c 15pg 54% 13cut 64 ms
+  3c 15pg 54% 13cut 63 ms
+  4c 16pg 51% 13cut 36 ms
+  5c 18pg 45% 12cut 28 ms
+  6c 16pg 51% 12cut 26 ms
+  8c 17pg 48% 12cut 30 ms
+  10c 18pg 45% 12cut 36 ms
+
+miltank A3 (35 pieces)
+  1c 45pg 59% 28cut 1.8 s
+  2c 45pg 59% 28cut 2.0 s
+  3c 45pg 59% 28cut 2.0 s
+  4c 44pg 61% 28cut 1.1 s
+  5c 45pg 59% 33cut 750 ms
+  6c 42pg 63% 29cut 356 ms
+  8c 48pg 56% 30cut 240 ms
+  10c 48pg 56% 29cut 214 ms
+COLS_DONE 

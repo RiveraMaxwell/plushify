@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Credits editor</title>
+<style>
+:root { --ink:#e9e6dd; --paper:#0c1110; --cream:#141a18; --panel:#19211f; --line:#2c3935; --muted:#8b9a95; --coral:#ef7d60; }
+* { box-sizing:border-box; }
+body { margin:0; padding:32px clamp(18px,4vw,44px) 60px; color:var(--ink); background:var(--paper); font:400 13px/1.55 'Segoe UI',system-ui,sans-serif; }
+h1 { margin:0; font:500 32px/1 Georgia,serif; letter-spacing:-.02em; }
+button,.file { padding:9px 13px; color:var(--ink); background:transparent; border:1px solid var(--line); border-radius:6px; cursor:pointer; font:700 10px/1 ui-monospace,Consolas,monospace; text-transform:uppercase; letter-spacing:.06em; }
+button:hover,.file:hover { border-color:var(--coral); }
+button:disabled { opacity:.4; cursor:default; }
+button.primary { color:#111614; background:var(--coral); border-color:var(--coral); }
+header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+header h1 { flex:1 1 260px; }
+.where,#status { margin:14px 0 0; color:var(--muted); font-size:12px; }
+#error { margin:8px 0 0; color:#f39a8a; font-size:12px; white-space:pre-wrap; }
+main { display:grid; grid-template-columns:minmax(0,540px) minmax(0,1fr); gap:32px; align-items:start; margin-top:20px; }
+#form { display:flex; flex-direction:column; gap:14px; }
+.card { display:flex; flex-direction:column; gap:12px; padding:16px; background:var(--cream); border:1px solid var(--line); border-radius:9px; }
+label { display:block; flex:1; min-width:0; color:#93a59f; font:600 10px/1.4 ui-monospace,Consolas,monospace; text-transform:uppercase; letter-spacing:.06em; }
+input,textarea { width:100%; margin-top:6px; padding:8px 10px; color:var(--ink); background:#0d1311; border:1px solid #354641; border-radius:4px; font:400 13px/1.4 inherit; }
+input:focus,textarea:focus { border-color:var(--coral); outline:0; }
+textarea { min-height:76px; resize:vertical; }
+.row,.actions { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; }
+.links { display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+.links .row { width:100%; }
+img.thumb { flex:none; width:64px; height:64px; object-fit:contain; border:1px solid var(--line); border-radius:5px; background:#0d1311; }
+#preview { padding:22px; background:var(--panel); border:1px solid var(--line); border-radius:9px; }
+#preview h2 { margin:10px 0 18px; font:500 32px/1 Georgia,serif; letter-spacing:-.02em; }
+#preview .section { position:relative; display:flex; gap:24px; align-items:flex-start; margin:24px 0; padding:22px; background:var(--cream); border:1px solid var(--line); border-radius:9px; }
+/* Mirrors `.credits-license` on the site: a chip on the top-left corner, nothing when empty. */
+#preview .license { position:absolute; top:10px; left:10px; padding:4px 8px; color:#111614; background:var(--coral); border-radius:4px; font:700 9px/1 ui-monospace,Consolas,monospace; text-transform:uppercase; letter-spacing:.06em; text-decoration:none; }
+#preview a.license:hover { background:#ff9a7e; }
+#preview .section h3 { margin:0 0 14px; font:500 26px/1 Georgia,serif; letter-spacing:-.02em; }
+#preview .section p { margin:10px 0; color:var(--muted); font-size:14px; line-height:1.65; }
+#preview .section a:not(.license) { color:var(--coral); }
+#preview .thumb { width:150px; height:150px; }
+@media(max-width:1000px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Credits editor</h1>
+  <button id="add">Add section</button>
+  <button id="reload">Reload</button>
+  <button id="download">Download JSON</button>
+  <button id="save" class="primary">Save credits.json</button>
+</header>
+<p class="where" id="where">Reading credits.json…</p>
+<p id="status" role="status"></p>
+<p id="error" role="alert"></p>
+<main>
+  <section id="form" aria-label="Credits fields"></section>
+  <section id="preview" aria-label="Preview"></section>
+</main>
+<datalist id="images"></datalist>
+<script>
+const $ = (id) => document.getElementById(id)
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]))
+const wrap = (error) => String(error && error.message ? error.message : error)
+let state = { title: '', sections: [] }
+
+const setStatus = (text) => { $('status').textContent = text; $('error').textContent = '' }
+const setError = (text) => { $('error').textContent = text }
+const request = async (url, options) => {
+  const response = await fetch(url, options)
+  if (!response.ok) throw new Error(await response.text())
+  return response
+}
+
+async function load() {
+  try {
+    const json = await (await request('/api/credits')).json()
+    state = { title: json.title ?? '', sections: Array.isArray(json.sections) ? json.sections : [] }
+    renderForm(); renderPreview()
+    setStatus(`Loaded ${state.sections.length} sections.`)
+  } catch (error) { setError(wrap(error)) }
+}
+
+async function loadWhere() {
+  try {
+    const { folder } = await (await request('/api/folder')).json()
+    $('where').textContent = `Edits ${folder} directly — credits.json and any image you drop here.`
+  } catch (error) { setError(wrap(error)) }
+}
+
+async function loadImages() {
+  try {
+    const names = await (await request('/api/images')).json()
+    $('images').innerHTML = names.map((name) => `<option value="/credits/${escapeHtml(name)}"></option>`).join('')
+  } catch (error) { setError(wrap(error)) }
+}
+
+/** Mirrors parseCredits on the site: only http(s) reaches an href, so a stray `javascript:` never runs
+ *  in this page either. Also decides the chip: label without a usable URL stays a plain chip. */
+const safeHref = (value) => /^https?:\/\/\S+$/i.test(String(value ?? '').trim()) ? String(value).trim() : ''
+const licenseChip = (section) => {
+  if (!section.license) return ''
+  const href = safeHref(section.licenseUrl)
+  return href
+    ? `<a class="license" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(section.license)}</a>`
+    : `<span class="license">${escapeHtml(section.license)}</span>`
+}
+const linkedLabel = (link) => {
+  const href = safeHref(link.href)
+  return href
+    ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`
+    : escapeHtml(link.label)
+}
+
+function field(label, value, dataset, extra = '') {
+  const attributes = Object.entries(dataset).map(([key, entry]) => ` data-${key}="${escapeHtml(entry)}"`).join('')
+  return `<label>${label}<input${attributes}${extra} value="${escapeHtml(value)}" /></label>`
+}
+
+function renderForm() {
+  const head = field('Title', state.title, { field: 'title' })
+  $('form').innerHTML = head + state.sections.map((section, index) => {
+    const links = section.links ?? []
+    return `<section class="card">
+      <div class="row">
+        ${section.image ? `<img class="thumb" src="${escapeHtml(section.image)}" alt="" />` : ''}
+        ${field('Image', section.image ?? '', { field: 'section.image', index }, ' list="images" placeholder="/credits/name.png"')}
+        <label class="file">Replace image<input type="file" accept="image/*" hidden data-upload="${index}" /></label>
+      </div>
+      ${field('License label (empty hides the chip)', section.license ?? '', { field: 'section.license', index }, ' placeholder="CC-BY 3.0"')}
+      ${field('License link (needs a label)', section.licenseUrl ?? '', { field: 'section.licenseUrl', index }, ' placeholder="https://creativecommons.org/licenses/by/4.0/"')}
+      ${field('Heading', section.heading ?? '', { field: 'section.heading', index })}
+      <label>Text (HTML allowed)<textarea data-field="section.text" data-index="${index}">${escapeHtml(section.text ?? '')}</textarea></label>
+      <div class="links">
+        ${links.map((link, at) => `<div class="row">
+          ${field('Link label', link.label ?? '', { field: 'link.label', index, link: at })}
+          ${field('Link URL', link.href ?? '', { field: 'link.href', index, link: at })}
+          <button data-action="remove-link" data-index="${index}" data-link="${at}">Remove</button>
+        </div>`).join('')}
+        <button data-action="add-link" data-index="${index}">Add link</button>
+      </div>
+      <div class="actions">
+        <button data-action="up" data-index="${index}"${index === 0 ? ' disabled' : ''}>Move up</button>
+        <button data-action="down" data-index="${index}"${index === state.sections.length - 1 ? ' disabled' : ''}>Move down</button>
+        <button data-action="remove" data-index="${index}">Delete section</button>
+      </div>
+    </section>`
+  }).join('')
+}
+
+function renderPreview() {
+  $('preview').innerHTML = `<h2>${escapeHtml(state.title)}</h2>`
+    + state.sections.map((section) => `<div class="section">
+      ${licenseChip(section)}
+      ${section.image ? `<img class="thumb" src="${escapeHtml(section.image)}" alt="" />` : ''}
+      <div>
+        <h3>${escapeHtml(section.heading)}</h3>
+        <p>${section.text ?? ''}</p>
+        ${(section.links ?? []).map((link) => `<p>${linkedLabel(link)}</p>`).join('')}
+      </div>
+    </div>`).join('')
+}
+
+/** An empty licence means "no chip", so it is never written back as an empty string; an empty URL is
+ *  dropped too (and a URL without a label, since the chip it would link from does not exist). Field
+ *  order matches the file's: image, license, licenseUrl, then the rest. */
+const payload = () => ({
+  title: state.title,
+  sections: state.sections.map(({ image, license, licenseUrl, links, ...section }) => ({
+    ...(image ? { image } : {}),
+    ...(license ? { license, ...(licenseUrl ? { licenseUrl } : {}) } : {}),
+    ...section,
+    ...(links && links.length ? { links } : {}),
+  })),
+})
+
+$('form').addEventListener('input', (event) => {
+  const { field: path, index, link } = event.target.dataset
+  if (!path) return
+  const [kind, key] = path.split('.')
+  if (kind === 'title') state.title = event.target.value
+  else if (kind === 'section') state.sections[index][key] = event.target.value
+  else state.sections[index].links[link][key] = event.target.value
+  renderPreview()
+})
+
+$('form').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]')
+  if (!button) return
+  const { action, link } = button.dataset
+  const index = Number(button.dataset.index)
+  const links = state.sections[index].links ?? []
+  if (action === 'add-link') state.sections[index].links = [...links, { label: '', href: '' }]
+  else if (action === 'remove-link') links.splice(Number(link), 1)
+  else if (action === 'remove') state.sections.splice(index, 1)
+  else {
+    const [moved] = state.sections.splice(index, 1)
+    state.sections.splice(index + (action === 'up' ? -1 : 1), 0, moved)
+  }
+  renderForm(); renderPreview()
+})
+
+$('form').addEventListener('change', async (event) => {
+  const input = event.target.closest('input[data-upload]')
+  if (!input || !input.files.length) return
+  const file = input.files[0]
+  try {
+    const { url } = await (await request(`/api/image?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file })).json()
+    state.sections[Number(input.dataset.upload)].image = url
+    renderForm(); renderPreview(); void loadImages()
+    setStatus(`Uploaded ${file.name} next to credits.json. Save to keep the new path.`)
+  } catch (error) { setError(wrap(error)) }
+})
+
+$('add').addEventListener('click', () => {
+  state.sections.push({ image: '', heading: 'New credit', text: '' })
+  renderForm(); renderPreview()
+})
+
+$('save').addEventListener('click', async () => {
+  try {
+    const { written } = await (await request('/api/credits', { method: 'PUT', body: `${JSON.stringify(payload(), null, 2)}\n` })).json()
+    setStatus(`Saved ${state.sections.length} sections to ${written}`)
+  } catch (error) { setError(wrap(error)) }
+})
+
+$('reload').addEventListener('click', () => { void load(); void loadImages() })
+
+$('download').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([`${JSON.stringify(payload(), null, 2)}\n`], { type: 'application/json' }))
+  const anchor = document.createElement('a')
+  anchor.href = url; anchor.download = 'credits.json'; anchor.click()
+  URL.revokeObjectURL(url)
+})
+
+void load()
+void loadWhere()
+void loadImages()
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print/PrintStudio.test.tsx src/features/print/PrePrintPage.test.tsx src/features/print/prePrintLayout.test.ts src/features/print/printLayout.test.ts --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [32m✓[39m src/features/print/prePrintLayout.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 151[2mms[22m[39m
+ [32m✓[39m src/features/print/printLayout.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 146[2mms[22m[39m
+[90mstderr[2m | src/features/print/PrintStudio.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/print/PrintStudio.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+[90mstderr[2m | src/features/print/PrePrintPage.test.tsx
+[22m[39mTHREE.WARNING: Multiple instances of Three.js being imported.
+
+ [32m✓[39m src/features/print/PrePrintPage.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 974[2mms[22m[39m
+   [33m[2m✓[22m[39m pre-print page[2m > [22mlists fixtures and saved projects and loads one selected source [33m 560[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m33 passed[39m[22m[90m (33)[39m
+[2m   Start at [22m 05:00:01
+[2m   Duration [22m 12.12s[2m (transform 1.74s, setup 2.32s, collect 6.06s, tests 1.28s, environment 18.69s, prepare 3.10s)[22m
+

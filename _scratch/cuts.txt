@@ -1,0 +1,34 @@
+15:48:08 agumon: 16 pieces (14 over one page), widest 45.5cm vs page 19.4cm, area 13579cm2, floor 25 pg
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+15:48:48   original 60pg (58 tiled) 0.2s · contour 60pg (58 tiled) 0.0s
+15:48:48   svgnest-stack-10 50pg cut 15 37.3s · svgnest-stack-10-auto 50pg cut 15 2.2s  [sheet 194x124cm]  41.3s total
+15:48:49 dragonite: 31 pieces (21 over one page), widest 72.4cm vs page 19.4cm, area 56412cm2, floor 104 pg
+15:50:11   original 240pg (234 tiled) 0.5s · contour 240pg (234 tiled) 0.0s
+15:50:11   svgnest-stack-10 162pg cut 27 70.4s · svgnest-stack-10-auto 162pg cut 27 9.8s  [sheet 194x460cm]  82.7s total
+15:50:11 grovyle: 24 pieces (16 over one page), widest 40.5cm vs page 19.4cm, area 11227cm2, floor 21 pg
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+15:50:52   original 65pg (58 tiled) 0.2s · contour 64pg (58 tiled) 0.0s
+15:50:52   svgnest-stack-10 34pg cut 22 36.0s · svgnest-stack-10-auto 34pg cut 22 4.8s  [sheet 194x135cm]  41.7s total
+15:50:53 latias: 27 pieces (23 over one page), widest 112.0cm vs page 19.4cm, area 43972cm2, floor 81 pg
+15:52:48   original 210pg (209 tiled) 0.5s · contour 211pg (209 tiled) 0.0s
+15:52:48   svgnest-stack-10 135pg cut 25 106.6s · svgnest-stack-10-auto 135pg cut 25 5.4s  [sheet 194x361cm]  115.3s total
+15:52:49 miltank: 35 pieces (24 over one page), widest 77.0cm vs page 19.4cm, area 30265cm2, floor 56 pg
+15:55:27   original 141pg (131 tiled) 0.8s · contour 140pg (131 tiled) 0.0s
+15:55:27   svgnest-stack-10 80pg cut 32 150.7s · svgnest-stack-10-auto 80pg cut 32 5.5s  [sheet 194x213cm]  159.5s total
+15:55:28 primarina: 14 pieces (13 over one page), widest 74.3cm vs page 19.4cm, area 25701cm2, floor 48 pg
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+15:56:12   original 109pg (108 tiled) 0.3s · contour 109pg (108 tiled) 0.0s
+15:56:12   svgnest-stack-10 78pg cut 13 42.3s · svgnest-stack-10-auto 78pg cut 13 1.6s  [sheet 194x219cm]  45.2s total
+15:56:13 umbreon: 14 pieces (11 over one page), widest 59.9cm vs page 19.4cm, area 9201cm2, floor 17 pg
+NFP Warning:  { A: -1, B: 1, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 2, inside: true, Arotation: 0, Brotation: 0 }
+NFP Warning:  { A: -1, B: 0, inside: true, Arotation: 0, Brotation: 0 }
+15:57:03   original 52pg (50 tiled) 0.3s · contour 51pg (50 tiled) 0.0s
+15:57:03   svgnest-stack-10 32pg cut 14 47.8s · svgnest-stack-10-auto 32pg cut 14 0.7s  [sheet 194x98cm]  50.4s total
+15:57:03 ok - 7 documents, print scope
+EXIT=0
+EXIT=0 

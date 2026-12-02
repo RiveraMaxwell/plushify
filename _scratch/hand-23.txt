@@ -1,0 +1,70 @@
+
+## 2. Key file map
+
+| What | Path |
+|---|---|
+| Master adoption plan (checklist, gaps, phases, archive) | `app/docs/sparrow-adoption-plan.md` |
+| WASM/Rust package | `app/packages/sparrow-wasm/` (`Cargo.toml`, `src/lib.rs`, `pkg/`, `scripts/build-wasm.mjs`) |
+| App-side sparrow integration | `app/src/features/print/sparrow/` + `app/src/features/print/sparrowClient.ts` |
+| Size path entry (sparrow primary, 3-tier fallback) | `nestYardSheet` / `createPrePrintLayout` area of `app/src/features/print/printLayout.ts` |
+| Size UI (stale notice, recalc button, countdown) | `app/src/features/size/SizeEditor.tsx` |
+| Pre-print page | `app/src/features/print/PrePrintPage.tsx` (+ `.test.tsx`, `prePrintLayout.test.ts`) |
+| Lab (still routed at `/lab2`, archived later in Phase F) | `app/src/features/lab/` |
+| Upstream clones | `jagua-rs+sparrow-studio/` at repo root. NOTE: bridge pins `jagua-rs =0.8.3` from crates.io; the local clone is 1.1.0 — NOT the same code. |
+
+## 3. Decisions already made (do not relitigate)
+- Gluing split pieces on print pages is ACCEPTED (user has a wiki; users know big patterns need gluing). The strip-then-slice trade is fine.
+- Print via Sparrow = deferred behind a measurement/audit gate (Phase C), not cancelled.
+- SVGnest "simplify cut loops" is NOT a lever for sparrow (already simplifies at import; time-bounded not work-bounded).
+- Presets are a closed enum `standard | fast` baked into wasm; `fast` = 4 live knobs, ~11% faster, noisier seeds.
+- Old nesting + lab code will be ARCHIVED (not deleted) to `archive/nesting-2026-11-07/` outside `/app` — Phase F, not done yet.
+- Never place source files manually inside `node_modules` (npm can wipe them); package source lives in `app/packages/`.
+
+## 4. Still open (mirror of adoption-plan checklist)
+- [x] Run 7 real fixtures through the CURRENT app adapter (yard counts, clearance, bounds, audit, warm-cache timing). Historical engine numbers: yards 3/9/2/5/4/2/2 (agumon/dragonite/grovyle/latias/miltank/primarina/umbreon). **Done for the print path** — `_scratch/pp-verify-all.mts` audits all seven through `createPrePrintLayout` and reports every fixture `ok`:
+
+  | fixture | pieces | pages | block ov/gap/out/miss | page ov/miss |
+  |---|---|---|---|---|
+  | agumon | 16 | 40 | 0/0/0/0 | 0/0 |
+  | dragonite | 31 | 149 | 0/0/0/0 | 0/0 |
+  | grovyle | 24 | 40 | 0/0/0/0 | 0/0 |
+  | latias | 27 | 120 | 0/0/0/0 | 0/0 |
+  | miltank | 35 | 80 | 0/0/0/0 | 0/0 |
+  | primarina | 14 | 70 | 0/0/0/0 | 0/0 |
+  | umbreon | 14 | 30 | 0/0/0/0 | 0/0 |
+
+  The *yard* half of this item (yard counts / warm-cache timing through `nestYardSheet`) is still open.
+
+- [ ] Reproduce the sudden-resize/pattern-change WASM panic ("Offset resulted in an empty polygon", jagua-rs 0.8.3 `strip.rs:54` via `Container::from(Strip)`) from captured input; add regression test; preflight should reject such geometry before WASM.
+- [ ] Phase E gate: full `npm test` + visual A/B (focused tests + build ≠ gate). Env quirk: full runs often exceed the 30 s tool cap — redirect to a file and poll.
+- [ ] Phase C print gate: run the lab's sparrow print arm through `auditPageLayout` + `layoutIssues` on 7 fixtures; record pages/cut count/defects; then choose C1 (per-page BPP bridge) vs C2 (strip+slice, what `/pre-print` does).
+- [ ] Phase F archive (`archive/nesting-2026-11-07/`, README + MANIFEST, §5.7 config unwiring).
+- [ ] `/pre-print` visual re-check on miltank in the browser after fix #3 (test-verified, not user-verified yet). Audit-verified as of fix #4 — block and page audits clean on all 7 fixtures — but nobody has looked at the rendered pages in a browser yet.
+- [ ] Phase D budget/`fast` preset decision (re-measure on the §16 seed sweep).
+
+## 5. All Sparrow/nesting MD docs (index)
+- `app/docs/sparrow-adoption-plan.md` — master plan; current checklist, 9 gaps, 3-tier nester, archive plan §5, phases §8.
+- `app/docs/sparrow-jagua-integration-plan.md` — how sparrow got into `/lab2`; bridge contract; presets (`standard`/`fast` knob table).
+- `app/docs/sparrow-speed-plan.md` — S7 worker pool + S8 cache (both landed); §5 "what is not a lever" (threads need COOP/COEP, warm start, simplify).
+- `app/docs/sparrow-vs-svgnest-report.md` — A/B numbers quoted by the plan.
+- `app/docs/svgnest-speed-report.md` — SVGnest simplify 13× measurement (context for why simplify isn't a sparrow lever).
+- `app/docs/svgnest-stack-print-report.md` — block-arm print A/B (325→229 pages, −29.5%).
+- `app/docs/print-no-cut-analysis.md` — seam-cut cost of strip+slice on print (6–8.5% of cut length).
+- `app/docs/nesting-v3-plan.md` — shelf-pack → contourNest history; print page count dominated by tiling.
+- `app/docs/superpowers/specs/2026-11-10-sparrow-pre-print-design.md` — approved `/pre-print` spec.
+
+## 6. Commands
+- Rebuild wasm: `cd app && npm run wasm:sparrow` (needs the Rust toolchain pinned by `rust-toolchain.toml`).
+- Focused tests (fast, fits tool cap): `cd app && npx vitest run src/features/print/prePrintLayout.test.ts src/features/print/sparrow src/features/print/seamMarks.test.ts` — 21 tests, all passing (jsdom is installed; `seamMarks.test.ts` runs, so the old "known non-runner" note is gone).
+- Full checks timeout risk: run `npx tsc -b` / `npm run build` / `npm test` redirected to a file, then read the file.
+- **`/pre-print` end-to-end audit** (the real verdict, no WASM needed after the first run):
+  1. Produce a cached run: `node app/node_modules/vite-node/vite-node.mjs _scratch/pp-direct.mts <fixture>` — the miltank solve is ~35 s, which always trips the tool's 30 s cap, so launch it detached (`_scratch/pp-run-detached.ps1 <fixture>` uses PowerShell `Start-Process`, the only launcher that survives here; `spawn(detached)` and `start /B` both get killed with the parent) and poll for `_scratch/pp-<fixture>.progress.json` to reach `layout-done`.
+  2. `node app/node_modules/vite-node/vite-node.mjs _scratch/pp-compare.mts <fixture>` — block-level correctness gate. Expect `overlaps 0  gapViolations 0  outside 0`.
+  3. `node app/node_modules/vite-node/vite-node.mjs _scratch/pp-page-audit.mts <fixture>` — page-level verdict on the produced pages. Expect `pages with any overlap: 0/N`.
+  - Do NOT use `_scratch/pp-exact.mjs` as the verdict: it treats every cut loop (holes included) as solid and therefore over-reports.
+  - The "pieces spanning more than one page" / negative-coordinate lines in `pp-direct`'s log are normal tiling — a 140 cm piece legitimately lands at x = −16 on the next column and `PatternPage` clips it to the margin box.
+
+## 7. Suggested next step for a new chat
+Start with §4 items in order: fixture validation through the current adapter, then the panic reproduction/regression test, then Phase E. If the user reports new `/pre-print` visual issues on miltank, trace from the piece's fixture ID through `toSparrowInstance` → `fromSparrowSolution` → page slicing in `printLayout.ts`.
+
+

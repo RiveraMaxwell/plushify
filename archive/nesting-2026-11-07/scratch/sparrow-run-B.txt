@@ -1,0 +1,10 @@
+20:31:38 sparrow wasm ready — thread_count 1, shard "B", fixtures dragonite, grovyle
+20:31:41 dragonite: 33 yard pieces, 31 templates, paper A4
+20:33:00 dragonite yard svgnest-pool cold → 10 yd in 71.5 s
+20:33:21 dragonite yard svgnest-pool warm → 10 yd in 14.8 s
+20:33:56 dragonite yard sparrow seed 1 @ 30 s → 9 in 34.3 s
+20:34:30 dragonite yard sparrow seed 2 @ 30 s → 9 in 33.7 s
+20:35:04 dragonite yard sparrow seed 3 @ 30 s → 9 in 33.9 s
+20:37:09 dragonite yard sparrow seed 1 @ 120 s → 9 in 125.0 s
+20:37:47 dragonite yard sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+20:39:47 dragonite pages svgnest-stack-10 cold → 162 pages (cut 27) in 116.0 s

@@ -1,0 +1,74 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts agumon,dragonite,grovyle,latias,miltank,primarina,umbreon THREADSDET --threads 3 --sweep --determinism
+15:31:02 sparrow wasm ready — thread_count 3 (threads variant), shard "THREADSDET", fixtures agumon, dragonite, grovyle, latias, miltank, primarina, umbreon
+15:31:03 agumon: 24 yard pieces, 16 templates, paper A4
+15:31:35 agumon yard sparrow seed 1 @ 30 s → 3 in 31.7 s
+15:32:07 agumon yard sparrow seed 2 @ 30 s → 3 in 32.5 s
+15:32:39 agumon yard sparrow seed 3 @ 30 s → 3 in 31.5 s
+15:33:12 agumon yard sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/24 items moved
+15:33:44 agumon pages sparrow seed 1 @ 30 s → 40 (cut 15) in 31.6 s
+15:34:17 agumon pages sparrow seed 2 @ 30 s → 40 (cut 15) in 32.5 s
+15:34:48 agumon pages sparrow seed 3 @ 30 s → 40 (cut 16) in 31.1 s
+15:35:20 agumon pages sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 16/16 items moved
+15:35:20 [1/7] agumon done in 258.3 s
+15:35:22 dragonite: 33 yard pieces, 31 templates, paper A4
+15:35:56 dragonite yard sparrow seed 1 @ 30 s → 9 in 33.9 s
+15:36:30 dragonite yard sparrow seed 2 @ 30 s → 9 in 33.3 s
+15:37:02 dragonite yard sparrow seed 3 @ 30 s → 9 in 32.4 s
+15:37:37 dragonite yard sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/33 items moved
+15:38:09 dragonite pages sparrow seed 1 @ 30 s → 140 (cut 27) in 31.6 s
+15:38:40 dragonite pages sparrow seed 2 @ 30 s → 148 (cut 25) in 30.8 s
+15:39:11 dragonite pages sparrow seed 3 @ 30 s → 149 (cut 28) in 31.2 s
+15:39:44 dragonite pages sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/31 items moved
+15:39:44 [2/7] dragonite done in 264.4 s
+15:39:45 grovyle: 28 yard pieces, 24 templates, paper A4
+15:40:16 grovyle yard sparrow seed 1 @ 30 s → 2 in 31.3 s
+15:40:49 grovyle yard sparrow seed 2 @ 30 s → 2 in 32.2 s
+15:41:20 grovyle yard sparrow seed 3 @ 30 s → 2 in 31.4 s
+15:41:52 grovyle yard sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 28/28 items moved
+15:41:52 grovyle pages sparrow seed 1 @ 30 s → 40 (cut 21) in 0.4 s
+15:41:53 grovyle pages sparrow seed 2 @ 30 s → 39 (cut 23) in 0.5 s
+15:41:54 grovyle pages sparrow seed 3 @ 30 s → 39 (cut 22) in 0.4 s
+15:41:54 grovyle pages sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/24 items moved
+15:41:54 [3/7] grovyle done in 129.8 s
+15:41:55 latias: 27 yard pieces, 27 templates, paper A4
+15:42:26 latias yard sparrow seed 1 @ 30 s → 5 in 30.9 s
+15:42:58 latias yard sparrow seed 2 @ 30 s → 5 in 32.1 s
+15:43:30 latias yard sparrow seed 3 @ 30 s → 5 in 31.4 s
+15:44:01 latias yard sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/27 items moved
+15:44:34 latias pages sparrow seed 1 @ 30 s → 120 (cut 25) in 32.4 s
+15:45:05 latias pages sparrow seed 2 @ 30 s → 120 (cut 25) in 30.8 s
+15:45:36 latias pages sparrow seed 3 @ 30 s → 119 (cut 25) in 31.2 s
+15:46:08 latias pages sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/27 items moved
+15:46:08 [4/7] latias done in 253.7 s
+15:46:09 miltank: 31 yard pieces, 35 templates, paper A4
+15:46:41 miltank yard sparrow seed 1 @ 30 s → 4 in 31.9 s
+15:47:13 miltank yard sparrow seed 2 @ 30 s → 4 in 31.8 s
+15:47:44 miltank yard sparrow seed 3 @ 30 s → 4 in 30.8 s
+15:48:18 miltank yard sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/31 items moved
+15:48:50 miltank pages sparrow seed 1 @ 30 s → 80 (cut 33) in 31.8 s
+15:49:22 miltank pages sparrow seed 2 @ 30 s → 80 (cut 34) in 31.7 s
+15:49:54 miltank pages sparrow seed 3 @ 30 s → 80 (cut 33) in 32.1 s
+15:50:28 miltank pages sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/35 items moved
+15:50:28 [5/7] miltank done in 260.0 s
+15:50:29 primarina: 11 yard pieces, 14 templates, paper A4
+15:51:00 primarina yard sparrow seed 1 @ 30 s → 2 in 31.1 s
+15:51:31 primarina yard sparrow seed 2 @ 30 s → 2 in 30.9 s
+15:52:02 primarina yard sparrow seed 3 @ 30 s → 2 in 30.8 s
+15:52:34 primarina yard sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/11 items moved
+15:53:07 primarina pages sparrow seed 1 @ 30 s → 70 (cut 13) in 33.7 s
+15:53:40 primarina pages sparrow seed 2 @ 30 s → 70 (cut 13) in 32.2 s
+15:54:11 primarina pages sparrow seed 3 @ 30 s → 70 (cut 13) in 31.5 s
+15:54:42 primarina pages sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/14 items moved
+15:54:42 [6/7] primarina done in 254.7 s
+15:54:43 umbreon: 25 yard pieces, 14 templates, paper A4
+15:55:14 umbreon yard sparrow seed 1 @ 30 s → 2 in 31.1 s
+15:55:45 umbreon yard sparrow seed 2 @ 30 s → 2 in 30.7 s
+15:56:16 umbreon yard sparrow seed 3 @ 30 s → 2 in 30.8 s
+15:56:48 umbreon yard sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/25 items moved
+15:56:49 umbreon pages sparrow seed 1 @ 30 s → 32 (cut 12) in 0.3 s
+15:56:49 umbreon pages sparrow seed 2 @ 30 s → 32 (cut 12) in 0.3 s
+15:56:49 umbreon pages sparrow seed 3 @ 30 s → 32 (cut 12) in 0.3 s
+15:56:50 umbreon pages sparrow determinism (seed 1 @ 30 s, twice): material identical · placement 0/14 items moved
+15:56:50 [7/7] umbreon done in 127.1 s
+15:56:50 ok - shard "THREADSDET" finished 7 document(s)

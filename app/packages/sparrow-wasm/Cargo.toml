@@ -1,0 +1,33 @@
+[package]
+name = "sparrow-lab-wasm"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Threads need nightly + build-std (atomics) and COOP/COEP at runtime; serial is the
+# default and ships first (plan stage S1). The feature exists so S3 can build it.
+threads = ["dep:wasm-bindgen-rayon", "dep:rayon"]
+
+[dependencies]
+log = "0.4"
+wasm-bindgen-rayon = { version = "=1.3.0", optional = true }
+rayon = { version = "1.11", optional = true }
+# Pins copied verbatim from sparrow-studio's proven bridge: upstream sparrow rev plus the
+# merged Jagua 0.8.3 update. Our clones (sparrow 0.3.0 / jagua-rs 1.1.0) are NOT these.
+sparrow = { git = "https://github.com/JeroenGar/sparrow.git", rev = "7f0e10f946f70a86138d3938548a13ee46464f39" }
+jagua-rs = { version = "=0.8.3", features = ["spp"] }
+rand = "0.10"
+serde_json = "1.0"
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+console_error_panic_hook = "0.1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

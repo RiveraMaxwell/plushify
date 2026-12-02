@@ -1,0 +1,7 @@
+setting "(blank)" → packed "Main fabric" (first fabric), 11 yard cuts, 14 print pieces, arms original 2 yd/0 unplaced, contour 2 yd/0 unplaced
+setting "fabric-1" → packed "Main fabric" (first fabric), 11 yard cuts, 14 print pieces, arms original 2 yd/0 unplaced, contour 2 yd/0 unplaced
+setting "fabric-b06b0793-b7d8-4238-9100-6930c4652650" → packed "Fabric 2" (chosen), 3 yard cuts, 14 print pieces, arms original 3 yd/0 unplaced, contour 3 yd/0 unplaced
+setting "fabric-3875d7f4-a75b-4542-922d-fa1e34bc1819" → packed "Fabric 3" (chosen), 6 yard cuts, 14 print pieces, arms original 3 yd/0 unplaced, contour 3 yd/0 unplaced
+setting "unknown-id" → packed "Main fabric" (first fabric), 11 yard cuts, 14 print pieces, arms original 2 yd/0 unplaced, contour 2 yd/0 unplaced
+fabrics offered: Main fabric, Fabric 2, Fabric 3
+EXIT=0  

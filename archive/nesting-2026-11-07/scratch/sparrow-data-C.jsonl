@@ -1,0 +1,9 @@
+{"fixture":"miltank","scale":"yard","arm":"original","variant":"baseline","value":5,"ms":2372.8146000000015,"pieces":31,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"miltank","scale":"yard","arm":"contour","variant":"baseline","value":4,"ms":1273.4848000000002,"pieces":31,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"miltank","scale":"yard","arm":"svgnest-pool","variant":"cold","value":4,"ms":211316.8089,"pieces":31,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"miltank","scale":"yard","arm":"svgnest-pool","variant":"warm","value":4,"ms":5554.9522,"pieces":31,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"miltank","scale":"yard","arm":"sparrow","variant":"seed1@30","value":4,"ms":32098.376499999984,"pieces":31,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7366044521331787,"utilization":0.736604346489395,"phase":"Compression"}
+{"fixture":"miltank","scale":"yard","arm":"sparrow","variant":"seed2@30","value":4,"ms":34456.886699999974,"pieces":31,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7406094074249268,"utilization":0.7406093572002905,"phase":"Compression"}
+{"fixture":"miltank","scale":"yard","arm":"sparrow","variant":"seed3@30","value":4,"ms":34198.18730000005,"pieces":31,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7404270768165588,"utilization":0.740427006611749,"phase":"Compression"}
+{"fixture":"miltank","scale":"yard","arm":"sparrow","variant":"seed1@120","value":4,"ms":123990.40520000004,"pieces":31,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7421524524688721,"utilization":0.7421523428694679,"phase":"Compression"}
+{"fixture":"miltank","scale":"yard","arm":"sparrow","variant":"determinism","value":0,"ms":35441.19199999998,"pieces":0,"missing":0}

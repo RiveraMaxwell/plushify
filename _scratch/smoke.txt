@@ -1,0 +1,27 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts agumon SMOKE-BASE --sweep
+21:20:32 sparrow wasm ready — thread_count 1, shard "SMOKE-BASE", fixtures agumon
+21:20:34 agumon: 24 yard pieces, 16 templates, paper A4
+21:21:10 agumon yard sparrow seed 1 @ 30 s → 3 in 35.9 s
+21:21:45 agumon yard sparrow seed 2 @ 30 s → 3 in 34.6 s
+21:22:18 agumon yard sparrow seed 3 @ 30 s → 3 in 33.1 s
+21:22:18 agumon pages block 10 page(s) wide (194 cm strip)
+21:22:52 agumon pages sparrow seed 1 @ 30 s → 40 (cut 16) in 33.8 s
+21:23:24 agumon pages sparrow seed 2 @ 30 s → 40 (cut 16) in 32.6 s
+21:23:56 agumon pages sparrow seed 3 @ 30 s → 40 (cut 16) in 32.1 s
+21:23:56 [1/1] agumon done in 204.4 s
+21:23:56 ok - shard "SMOKE-BASE" finished 1 document(s)
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts agumon SMOKE-ROT --rotate --sweep
+21:24:03 sparrow wasm ready — thread_count 1, shard "SMOKE-ROT", fixtures agumon
+21:24:04 agumon: 24 yard pieces, 16 templates, paper A4
+21:24:38 agumon yard sparrow [rotate] seed 1 @ 30 s → 2 in 33.9 s
+21:25:09 agumon yard sparrow [rotate] seed 2 @ 30 s → 3 in 31.2 s
+21:25:42 agumon yard sparrow [rotate] seed 3 @ 30 s → 2 in 33.5 s
+21:25:42 agumon pages block 10 page(s) wide (194 cm strip)
+21:26:15 agumon pages sparrow [rotate] seed 1 @ 30 s → 40 (cut 15) in 32.4 s
+21:26:47 agumon pages sparrow [rotate] seed 2 @ 30 s → 40 (cut 16) in 32.3 s
+21:27:21 agumon pages sparrow [rotate] seed 3 @ 30 s → 40 (cut 16) in 33.7 s
+21:27:21 [1/1] agumon done in 198.0 s
+21:27:21 ok - shard "SMOKE-ROT" finished 1 document(s)
+SMOKE_DONE 

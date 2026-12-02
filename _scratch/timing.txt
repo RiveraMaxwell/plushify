@@ -1,0 +1,11 @@
+agumon       0.3s parse |   3.6s arms |  24 yard cuts, 16 print pieces, 2 fabrics | original 1405ms · contour 336ms · original 409ms · contour 3ms · stack-10 51ms
+dragonite    0.3s parse |   4.6s arms |  33 yard cuts, 31 print pieces, 4 fabrics | original 1611ms · contour 793ms · original 278ms · contour 1ms · stack-10 305ms
+grovyle      0.2s parse |   1.2s arms |  28 yard cuts, 24 print pieces, 4 fabrics | original 467ms · contour 137ms · original 142ms · contour 2ms · stack-10 67ms
+latias       0.3s parse |   2.5s arms |  27 yard cuts, 27 print pieces, 2 fabrics | original 911ms · contour 253ms · original 311ms · contour 2ms · stack-10 302ms
+miltank      0.5s parse |   3.2s arms |  31 yard cuts, 35 print pieces, 4 fabrics | original 969ms · contour 707ms · original 341ms · contour 3ms · stack-10 340ms
+primarina    0.2s parse |   1.2s arms |  11 yard cuts, 14 print pieces, 3 fabrics | original 390ms · contour 26ms · original 236ms · contour 0ms · stack-10 41ms
+umbreon      0.1s parse |   1.4s arms |  25 yard cuts, 14 print pieces, 1 fabrics | original 587ms · contour 130ms · original 119ms · contour 2ms · stack-10 38ms
+
+7 fixtures: 1.9s parsing + 17.8s arms (arm time alone 11.7s)
+primarina: first fabric 1257ms of arms vs 2700ms for all 3 fabrics (same print arms every time)
+EXIT=0 

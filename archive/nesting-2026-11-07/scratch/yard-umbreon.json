@@ -1,0 +1,68 @@
+{
+ "name": "umbreon",
+ "bolt": 150,
+ "clearance": 0.5,
+ "totalMs": 44523,
+ "rows": [
+  [
+   "\"Main fabric\"",
+   "2",
+   "25/0",
+   "ok",
+   "0/0/0/0",
+   "37730/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ]
+ ],
+ "details": [
+  {
+   "fabricId": "fabric-1",
+   "name": "Main fabric",
+   "bolt": 150,
+   "estimateYards": 2,
+   "yards": 2,
+   "placed": 25,
+   "unplaced": 0,
+   "coldMs": 37730,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 143.2504119873047,
+   "instances": 25,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:1ewbfm2u91c:30:42:0.5:standard",
+   "rotations": {
+    "0": 7,
+    "90": 6,
+    "-180": 4,
+    "-90": 8
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  }
+ ]
+}

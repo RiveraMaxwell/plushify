@@ -1,0 +1,75 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts src/features/lab
+
+ RUN  v3.2.4 d:/source_code/plushify/app
+
+ ✓ src/features/lab/pool.test.ts (7 tests) 835ms
+   ✓ nested SVGnest pair pool > computes the keys it is given, and a pass seeded with them places identically  443ms
+ ✓ src/features/lab/lab2.test.tsx (6 tests) 3043ms
+   ✓ nesting lab 2, tuned SVGnest > shows the levers and their defaults on the lab page  2487ms
+ ❯ src/features/lab/lab.test.tsx (24 tests | 2 failed) 19917ms
+   ✓ nesting lab > slices a block placement into one copy per page it touches, and counts the seam 85ms
+   ✓ nesting lab > packs two squares with the vendored SVGnest core 152ms
+   ✓ nesting lab > compresses the bolt length instead of its width under gravity: length 191ms
+   ✓ nesting lab > runs the pooled SVGnest as the only SVGnest, with the same nest either way  500ms
+   ✓ nesting lab > runs only the half the scope names, and both by default 160ms
+   × nesting lab > clears both caches and re-runs when Clean cache is pressed 5970ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ nesting lab > asks sparrow for a 90°-step strip at the lab policy 3ms
+   ✓ nesting lab > runs one sparrow arm, with rotation allowed  548ms
+   ✓ nesting lab > bakes the solved rotation into the piece points and keeps the translation in the placement 36ms
+   ✓ nesting lab > rotates every loop, not just the outer one 20ms
+   ✓ nesting lab > keeps each sparrow placement at its own offset, not all at the origin 161ms
+   ✓ nesting lab > places every demanded item with the sparrow arm, audited clean 39ms
+   ✓ nesting lab > runs every arm on a document and never prints more pages than the shipped packer 30ms
+   ✓ nesting lab > draws every page a per-page arm reports, tiled pile included 167ms
+   ✓ nesting lab > never draws a second bin on top of the block 211ms
+   ✓ nesting lab > packs the yard arms for the chosen fabric, falling back to the first when the id is unknown 119ms
+   ✓ nesting lab > fills the tables from the Run button  969ms
+   ✓ nesting lab > reads the stopwatch as MM:SS 1ms
+   ✓ nesting lab > counts while a run is live, freezes when it ends, and resets on the next Run  3819ms
+   ✓ nesting lab > sizes the yard and page numbers at 80% of the sheet's usable short side 24ms
+   ✓ nesting lab > shrinks a number 20% per digit past the second 18ms
+   ✓ nesting lab > reads test_file over the dev endpoint and degrades to nothing when it is absent 59ms
+   × nesting lab > walks every source, one table row and one panel per arm per document 6609ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ nesting lab > hands a saved project to the lab only once it has been cut 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/lab/lab.test.tsx > nesting lab > clears both caches and re-runs when Clean cache is pressed
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/lab/lab.test.tsx:181:3
+    179|   // "Clean cache & re-run" is how a cold SVGnest pass is seen without…
+    180|   // of the cache (IndexedDB and the engine's in-process line) and the…
+    181|   it('clears both caches and re-runs when Clean cache is pressed', asy…
+       |   ^
+    182|     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_A…
+    183|     cleanup()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/lab/lab.test.tsx > nesting lab > walks every source, one table row and one panel per arm per document
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/lab/lab.test.tsx:514:3
+    512|   })
+    513| 
+    514|   it('walks every source, one table row and one panel per arm per docu…
+       |   ^
+    515|     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_A…
+    516|     // Nothing unmounts the previous render when `globals` is off, and…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 35 passed (37)
+   Start at  13:28:52
+   Duration  81.03s (transform 10.47s, setup 17.48s, collect 24.51s, tests 23.79s, environment 69.25s, prepare 7.38s)
+
+LAB_EXIT=1 
+

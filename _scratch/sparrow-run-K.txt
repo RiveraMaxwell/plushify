@@ -1,0 +1,6 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts primarina TEST2 --auto-determinism
+20:58:56 sparrow wasm ready — thread_count 1, shard "TEST2", fixtures primarina
+21:12:45 primarina yard sparrow no-budget run 1 → strip 116.5 cm, phase Compression, 827.1 s
+21:22:54 primarina yard sparrow no-budget run 2 → strip 116.5 cm, phase Compression, 608.6 s
+21:22:54 primarina yard sparrow no-budget determinism (seed 1, twice): DIFFERENT

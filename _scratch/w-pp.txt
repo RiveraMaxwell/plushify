@@ -1,0 +1,33 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run src/features/print/prePrintLayout.test.ts --config vitest.config.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/print/prePrintLayout.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 69[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22muses temporary settings for Sparrow and never changes the source project[32m 27[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22mrejects invalid temporary page margins before invoking Sparrow[32m 8[2mms[22m[39m
+[31m   [31m×[31m pre-print layout[2m > [22mproduction adapter forwards the project settings instead of hardcoding them[39m[32m 16[2mms[22m[39m
+[31m     → expected 17 to be close to 25.7, received difference is 8.7, but expected 0.005[39m
+   [32m✓[39m pre-print layout[2m > [22mwidens the Sparrow strip so oversized patterns can be nested then tiled across pages[32m 5[2mms[22m[39m
+   [32m✓[39m pre-print layout[2m > [22mrotates seam marks by Sparrow placement rotation so they stay at the seam junctions[32m 10[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/print/prePrintLayout.test.ts[2m > [22mpre-print layout[2m > [22mproduction adapter forwards the project settings instead of hardcoding them
+[31m[1mAssertionError[22m: expected 17 to be close to 25.7, received difference is 8.7, but expected 0.005[39m
+[36m [2m❯[22m src/features/print/prePrintLayout.test.ts:[2m66:35[22m[39m
+    [90m 64| [39m    [35mawait[39m [34mcreateSparrowPrintLayout[39m(source[33m,[39m [32m'A4'[39m)
+    [90m 65| [39m    [35mconst[39m instance [33m=[39m [33mJSON[39m[33m.[39m[34mparse[39m(runSparrow[33m.[39mmock[33m.[39mcalls[[34m0[39m][[34m0[39m] [35mas[39m string)
+    [90m 66| [39m    [34mexpect[39m(instance[33m.[39mstrip_height)[33m.[39m[34mtoBeCloseTo[39m([34m29.7[39m [33m-[39m [34m4[39m)
+    [90m   | [39m                                  [31m^[39m
+    [90m 67| [39m  })
+    [90m 68| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 06:40:36
+[2m   Duration [22m 6.55s[2m (transform 337ms, setup 364ms, collect 386ms, tests 69ms, environment 3.14s, prepare 349ms)[22m
+

@@ -1,0 +1,12 @@
+{"fixture":"latias","scale":"yard","arm":"original","variant":"baseline","value":7,"ms":2144.1324999999997,"pieces":27,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"latias","scale":"yard","arm":"contour","variant":"baseline","value":7,"ms":778.2128000000012,"pieces":27,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"latias","scale":"yard","arm":"svgnest-pool","variant":"cold","value":6,"ms":48215.097,"pieces":27,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"latias","scale":"yard","arm":"svgnest-pool","variant":"warm","value":6,"ms":6057.041400000002,"pieces":27,"missing":0,"overlaps":0,"outside":0,"gapViolations":0}
+{"fixture":"latias","scale":"yard","arm":"sparrow","variant":"seed1@30","value":5,"ms":33943.773700000005,"pieces":27,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7070518732070923,"utilization":0.7070518042951307,"phase":"Compression"}
+{"fixture":"latias","scale":"yard","arm":"sparrow","variant":"seed2@30","value":5,"ms":32875.350099999996,"pieces":27,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7140006422996521,"utilization":0.7140006327931457,"phase":"Compression"}
+{"fixture":"latias","scale":"yard","arm":"sparrow","variant":"seed3@30","value":5,"ms":32373.4375,"pieces":27,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7093011736869812,"utilization":0.7093011189066358,"phase":"Compression"}
+{"fixture":"latias","scale":"yard","arm":"sparrow","variant":"seed1@120","value":5,"ms":126428.80909999998,"pieces":27,"missing":0,"overlaps":0,"outside":0,"gapViolations":0,"density":0.7326174974441528,"utilization":0.7326174658533717,"phase":"Compression"}
+{"fixture":"latias","scale":"yard","arm":"sparrow","variant":"determinism","value":0,"ms":32734.616500000004,"pieces":0,"missing":0}
+{"fixture":"latias","scale":"pages","arm":"original","variant":"baseline","value":210,"ms":912.0820999999996,"pieces":27,"missing":0}
+{"fixture":"latias","scale":"pages","arm":"contour","variant":"baseline","value":211,"ms":5.36009999999078,"pieces":27,"missing":0,"overlaps":0}
+{"fixture":"latias","scale":"pages","arm":"svgnest-stack","variant":"cold","value":135,"ms":148233.76820000005,"pieces":27,"missing":0,"cut":25,"overlaps":0}

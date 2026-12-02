@@ -1,0 +1,13 @@
+npm notice run npx
+npm notice run vite-node _scratch/sparrow-probe.ts latias J --scale pages
+21:02:37 sparrow wasm ready — thread_count 1, shard "J", fixtures latias
+21:02:46 latias: 27 yard pieces, 27 templates, paper A4
+21:11:26 latias pages svgnest-stack-10 cold → 135 pages (cut 25) in 510.7 s
+21:11:53 latias pages svgnest-stack-10 warm → 135 pages (cut 25) in 22.0 s
+21:12:37 latias pages sparrow seed 1 @ 30 s → 120 (cut 25) in 43.2 s
+21:13:13 latias pages sparrow seed 2 @ 30 s → 120 (cut 26) in 36.2 s
+21:13:49 latias pages sparrow seed 3 @ 30 s → 120 (cut 26) in 35.8 s
+21:15:52 latias pages sparrow seed 1 @ 120 s → 120 (cut 27) in 122.8 s
+21:16:28 latias pages sparrow determinism (seed 1 @ 30 s, twice): DIFFERENT
+21:16:28 [1/1] latias done in 831.2 s
+21:16:28 ok - shard "J" finished 1 document(s)

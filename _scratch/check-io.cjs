@@ -1,0 +1,11 @@
+const fs = require('fs')
+const io = JSON.parse(fs.readFileSync('_scratch/pp-miltank.io.json', 'utf8'))
+const inst = JSON.parse(io.input)
+const sol = io.solution
+console.log('instance.items:', inst.items.length)
+console.log('solution.placed_items:', sol.layout.placed_items.length)
+console.log('solution.strip_width:', sol.strip_width, 'instance.strip_height:', inst.strip_height)
+console.log('distinct item_ids:', [...new Set(sol.layout.placed_items.map(p => p.item_id))].sort((a, b) => a - b).join(','))
+console.log('items with item_id >= 35:', sol.layout.placed_items.filter(p => p.item_id >= 35).map(p => ({ id: p.item_id, rotation: p.transformation.rotation, across: p.transformation.translation[1], along: p.transformation.translation[0] })).join(' ; '))
+console.log('instance.item ids:', inst.items.map(i => i.id).join(','))
+console.log('distinct instance ids:', [...new Set(inst.items.map(i => i.id))].sort((a, b) => a - b).join(','))

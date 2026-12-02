@@ -1,0 +1,3 @@
+grovyle 2 yd  gravity=width  pieces x 0.5..74.6 (50% of 148 wide)  y 87% of 180.9 long  unplaced 0  bins 1  audit 0 overlap / 0 gap / 0 outside / 0 missing  208.1s
+grovyle 2 yd  gravity=length pieces x 0.5..135.3 (91% of 148 wide)  y 51% of 180.9 long  unplaced 0  bins 1  audit 0 overlap / 0 gap / 0 outside / 0 missing  0.9s
+EXIT=0 

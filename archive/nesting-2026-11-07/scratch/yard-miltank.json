@@ -1,0 +1,241 @@
+{
+ "name": "miltank",
+ "bolt": 150,
+ "clearance": 0.5,
+ "totalMs": 82516,
+ "rows": [
+  [
+   "\"main\"",
+   "4",
+   "31/0",
+   "ok",
+   "0/0/0/0",
+   "37925/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ],
+  [
+   "\"Fabric 2\"",
+   "2",
+   "23/0",
+   "ok",
+   "0/0/0/0",
+   "33951/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ],
+  [
+   "\"Fabric 3\"",
+   "1",
+   "8/0",
+   "ok",
+   "0/0/0/0",
+   "1787/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ],
+  [
+   "\"Fabric 4\"",
+   "1",
+   "3/0",
+   "ok",
+   "0/0/0/0",
+   "456/0",
+   "hit",
+   "1",
+   "yes",
+   "ok"
+  ]
+ ],
+ "details": [
+  {
+   "fabricId": "fabric-8445e029-0d98-4ce3-a6af-dd34f2ca2bd3",
+   "name": "main",
+   "bolt": 150,
+   "estimateYards": 3,
+   "yards": 4,
+   "placed": 31,
+   "unplaced": 0,
+   "coldMs": 37925,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 280.30523681640625,
+   "instances": 31,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:mtqnpj047l:30:42:0.5:standard",
+   "rotations": {
+    "0": 9,
+    "90": 8,
+    "-180": 10,
+    "-90": 4
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  },
+  {
+   "fabricId": "fabric-319248ee-a6fd-4276-b515-eb08d7057efa",
+   "name": "Fabric 2",
+   "bolt": 150,
+   "estimateYards": 2,
+   "yards": 2,
+   "placed": 23,
+   "unplaced": 0,
+   "coldMs": 33951,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 122.99589538574219,
+   "instances": 23,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:me81nf8r78:30:42:0.5:standard",
+   "rotations": {
+    "0": 4,
+    "90": 7,
+    "-180": 5,
+    "-90": 7
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  },
+  {
+   "fabricId": "fabric-f8f05707-75e6-4dec-95c7-23454d0d30ce",
+   "name": "Fabric 3",
+   "bolt": 150,
+   "estimateYards": 1,
+   "yards": 1,
+   "placed": 8,
+   "unplaced": 0,
+   "coldMs": 1787,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 17.630353927612305,
+   "instances": 8,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:561xmtsfvq:30:42:0.5:standard",
+   "rotations": {
+    "0": 2,
+    "90": 4,
+    "-180": 1,
+    "-90": 1
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  },
+  {
+   "fabricId": "fabric-4866ed4a-f2b9-4efd-8c06-1a23cf9b72ed",
+   "name": "Fabric 4",
+   "bolt": 150,
+   "estimateYards": 1,
+   "yards": 1,
+   "placed": 3,
+   "unplaced": 0,
+   "coldMs": 456,
+   "warmMs": 0,
+   "warm": "hit",
+   "stripHeight": 148,
+   "stripWidth": 78.10030364990234,
+   "instances": 3,
+   "clearance": 0.5,
+   "options": {
+    "seconds": 30,
+    "seed": "42",
+    "clearance": 0.5,
+    "preset": "standard"
+   },
+   "cacheKey": "1:11wqms494jf:30:42:0.5:standard",
+   "rotations": {
+    "0": 1,
+    "90": 1,
+    "-90": 1
+   },
+   "sheetAudit": {
+    "overlaps": 0,
+    "gapViolations": 0,
+    "outside": 0,
+    "missing": 0,
+    "samples": []
+   },
+   "appAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   },
+   "bakedAudit": {
+    "overlaps": 0,
+    "outside": 0,
+    "missing": 0
+   }
+  }
+ ]
+}

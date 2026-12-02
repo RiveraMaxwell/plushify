@@ -1,0 +1,32 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts src/features/lab/zzdebug.test.ts
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90md:/source_code/plushify/app[39m
+
+ [31m❯[39m src/features/lab/zzdebug.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 28[2mms[22m[39m
+[31m   [31m×[31m debug[2m > [22mprints the instances[39m[32m 25[2mms[22m[39m
+[31m     → Cannot read properties of null (reading 'productionProfile')[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/features/lab/zzdebug.test.ts[2m > [22mdebug[2m > [22mprints the instances
+[31m[1mTypeError[22m: Cannot read properties of null (reading 'productionProfile')[39m
+[36m [2m❯[22m createYardLayout src/features/print/printLayout.ts:[2m152:52[22m[39m
+    [90m150| [39m  const count = Number.isFinite(yards) && yards > 0 ? Math.min(Math.fl…
+    [90m151| [39m  [35mconst[39m width [33m=[39m bolt[33m,[39m height [33m=[39m count [33m*[39m [33mYARD_CM[39m
+    [90m152| [39m  const correction = resolvedPrintSettings(project.productionProfile).…
+    [90m   | [39m                                                   [31m^[39m
+    [90m153| [39m  const scale = patternScaleFromCalibration(project.sourceMesh.model, …
+    [90m154| [39m  [35mconst[39m allowance [33m=[39m [33mMath[39m[33m.[39m[34mmax[39m([34m0[39m[33m,[39m [34mallowanceMm[39m(project)) [33m/[39m [34m10[39m [33m*[39m correction
+[90m [2m❯[22m fabricInstances src/features/lab/pieces.ts:[2m18:10[22m[39m
+[90m [2m❯[22m src/features/lab/zzdebug.test.ts:[2m14:46[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 15:08:59
+[2m   Duration [22m 21.58s[2m (transform 914ms, setup 711ms, collect 887ms, tests 28ms, environment 11.87s, prepare 3.41s)[22m
+
+DBG_EXIT=1 

@@ -1,0 +1,20 @@
+npm notice run app@0.0.0 npx
+npm notice run vite build
+[36mvite v8.1.5 [32mbuilding client environment for production...[36m[39m
+[2Ktransforming...✓ 697 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    2.81 kB │ gzip:   1.22 kB
+dist/assets/worker-BUxIjCXk.js                     6.82 kB
+dist/assets/geometry.worker-xsxFwtc3.js           14.13 kB
+dist/assets/bed-vRLpI8Hf.zip                     221.99 kB
+dist/assets/sparrow_lab_wasm_bg-xjeam9Hu.wasm  1,076.05 kB │ gzip: 344.98 kB
+dist/assets/index-gfu1u520.css                    93.41 kB │ gzip:  18.10 kB
+dist/assets/index-BTLCmI7B.js                  1,852.54 kB │ gzip: 537.36 kB
+
+[32m✓ built in 1.51s[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m

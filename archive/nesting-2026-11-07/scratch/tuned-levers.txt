@@ -1,0 +1,23 @@
+=== L1 + L2 as shipped: fitted bin, cold NFP cache, audit against the exact cut loops
+
+primarina — 11 cuts, pairs 55, 2 yd bin
+  exact      66 NFPs, NFP  22.0s (total  22.3s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.000 cm
+  dedupe     32 NFPs, NFP  10.6s (total  10.7s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.000 cm
+  +0.05 cm   32 NFPs, NFP   1.1s (total   1.2s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.104 cm
+  +0.1 cm    32 NFPs, NFP   0.7s (total   0.7s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 1 gap, 0 outside | worst cut-line error 0.220 cm
+  +0.3 cm    32 NFPs, NFP   0.2s (total   0.3s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 3 gap, 0 outside | worst cut-line error 0.925 cm
+
+grovyle — 28 cuts, pairs 378, 2 yd bin
+  exact     406 NFPs, NFP  37.0s (total  37.5s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.000 cm
+  dedupe    148 NFPs, NFP  15.4s (total  15.8s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.000 cm
+  +0.05 cm  148 NFPs, NFP   6.7s (total   7.0s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.069 cm
+  +0.1 cm   148 NFPs, NFP   5.2s (total   5.4s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.187 cm
+  +0.3 cm   148 NFPs, NFP   1.2s (total   1.4s) | bins 1, unplaced 0 | exact-outline audit: 1 overlap, 14 gap, 0 outside | worst cut-line error 0.850 cm
+
+miltank — 31 cuts, pairs 465, 5 yd bin
+  exact     496 NFPs, NFP 144.0s (total 144.6s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.000 cm
+  dedupe    496 NFPs, NFP 145.8s (total 146.5s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 0 gap, 0 outside | worst cut-line error 0.000 cm
+  +0.05 cm  496 NFPs, NFP  41.3s (total  41.8s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 3 gap, 0 outside | worst cut-line error 0.162 cm
+  +0.1 cm   496 NFPs, NFP  24.0s (total  24.6s) | bins 1, unplaced 0 | exact-outline audit: 0 overlap, 11 gap, 0 outside | worst cut-line error 0.282 cm
+  +0.3 cm   496 NFPs, NFP   6.3s (total   6.5s) | bins 1, unplaced 0 | exact-outline audit: 4 overlap, 16 gap, 0 outside | worst cut-line error 1.195 cm
+EXIT=0 

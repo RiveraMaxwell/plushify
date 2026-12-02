@@ -1,0 +1,3 @@
+ok - audit sees overlaps, gap violations, out-of-bounds, and per-bin isolation
+ok - contour and svgnest both pack 4 squares into 30x20 with the 0.5 cm gap held
+ok - a page block slices into pages and counts the pieces a seam cuts

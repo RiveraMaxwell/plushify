@@ -1,9 +1,19 @@
 import { useLoader } from '@react-three/fiber'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import { useEffect, useMemo, useRef } from 'react'
 import { Box3, PropertyBinding, type Material, type Mesh, type Object3D } from 'three'
 import { REFERENCE_SHADING } from '../size/humanShading'
 import type { SceneAxis, SceneMarker } from './scenePackage'
+
+/**
+ * `useLoader` runs this against the (memoised) loader before every load. Scene GLBs written by the
+ * Blender add-on are plain glTF and need no decoder, but a package built by other tooling can carry
+ * `EXT_meshopt_compression`, and three refuses to parse one of those unless a decoder is set first.
+ */
+export function configureSceneLoader(loader: GLTFLoader): void {
+  loader.setMeshoptDecoder(MeshoptDecoder)
+}
 
 /**
  * Renders an imported backdrop scene. The caller owns the blob URL's lifetime (create it next to
@@ -11,7 +21,7 @@ import type { SceneAxis, SceneMarker } from './scenePackage'
  * URL, so revoking after the first parse costs nothing.
  */
 export function SceneModel({ url }: { url: string }) {
-  const { scene } = useLoader(GLTFLoader, url)
+  const { scene } = useLoader(GLTFLoader, url, configureSceneLoader)
   return <primitive object={scene} />
 }
 

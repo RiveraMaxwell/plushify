@@ -1,0 +1,35 @@
+2: * General purpose geometry functions for polygon/Bezier calculations
+7:(function(root){
+15:	function _almostEqual(a, b, tolerance){
+23:	function _withinDistance(p1, p2, distance){
+29:	function _degreesToRadians(angle){
+33:	function _radiansToDegrees(angle){
+38:	function _normalizeVector(v){
+53:	function _onSegment(A,B,p){
+114:	function _lineIntersect(A,B,E,F,infinite){
+165:			isFlat: function(p1, p2, c1, tol){
+178:			linearize: function(p1, p2, c1, tol){
+200:			subdivide: function(p1, p2, c1, t){
+224:			isFlat: function(p1, p2, c1, c2, tol){
+249:			linearize: function(p1, p2, c1, c2, tol){
+270:			subdivide: function(p1, p2, c1, c2, t){
+310:			linearize: function(p1, p2, rx, ry, angle, largearc, sweep, tol){
+361:			centerToSvg: function(center, rx, ry, theta1, extent, angleDegrees){
+399:			svgToCenter: function(p1, p2, rx, ry, angleDegrees, largearc, sweep){
+489:		getPolygonBounds: function(polygon){
+524:		pointInPolygon: function(point, polygon){
+560:		polygonArea: function(polygon){
+572:		intersect: function(A,B){
+685:		polygonEdge: function(polygon, normal){
+836:		pointLineDistance: function(p, s1, s2, normal, s1inclusive, s2inclusive){
+907:		pointDistance: function(p, s1, s2, normal, infinite){
+938:		segmentDistance: function(A, B, E, F, direction){
+1102:		polygonSlideDistance: function(A, B, direction, ignoreNegative){
+1168:		polygonProjectionDistance: function(A, B, direction){
+1225:		searchStartPoint: function(A,B,inside,NFP){
+1323:			function inNfp(p, nfp){
+1342:		isRectangle: function(poly, tolerance){
+1359:		noFitPolygonRectangle: function(A, B){	
+1417:		noFitPolygon: function(A, B, inside, searchEdges){
+1711:		polygonHull: function(A,B){
+1870:		rotatePolygon: function(polygon, angle){

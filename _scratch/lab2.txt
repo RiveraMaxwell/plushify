@@ -1,0 +1,16 @@
+npm notice run app@0.0.0 npx
+npm notice run vitest run --config vitest.config.ts src/features/lab
+
+ RUN  v3.2.4 d:/source_code/plushify/app
+
+ ✓ src/features/lab/lab2.test.tsx (6 tests) 748ms
+   ✓ nesting lab 2, tuned SVGnest > shows the levers and their defaults on the lab page  615ms
+ ✓ src/features/lab/lab.test.tsx (12 tests) 3812ms
+   ✓ nesting lab > fills the tables from the Run button  1239ms
+   ✓ nesting lab > walks every source, one table row and one panel per arm per document  2327ms
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  23:54:07
+   Duration  16.31s (transform 1.42s, setup 1.32s, collect 3.52s, tests 4.56s, environment 12.86s, prepare 1.24s)
+

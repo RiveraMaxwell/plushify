@@ -1,2 +1,2 @@
 npm notice run app@0.0.0 npx
-npm notice run tsc --noEmit -p tsconfig.app.json
+npm notice run tsc -b

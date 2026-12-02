@@ -1,0 +1,14 @@
+{
+  "name": "riverify-cloud",
+  "private": true,
+  "type": "module",
+  "description": "Prototype of the Riverify cloud save server (see app/docs/CLOUD_SAVE_DESIGN.md).",
+  "scripts": {
+    "start": "node main.ts",
+    "test": "node --test cloud.test.ts",
+    "verify": "node verify-real.ts ../test_file"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

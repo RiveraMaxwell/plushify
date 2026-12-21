@@ -1,4 +1,5 @@
-﻿import type { CalibrationDefinition, FaceMeasurements, FaceTables, CalibrationResult } from './lab2Types'
+import { weightedMedian } from '../../geometry/stretch'
+import type { CalibrationDefinition, FaceMeasurements, FaceTables, CalibrationResult } from './lab2Types'
 import { LAB2_EPS } from './lab2Types'
 
 /**
@@ -7,9 +8,11 @@ import { LAB2_EPS } from './lab2Types'
  * three-operation firewall only: (1) reference calibration, (2) measured distortion,
  * (3) display normalization. It never rewrites stored channel values.
  *
- * 'per-group-scale' computes a robust per-label scale (group MEDIAN of area ratio, the repo's
- * validated lineage) and divides each face area by its group scale, so a uniformly-scaled
- * group reads neutral. 'none' passes channels through unchanged.
+ * 'per-group-scale' computes a robust per-label scale (area-weighted group median of the
+ * area ratio) and divides each face area by its group scale, so a uniformly-scaled
+ * group reads neutral. The shape channels (length/directional/shear/angle) are
+ * scale-invariant by construction and need no calibration. 'none' passes the area
+ * channel through unchanged.
  * definitionId + params record provenance (Phase 5 stability/honesty rule 4).
  */
 
@@ -22,7 +25,7 @@ export function calibrate(
     return { definitionId: definition, mode: 'none', scales: new Map(), params: {} }
   }
   const scales = new Map<number, number>()
-  const buckets = new Map<number, number[]>()
+  const buckets = new Map<number, { value: number; weight: number }[]>()
   const area = measurements.channels.area.values
   for (const faceId of tables.faceIds) {
     const flag = measurements.flags[faceId]
@@ -31,12 +34,14 @@ export function calibrate(
     if (!Number.isFinite(value)) continue
     const key = tables.groups.keyOf(faceId) ?? 0
     const bucket = buckets.get(key)
-    if (bucket) bucket.push(value)
-    else buckets.set(key, [value])
+    const entry = { value, weight: faceModelArea(tables, faceId) }
+    if (bucket) bucket.push(entry)
+    else buckets.set(key, [entry])
   }
-  for (const [key, values] of buckets) {
-    const median = medianOf(values)
-    if (Number.isFinite(median) && median > LAB2_EPS) scales.set(key, median)
+  for (const [key, entries] of buckets) {
+    // Area-weighted median: tiny faces must not set the piece's baseline.
+    const median = weightedMedian(entries)
+    if (median !== undefined && Number.isFinite(median) && median > LAB2_EPS) scales.set(key, median)
   }
   return { definitionId: definition, mode: scales.size ? 'per-group-scale' : 'none', scales, params: {} }
 }
@@ -60,9 +65,15 @@ export function calibratedArea(
   return out
 }
 
-function medianOf(values: number[]): number {
-  if (!values.length) return Number.NaN
-  const sorted = [...values].sort((left, right) => left - right)
-  const middle = sorted.length >> 1
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+function faceModelArea(tables: FaceTables, faceId: number): number {
+  const offset = 9 * faceId
+  const p = tables.positions
+  const ab = [p[offset + 3] - p[offset], p[offset + 4] - p[offset + 1], p[offset + 5] - p[offset + 2]]
+  const ac = [p[offset + 6] - p[offset], p[offset + 7] - p[offset + 1], p[offset + 8] - p[offset + 2]]
+  const cross = [
+    ab[1] * ac[2] - ab[2] * ac[1],
+    ab[2] * ac[0] - ab[0] * ac[2],
+    ab[0] * ac[1] - ab[1] * ac[0],
+  ]
+  return Math.hypot(...cross) / 2
 }

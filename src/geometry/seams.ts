@@ -2,6 +2,7 @@ import { meshEdgeKey, type DecorationElement, type MeshFace, type PatternPiece, 
 import { classifyMirroredPieces } from './mirror'
 import { findEquivalentPieces } from './pieceEquivalence'
 import { flattenLscm } from './lscm'
+import { weightedMedian } from './stretch'
 
 type EdgeUse = { faceId: number; edge: number }
 type Anchor = { marking: DecorationElement; faceId: number; weights: Vec3 }
@@ -28,18 +29,23 @@ export function meshEdges(model: ProjectModel): Map<string, EdgeUse[]> {
 export interface SeamRebuildInput { model: ProjectModel; pattern: PatternPiece[]; markings: DecorationElement[] }
 
 /**
- * Rebuilds UVs for the given cut graph using the shipped planar projector (`projectComponent`).
- * The flattened component that loses its UV island gets a naive axis-drop; this is the production
- * behavior. See `rebuildFromSeamsWith` for a lab-only override that can swap the projector.
+ * Rebuilds UVs for the given cut graph. Pieces that keep a usable authored UV
+ * island keep its shape, rescaled into model units; pieces that lose their
+ * island are re-flattened with LSCM (`flattenComponent`), falling back to the
+ * planar axis-drop only when LSCM cannot solve the patch.
+ *
+ * The planar axis-drop used to be the shipped projector. On curved regions it
+ * collapses silhouette faces to near-zero UV area, which is real distortion
+ * the heatmap then (correctly) painted red — the fix is to flatten properly,
+ * not to tune the heatmap.
  */
 export function rebuildFromSeams(project: SeamRebuildInput, requested: Iterable<string>): SeamRebuildResult {
-  return rebuildFromSeamsWith(project, requested, projectComponent)
+  return rebuildFromSeamsWith(project, requested, flattenComponent)
 }
 
 /**
- * Same rebuild, but the caller supplies the re-projector for pieces that must be re-laid-out.
- * Additive refactor so the lab can swap `projectComponent` for a real flattener (LSCM) without
- * changing shipped behavior. All callers use `projectComponent` today.
+ * Same rebuild, but the caller supplies the re-projector for pieces that must
+ * be re-laid-out. Used by the lab to A/B flatteners.
  */
 export function rebuildFromSeamsWith(project: SeamRebuildInput, requested: Iterable<string>, projector: (model: ProjectModel, faceIds: number[]) => Projection): SeamRebuildResult {
   const edgeUses = meshEdges(project.model)
@@ -128,7 +134,13 @@ function uvConnected(model: ProjectModel, faceIds: number[]): boolean {
   faceIds.forEach((faceId) => {
     const face = model.faces[faceId]
     for (let edge = 0; edge < 3; edge++) {
-      const key = meshEdgeKey(face.uvs[edge], face.uvs[(edge + 1) % 3])
+      // Key edges by UV *coordinates*, not UV indices: exporters routinely
+      // duplicate a vt entry at the same coordinates, and index-keying made
+      // such an island look disconnected, forcing a destructive re-projection
+      // of perfectly good authored UVs.
+      const a = uvCoordinateKey(model.uvs[face.uvs[edge]])
+      const b = uvCoordinateKey(model.uvs[face.uvs[(edge + 1) % 3]])
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`
       owners.set(key, [...(owners.get(key) ?? []), faceId])
     }
   })
@@ -144,13 +156,67 @@ function uvConnected(model: ProjectModel, faceIds: number[]): boolean {
 }
 
 function preserveComponent(model: ProjectModel, faceIds: number[]): Projection {
+  // Rescale the authored island into model units before packing. Atlas UVs
+  // live at arbitrary packing density while LSCM/planar pieces are produced
+  // in model units; packing the two unit systems together (the old behaviour)
+  // made relative piece sizes wrong no matter how good each flattening was.
+  // The scale is the robust per-piece factor sqrt(median 3D-area/UV-area),
+  // the same calibration the stretch heatmap removes before scoring shape.
+  const scale = componentScale(model, faceIds)
   const coordinateIds = new Set(faceIds.flatMap((faceId) => model.faces[faceId].uvs))
-  return { faceIds, points: new Map([...coordinateIds].map((uvId) => [uvId, [...model.uvs[uvId]] as Vec2])), coordinates: 'uv' }
+  return {
+    faceIds,
+    points: new Map([...coordinateIds].map((uvId) => {
+      const uv = model.uvs[uvId]
+      return [uvId, [uv[0] * scale, uv[1] * scale] as Vec2]
+    })),
+    coordinates: 'uv',
+  }
 }
 
-// Each island is projected onto the plane where its area-weighted normal is
-// strongest. This is deterministic and stable; curved islands can be refined
-// by adding seams where the preview overlaps or stretches.
+/** Uniform scale that brings a component's UVs into model units (1 if unknown). */
+function componentScale(model: ProjectModel, faceIds: number[]): number {
+  const entries: { value: number; weight: number }[] = []
+  faceIds.forEach((faceId) => {
+    const face = model.faces[faceId]
+    const modelArea = triangleArea3d(
+      model.vertices[face.vertices[0]],
+      model.vertices[face.vertices[1]],
+      model.vertices[face.vertices[2]],
+    )
+    const uvArea = uvFaceArea(model, faceId)
+    if (modelArea > AREA_EPSILON && uvArea > AREA_EPSILON) {
+      entries.push({ value: modelArea / uvArea, weight: modelArea })
+    }
+  })
+  const medianRatio = weightedMedian(entries)
+  return medianRatio !== undefined && medianRatio > AREA_EPSILON ? Math.sqrt(medianRatio) : 1
+}
+
+function triangleArea3d(a: Vec3, b: Vec3, c: Vec3): number {
+  const ab = subtract3(b, a)
+  const ac = subtract3(c, a)
+  return Math.hypot(
+    ab[1] * ac[2] - ab[2] * ac[1],
+    ab[2] * ac[0] - ab[0] * ac[2],
+    ab[0] * ac[1] - ab[1] * ac[0],
+  ) / 2
+}
+
+function uvCoordinateKey(uv: Vec2 | undefined): string {
+  if (!uv) return 'missing'
+  const round = (value: number) => {
+    const rounded = Math.round(value * 1e9) / 1e9
+    return Object.is(rounded, -0) ? '0' : String(rounded)
+  }
+  return `${round(uv[0])},${round(uv[1])}`
+}
+
+// Fallback projector: each island is projected onto the plane where its
+// area-weighted normal is strongest, then uniformly scaled so its total UV
+// area matches its 3D area (keeping it in model units like every other
+// piece). It still collapses curved silhouettes, which is why LSCM is the
+// shipped path and this is only the fallback.
 export function projectComponent(model: ProjectModel, faceIds: number[]): Projection {
   const normal: Vec3 = [0, 0, 0]
   faceIds.forEach((faceId) => {
@@ -167,18 +233,32 @@ export function projectComponent(model: ProjectModel, faceIds: number[]): Projec
     const vertex = model.vertices[vertexId]
     points.set(vertexId, [vertex[axes[0]], vertex[axes[1]]])
   })
+  let modelArea = 0
+  let projectedArea = 0
+  faceIds.forEach((faceId) => {
+    const face = model.faces[faceId]
+    modelArea += triangleArea3d(
+      model.vertices[face.vertices[0]],
+      model.vertices[face.vertices[1]],
+      model.vertices[face.vertices[2]],
+    )
+    const [a, b, c] = face.vertices.map((vertexId) => points.get(vertexId)!)
+    projectedArea += Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+  })
+  if (modelArea > AREA_EPSILON && projectedArea > AREA_EPSILON) {
+    const scale = Math.sqrt(modelArea / projectedArea)
+    points.forEach((point, vertexId) => points.set(vertexId, [point[0] * scale, point[1] * scale]))
+  }
   return { faceIds, points, coordinates: 'vertex' }
 }
 
 /**
- * Lab-only flattener: least-squares conformal map (LSCM) of one component to UV.
+ * Shipped flattener: least-squares conformal map (LSCM) of one component to UV.
  *
  * This is the real unwrapping that `projectComponent` (planar axis-drop above) fails to do: LSCM
  * actually unrolls curvature, so a curved belly becomes a slightly lens-shaped panel instead of
  * being squashed flat. Falls back to the planar `projectComponent` when the patch cannot be solved
- * (degenerate / single face / solver failure), so callers never get a undefined result.
- *
- * Lab-only: the shipped Cutter still uses `projectComponent` until this is validated on real fixtures.
+ * (degenerate / closed / solver failure / folded result), so callers never get an undefined result.
  */
 export function flattenComponent(model: ProjectModel, faceIds: number[]): Projection {
   const flat = flattenLscm(model, faceIds)
@@ -197,9 +277,17 @@ export function flattenComponent(model: ProjectModel, faceIds: number[]): Projec
  */
 export function reprojectAll(model: ProjectModel, projector: (model: ProjectModel, faceIds: number[]) => Projection): ProjectModel {
   const edgeUses = meshEdges(model)
-  const boundary = new Set<string>()
-  edgeUses.forEach((uses, key) => { if (uses.length === 1) boundary.add(key) })
-  const groups = faceComponents(model, edgeUses, boundary)
+  const seams = new Set<string>()
+  edgeUses.forEach((uses, key) => {
+    // Group by the model's actual pieces: boundary edges plus every edge
+    // marked as a seam. Grouping by boundary alone merged a closed mesh into
+    // one component, so "re-flatten every piece" tried to flatten the whole
+    // closed surface at once and always fell back to the planar drop.
+    if (uses.length === 1 || uses.some((use) => (model.faces[use.faceId].seamMask & (1 << use.edge)) !== 0)) {
+      seams.add(key)
+    }
+  })
+  const groups = faceComponents(model, edgeUses, seams)
   const projections = groups.map((faceIds) => projector(model, faceIds))
   pack(projections)
 

@@ -102,10 +102,11 @@ f 4/21 3/22 7/23 8/24
     }, { model: input.model, pattern: input.pattern, seamEdges: seams })
     expect(measure(settled).degenerateFaces).toEqual([])
 
-    // Merging two perpendicular cube faces into one piece genuinely cannot be projected flat, so
-    // faces collapse here. That is a real finding, not the bug — the bug was never recovering.
+    // Merging two perpendicular cube faces into one piece: the old planar projector
+    // collapsed faces here. LSCM unfolds the hinge instead, so nothing degenerates.
     const merged = rebuildFromSeams({ ...input, model: settled.model, pattern: settled.pattern }, settled.seamEdges.slice(1))
-    expect(measure(merged).degenerateFaces.length).toBeGreaterThan(0)
+    expect(measure(merged).degenerateFaces).toEqual([])
+    expect(Number.isFinite(measure(merged).score)).toBe(true)
 
     const restored = rebuildFromSeams({ ...input, model: merged.model, pattern: merged.pattern }, settled.seamEdges)
     expect(measure(restored).degenerateFaces).toEqual([])
@@ -132,5 +133,53 @@ f 4/21 3/22 7/23 8/24
     expect(collapsed.score).toBeLessThan(Number.POSITIVE_INFINITY)
     // The aggregate score stays low enough that the flattenable faces are not all pushed red.
     expect(collapsed.score).toBeLessThan(0.3)
+  })
+})
+
+describe('seam rebuild units and authored UVs', () => {
+  it('rescales a preserved UV island into model units before packing', () => {
+    // Unit quad whose authored UV island sits at 0.25 atlas scale. Keeping the
+    // raw atlas coordinates would print this piece at a quarter of the size
+    // of an LSCM-flattened neighbour.
+    const input = {
+      model: {
+        vertices: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]],
+        uvs: [[0, 0], [0.25, 0], [0.25, 0.25], [0, 0.25]],
+        faces: [
+          { vertices: [0, 1, 2], uvs: [0, 1, 2], pieceId: 0, seamMask: 3 },
+          { vertices: [0, 2, 3], uvs: [0, 2, 3], pieceId: 0, seamMask: 6 },
+        ],
+        originalSize: [1, 1, 0],
+      },
+      pattern: [{ id: 0, displayId: 1, name: 'Body', faceIds: [0, 1], colorId: 'red', rotation: 0 }],
+      markings: [],
+    } satisfies SeamRebuildInput
+    const result = rebuildFromSeams(input, [])
+    const xs = result.model.uvs.map(([x]) => x)
+    const ys = result.model.uvs.map(([, y]) => y)
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(1, 9)
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(1, 9)
+    expect(calculateStretch(result.model.vertices, result.model.uvs, result.model.faces).score).toBeCloseTo(0, 9)
+  })
+
+  it('treats duplicated vt entries at identical coordinates as one island', () => {
+    const imported = processObj(`
+v 0 0 0
+v 1 0 0
+v 1 1 0
+v 0 1 0
+vt 0 0
+vt 1 0
+vt 1 1
+vt 0 0
+vt 1 1
+vt 0 1
+f 1/1 2/2 3/3
+f 1/4 3/5 4/6
+`)
+    expect(imported.pieces).toHaveLength(1)
+    // The shared diagonal is interior, not a seam.
+    expect(imported.unreducedModel.faces[0].seamMask & 0b100).toBe(0)
+    expect(imported.unreducedModel.faces[1].seamMask & 0b001).toBe(0)
   })
 })

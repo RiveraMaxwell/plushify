@@ -10,7 +10,7 @@ import { CutToolInspector } from '../workbench/tools/CutTool'
 import { useCutToolController } from '../workbench/tools/useCutToolController'
 import { modelIntersectionPoint } from '../../geometry/edgePicking'
 import { nearestFaceVertex } from '../../geometry/seamPath'
-import { meshEdges, rebuildFromSeams, faceComponents, reprojectAll, projectComponent, flattenComponent } from '../../geometry/seams'
+import { rebuildFromSeams, reprojectAll, projectComponent, flattenComponent } from '../../geometry/seams'
 import { DEFAULT_FABRIC_WIDTH_CM } from '../../types/project'
 import { PatternWorkspace } from '../pattern/PatternWorkspace'
 import { meshEdgeKey, type PatternPiece, type ProjectModel, type StudioDocument, type Vec3 } from '../../types/project'
@@ -29,11 +29,10 @@ export function Lab() {
   const [doc, dispatch] = useReducer((current: StudioDocument | undefined, action: LabAction) =>
     action.type === 'load' ? action.document : current ? executeDocumentCommand(current, action) : current, undefined)
   const [baseline, setBaseline] = useState<ProjectModel | undefined>()
-  const [mode, setMode] = useState<LabStretchMode>('twolayer')
+  const [mode, setMode] = useState<LabStretchMode>('median')
   const [showHeatmap, setShowHeatmap] = useState(true)
-  // Lab-only flattener A/B: the shipped `projectComponent` (planar axis-drop) vs a real LSCM flatten.
-  // When on, the UV pane re-projects EVERY piece through LSCM instead of the planar drop, so you can
-  // watch the belly dome unfold into a gently curved panel instead of squashing. Nothing is shipped.
+  // When on, the UV pane force-re-flattens EVERY piece through LSCM instead of keeping
+  // authored UV islands that are still usable, so the two flattenings can be compared.
   const [flattenWithLscm, setFlattenWithLscm] = useState(false)
   const [error, setError] = useState('')
 
@@ -63,7 +62,7 @@ export function Lab() {
     let cancelled = false
     setError('')
     source.load()
-      .then((loaded) => { if (!cancelled) { dispatch({ type: 'load', document: loaded }); setBaseline(loaded.sourceMesh?.model); setMode('twolayer'); setShowHeatmap(true) } })
+      .then((loaded) => { if (!cancelled) { dispatch({ type: 'load', document: loaded }); setBaseline(loaded.sourceMesh?.model); setMode('median'); setShowHeatmap(true) } })
       .catch((reason) => { if (!cancelled) setError(reason instanceof Error ? reason.message : 'Could not load that document.') })
     return () => { cancelled = true }
   }, [sources, selectedId])
@@ -75,33 +74,25 @@ export function Lab() {
   const pieces = useMemo(() => doc?.pieceSet?.pieces ?? [], [doc?.pieceSet])
   const markings = useMemo(() => doc?.decorationLayer?.elements ?? [], [doc?.decorationLayer])
   const draftEdges = cut.draft?.edges
-  // The UV pane shows the **real** `rebuildFromSeams` (pieces still UV-connected keep their good UVs
-  // via `preserveComponent`, only genuinely-split pieces get re-projected) when using the shipped
-  // projector. With the LSCM toggle on, it instead force-re-projects EVERY piece through the LSCM
-  // flattener (`reprojectAll`), so the conformal unfold of the whole mesh is visible and comparable
-  // to the planar drop. Both are in-memory lab previews; neither is what Apply ships.
+  // The UV pane shows the **real** `rebuildFromSeams`: pieces still UV-connected keep their
+  // authored UV shape (rescaled to model units), and pieces that lose their island are
+  // re-flattened with LSCM. With the toggle on, it instead force-re-flattens EVERY piece
+  // through LSCM (`reprojectAll`) so the authored UVs can be compared against a fresh
+  // conformal unfold of the whole mesh. In-memory lab preview; nothing is saved.
   const preview = useMemo(() => {
     if (!baseline || !draftEdges) return undefined
     if (flattenWithLscm) return { model: reprojectAll(baseline, flattenComponent), pattern: pieces, markings }
     return rebuildFromSeams({ model: baseline, pattern: pieces, markings }, draftEdges)
   }, [baseline, draftEdges, pieces, markings, flattenWithLscm])
-  // The heatmap does NOT read that rebuild. `preserveComponent` copies imported UVs back for every
-  // unsplit piece, so the rebuilt model's area ratios are identical to the imported ones until a cut
-  // actually splits a piece — the heatmap would look frozen while you cut (verified: 0/40 single-edge
-  // additions on agumon changed a single per-face value). Instead it scores the **draft model + the
-  // current cut graph's face components** directly: each seam re-slices the groupings, so a split
-  // changes Layer A/B the moment you confirm it. Unsplit components keep the same faces + UVs, so they
-  // correctly read unchanged.
-  const draftComponents = useMemo(
-    () => (model && draftEdges ? faceComponents(model, meshEdges(model), new Set(draftEdges)) : undefined),
-    [model, draftEdges],
-  )
-  // "Before" is the imported model, kept across draft edits AND Apply, so a rebound after recalculate
-  // can be compared against the original unfold. "After" is the current draft + cut graph (above).
+  // The heatmap scores the SAME rebuilt model the UV pane displays, grouped by the
+  // rebuilt pattern's pieces. Scoring the imported UVs regrouped by the draft cut graph
+  // (the old behaviour) meant a small seam edit changed group medians and repainted the
+  // mesh even though no flattening had happened yet.
+  // "Before" is the imported model, kept across draft edits AND Apply.
   const before = useMemo(() => (baseline ? calculateLabStretch(baseline, mode) : undefined), [baseline, mode])
   const projectedLab = useMemo(
-    () => (model && draftComponents ? calculateLabStretchForGroups(model, draftComponents, mode) : undefined),
-    [model, draftComponents, mode],
+    () => (preview ? calculateLabStretchForGroups(preview.model, preview.pattern.map((piece) => piece.faceIds), mode) : undefined),
+    [preview, mode],
   )
   // Fabric forecast on imported vs. current UVs — the same `fabricEstimatesFromScale` Size uses, so
   // the numbers match the real Size panel. In-memory only; lets you see a cut's size cost here.
@@ -115,10 +106,8 @@ export function Lab() {
     const { sourceMesh, materialPlan, productionProfile } = doc
     return computeSizeReadout(preview.model, preview.pattern, materialPlan.fabrics, sourceMesh.modelToPhysicalScale ?? 1, productionProfile.allowanceMm, productionProfile.fabricWidthCm ?? DEFAULT_FABRIC_WIDTH_CM)
   }, [doc, preview])
-  // Flattener A/B: force-re-project EVERY face through each projector alone, then score. This
-  // isolates the projector's own distortion (which the heatmap can't see — it reads the draft graph
-  // and good UVs). On a curved mesh LSCM's score should sit far below the planar drop's; that gap is
-  // the evidence for porting LSCM into the shipped Cutter. In-memory only.
+  // Flattener A/B: force-re-flatten EVERY piece through each projector alone, then score.
+  // This isolates the projector's own distortion from the authored UVs. In-memory only.
   const flattenerCompare = useMemo(() => {
     if (!baseline) return undefined
     const score = (build: (m: ProjectModel) => ProjectModel) => calculateLabStretch(build(baseline), mode)
@@ -147,14 +136,14 @@ export function Lab() {
       </select></label>
       <label>Heatmap
         <select value={mode} onChange={(event) => setMode(event.target.value as LabStretchMode)}>
-          <option value="twolayer">Two-layer (local + piece severity)</option>
-          <option value="median">Per-piece median (v2)</option>
+          <option value="median">Shape distortion (per-piece calibrated)</option>
+          <option value="twolayer">Shape + piece scale mismatch</option>
           <option value="cv">Global mean CV (old, all-red)</option>
         </select>
       </label>
       <button type="button" onClick={() => setShowHeatmap((value) => !value)} aria-pressed={showHeatmap}>Heatmap {showHeatmap ? 'on' : 'off'}</button>
-      <label title="Lab-only A/B. On: the UV pane force-re-projects every piece with a least-squares conformal (LSCM) flatten instead of the shipped planar axis-drop. Nothing here is shipped.">
-        <input type="checkbox" checked={flattenWithLscm} onChange={(event) => setFlattenWithLscm(event.target.checked)} /> LSCM UV preview
+      <label title="On: force-re-flatten every piece with LSCM instead of keeping authored UV islands where they are still usable.">
+        <input type="checkbox" checked={flattenWithLscm} onChange={(event) => setFlattenWithLscm(event.target.checked)} /> Force LSCM on all pieces
       </label>
     </header>
     {error && <div className="error" role="alert">{error}</div>}
@@ -207,12 +196,12 @@ export function Lab() {
           />
         </div>
         {preview && <div className="lab-pane lab-pane-uv">
-          <span className="lab-pane-label">UV flat (re-projected)</span>
+          <span className="lab-pane-label">UV flat (rebuilt pattern)</span>
           <LabUvView model={preview.model} pattern={preview.pattern} />
         </div>}
       </div>
     </div>
-    <p className="lab-note">Heatmap scores the <strong>current cut graph</strong>: each seam re-slices the face components, so a split shows immediately. The UV pane shows the real rebuild (good UVs reused for unsplit pieces), which is why it can shift without moving the heatmap. In-memory — nothing is saved.</p>
+    <p className="lab-note">Heatmap scores the <strong>rebuilt pattern shown in the UV pane</strong>, calibrated per piece so atlas packing scale is not painted as distortion. Piece scale mismatch is reported separately above. In-memory — nothing is saved.</p>
   </main>
 }
 
@@ -354,7 +343,7 @@ function StretchStats({ before, after }: { before: ReturnType<typeof calculateLa
   const degenerate = (result: ReturnType<typeof calculateLabStretch>) => result.perFace.filter((value) => !Number.isFinite(value)).length
   const pct = (value: number) => (Number.isFinite(value) ? (value * 100).toFixed(1) + '%' : '∞')
   return <div className="lab-legend lab-diff">
-    <span>current (re-projected) · {pct(after.score)} · pieces {after.pieceCount} · degenerate {degenerate(after)}</span>
+    <span>current (rebuilt) · shape {pct(after.score)} · scale mismatch {pct(after.maxScaleMismatch)} · pieces {after.pieceCount} · degenerate {degenerate(after)}</span>
     {before && <span>imported · {pct(before.score)} · degenerate {degenerate(before)}</span>}
   </div>
 }
@@ -367,29 +356,17 @@ function LabUvView({ model, pattern }: { model: ProjectModel; pattern: PatternPi
 }
 
 /**
- * Side-by-side score of the two flattener options on the same mesh (planar axis-drop vs LSCM), each
- * measured by force-re-projecting every piece through that projector. This is the number that decides
- * whether to port LSCM into the shipped Cutter: a big gap means the planar drop is the source of
- * distortion and LSCM removes it. In-memory only; lab diagnostics only.
+ * Side-by-side score of the two flatteners on the same mesh (planar axis-drop fallback
+ * vs shipped LSCM), each measured by force-re-flattening every piece through that
+ * projector. In-memory only; lab diagnostics only.
  */
 function FlattenerCompare({ compare }: { compare: { planar: LabStretchResult; lscm: LabStretchResult } | undefined }) {
   if (!compare) return null
   const pct = (value: number) => (Number.isFinite(value) ? (value * 100).toFixed(1) + '%' : '∞')
   const collapse = (result: LabStretchResult) => result.perFace.filter((value) => !Number.isFinite(value)).length
   const lower = compare.lscm.score < compare.planar.score
-  return <div className="lab-legend lab-diff" title="Each flattener force-re-projecting every piece of the imported mesh, scored by the same lab metric. Lab-only: the shipped Cutter still uses the planar drop.">
-    <span>planar axis-drop (shipped) · {pct(compare.planar.score)} · degenerate {collapse(compare.planar)}</span>
-    <span>LSCM (lab) · {pct(compare.lscm.score)} · degenerate {collapse(compare.lscm)}{lower ? '  ← lower' : ''}</span>
+  return <div className="lab-legend lab-diff" title="Each flattener force-re-flattening every piece of the imported mesh, scored by the same calibrated metric.">
+    <span>planar axis-drop (fallback) · {pct(compare.planar.score)} · degenerate {collapse(compare.planar)}</span>
+    <span>LSCM (shipped) · {pct(compare.lscm.score)} · degenerate {collapse(compare.lscm)}{lower ? '  ← lower' : ''}</span>
   </div>
 }
-
-/**
- * Live rebuild of the current cut graph via the **real** `rebuildFromSeams` — identical to what
- * `rebuildPattern` runs on Apply. Pieces that are still UV-connected keep their good UVs
- * (`preserveComponent`); only pieces that must be re-laid-out get re-projected
- * (`projectComponent`). In-memory only. Used for the UV pane; the heatmap reads the draft
- * cut-graph components directly (see the memo above) so it reacts to every split.
- */
-
-
-

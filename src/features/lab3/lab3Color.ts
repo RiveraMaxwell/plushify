@@ -1,15 +1,13 @@
 import { Color } from 'three'
 
 /**
- * Stretch lab 3 — normalized heatmap color.
+ * Stretch lab 3 — heatmap color over calibrated per-face stretch
+ * (1 = undistorted). The default range is fixed in physical units:
+ * green at 1.0, fully red at 1.42 (~42% worst-direction length error).
  *
- * Maps a per-face stretch value (>= 1, Infinity = degenerate) through a green -> yellow ->
- * orange -> red gradient driven by a *per-document min/max range* instead of hard absolute
- * thresholds. This fixes the "all red / all green" clipping of value-thresholded gradients:
- * the range autoscalesto the loaded mesh's actual stretch distribution (or can be overridden
- * by user sliders later).
- *
- * Self-contained: lab 3 does not import from features/lab or features/lab2.
+ * It deliberately does NOT autoscale to the loaded mesh. The old
+ * 90th-percentile autoscale guaranteed a reddest region on every model,
+ * including a perfect one, which made the heatmap impossible to trust.
  */
 const C_LOW = '#287f68'
 const C_MID = '#62b790'
@@ -19,20 +17,13 @@ const C_HIGH = '#d9363e'
 const C_BAD = '#f04fc4' // magenta: degenerate / unmeasurable
 
 export interface Lab3ColorRange {
-  min: number   // inclusive, maps to low color (default 1 = undistorted)
-  max: number   // inclusive, maps to high color (red)
+  min: number // inclusive, maps to low color (1 = undistorted)
+  max: number // inclusive, maps to high color (red)
 }
 
-/** Default range: undistorted (1.0) at low end, red at `max`. */
-export function defaultRange(perFace: number[]): Lab3ColorRange {
-  const finite = perFace.filter((v) => Number.isFinite(v) && v >= 1)
-  if (!finite.length) return { min: 1, max: 2 }
-  // max = 90th percentile of stretches so a few outliers don't redden everything; clamp >= min + margin.
-  const sorted = [...finite].sort((a, b) => a - b)
-  const p90 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.9))]
-  const min = 1
-  const max = Math.max(min + 0.5, p90)
-  return { min, max }
+/** Fixed default range; the argument is accepted for call-site compatibility. */
+export function defaultRange(_perFace: number[] = []): Lab3ColorRange {
+  return { min: 1, max: 1.42 }
 }
 
 export function lab3Color(value: number, range: Lab3ColorRange): Color {

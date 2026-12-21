@@ -54,7 +54,7 @@ describe('calculateLabStretch', () => {
     expect(median.perFace[0]).toBe(0)
     expect(median.perFace[3]).toBe(0)
     // The outlier is the only face flagged.
-    expect(median.perFace[5]).toBeCloseTo(Math.abs(Math.log(10)), 6)
+    expect(median.perFace[5]).toBeCloseTo(0.5 * Math.abs(Math.log(10)), 6)
     // Under global-mean CV the same good faces are pushed off zero (the all-red artifact).
     expect(cv.perFace[0]).toBeGreaterThan(0.1)
     expect(cv.perFace[3]).toBeGreaterThan(0.1)
@@ -62,16 +62,14 @@ describe('calculateLabStretch', () => {
     expect(median.pieceCount).toBe(2)
   })
 
-  it('twolayer marks a uniformly-bad piece hot (hidden in median) while healthy pieces stay near 0', () => {
-    // Two healthy pieces (ratio 1) + one uniformly-squashed piece (ratio 4), like the real
-    // all-red shape (one bad island among healthy islands). Layer A (median) reads the
-    // squashed piece ≈ 0 because every face matches its own piece median — the piece-severity
-    // term is what surfaces it. More healthy pieces than bad keeps the global median on the
-    // healthy scale.
+  it('twolayer marks a uniformly-scaled piece hot (hidden in median) while healthy pieces stay near 0', () => {
+    // Two healthy pieces (ratio 1) + one uniformly scaled piece (ratio 4). Its shape is
+    // perfect, so the calibrated shape metric reads 0; only the scale-mismatch layer
+    // surfaces that it sits at a different scale from its neighbours.
     const vertices: Vec3[] = []
     const uvs: Vec2[] = []
     const faces = [] as ReturnType<typeof face>[]
-    // ratio = 1/s^2 → squashed piece uses uv scale 0.5 (ratio 4), healthy uses scale 1 (ratio 1).
+    // ratio = 1/s^2 → scaled piece uses uv scale 0.5 (ratio 4), healthy uses scale 1 (ratio 1).
     const scales = [1, 1, 1, 1, 0.5, 0.5]
     const pieces = [0, 0, 1, 1, 2, 2]
     scales.forEach((s, i) => {
@@ -83,10 +81,11 @@ describe('calculateLabStretch', () => {
 
     const median = calculateLabStretch(model, 'median')
     const twolayer = calculateLabStretch(model, 'twolayer')
-    // In median mode the uniformly-squashed piece reads ~0 (its own baseline equals its ratio).
+    // Shape is perfect in median mode; the scale difference is reported separately.
     expect(median.perFace[4]).toBeCloseTo(0, 6)
-    // In twolayer mode piece severity lifts it off zero.
-    expect(twolayer.perFace[4]).toBeGreaterThan(0.1)
+    expect(median.maxScaleMismatch).toBeCloseTo(Math.log(2), 6)
+    // In twolayer mode the scale-mismatch layer lifts it off zero.
+    expect(twolayer.perFace[4]).toBeCloseTo(Math.log(2), 6)
     // The healthy pieces stay at 0 (on the global median scale; Layer A was 0 too).
     expect(twolayer.perFace[0]).toBe(0)
     expect(twolayer.perFace[2]).toBe(0)
@@ -105,7 +104,7 @@ describe('calculateLabStretch', () => {
     expect(twolayer.worstFace).toBe(5)
   })
 
-  it('lambda scales only piece severity, never healthy faces', () => {
+  it('lambda scales only the scale-mismatch layer, never healthy faces', () => {
     const vertices: Vec3[] = []
     const uvs: Vec2[] = []
     const faces = [] as ReturnType<typeof face>[]
@@ -124,4 +123,17 @@ describe('calculateLabStretch', () => {
     expect(two.perFace[2]).toBe(0)
   })
 
+
+  it('flags anisotropic stretch that an area-only metric cannot see', () => {
+    // 2x in x, 0.5x in y: area ratio stays 1 on every face.
+    const vertices: Vec3[] = [[0, 0, 0], [2, 0, 0], [2, 0.5, 0], [0, 0.5, 0]]
+    const uvs: Vec2[] = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    const faces = [
+      { vertices: [0, 1, 2] as [number, number, number], uvs: [0, 1, 2] as [number, number, number], pieceId: 0, seamMask: 0 },
+      { vertices: [0, 2, 3] as [number, number, number], uvs: [0, 2, 3] as [number, number, number], pieceId: 0, seamMask: 0 },
+    ]
+    const model: ProjectModel = { vertices, uvs, faces, originalSize: [2, 0.5, 0] }
+    expect(calculateLabStretch(model, 'median').score).toBeCloseTo(Math.log(2), 6)
+    expect(calculateLabStretch(model, 'cv').score).toBeCloseTo(0, 6)
+  })
 })

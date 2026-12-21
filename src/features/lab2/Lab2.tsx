@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
@@ -14,22 +14,10 @@ import { heatmapColorForValue, badColor, CHANNEL_VIEW } from './lab2Heatmap'
 import type { CalibrationDefinition, ChannelId, FaceClass, GroupMode } from './lab2Types'
 
 /**
- * Stretch lab 2 â€” a clean-slate experimental lab, deliberately empty.
- *
- * A SECOND lab, fully separate from `/lab` (Stretch lab 1). Lab 1 carries the stretch-heatmap work:
- * its metric (`labStretch.ts`), heatmap (`labColor.ts`), sizes, and the seam rebuilds it scores. None
- * of that is imported here â€” Lab 2 starts blank so a new experiment can be built without touching or
- * regressing Lab 1.
- *
- * Deliberately NOT present (add only if the experiment needs it):
- * - No stretch metric / heatmap (`labStretch`, `labColor`).
- * - No seam rebuild scoring (`rebuildFromSeams`, `reprojectAll`, `flattenComponent`).
- * - No fabric-impact panel.
- *
- * What it DOES wire (shared, experiment-neutral plumbing):
- * - Document loading (real `test_file/*.riverify` fixtures or saved projects), reusing `labFixtures`.
- * - A plain 3D mesh viewport so you can see what you loaded.
- * - In-memory only: nothing is persisted, and the Cutter is untouched.
+ * Stretch lab 2 — per-face measurement channels (area / length / angle /
+ * directional / shear) over the shared stretch engine in
+ * `geometry/stretch.ts`, with per-group area calibration. In-memory only;
+ * nothing is persisted and the Cutter is untouched.
  */
 export function Lab2() {
   const [sources, setSources] = useState<LabSource[]>([])
@@ -91,12 +79,19 @@ export function Lab2() {
   const calibration = useMemo(() => (tables && measurements ? calibrate(tables, measurements, calibDef) : undefined), [tables, measurements, calibDef])
   const calibratedAreaValues = useMemo(() => (tables && measurements && calibration ? calibratedArea(tables, measurements, calibration) : undefined), [tables, measurements, calibration])
 
-  // Which values drive the display. Calibration only applies to the area channel; other channels
-  // are shape ratios already scale-invariant in dimensionless form. The toggle is display-only:
+  // Which values drive the display. Calibration applies to the area channel; the shape
+  // channels are scale-invariant by construction. The toggle is display-only:
   // measurements.channels holds the raw values and is never rewritten (Phase 5 firewall).
   const channelValues = useMemo(() => {
     if (!measurements) return undefined
-    if (channel === 'area' && calibDef === 'per-group-scale' && view === 'calibrated' && calibratedAreaValues) return calibratedAreaValues
+    if (channel === 'area') {
+      const ratios = calibDef === 'per-group-scale' && view === 'calibrated' && calibratedAreaValues
+        ? calibratedAreaValues
+        : measurements.channels.area.values
+      // Display area as |log ratio|: 0 (green) is a perfect ratio of 1, and
+      // stretch/compression of the same factor read equally hot.
+      return ratios.map((value) => (Number.isFinite(value) && value > 0 ? Math.abs(Math.log(value)) : value))
+    }
     return measurements.channels[channel].values
   }, [measurements, channel, calibDef, view, calibratedAreaValues])
 
@@ -174,9 +169,9 @@ export function Lab2() {
       Prototype â€” per-face, per-triangle Jacobian C = Jáµ€ J (Mode A only). Channels: area, length, angle, directional, shear. No combined score (spec section 6.6). Display-only heatmap; calibration is per-group median scale and never rewrites stored values. In-memory â€” nothing saved.
     </p>}
     <p className="lab-note">
-      Stretch lab 2 is a <strong>separate, empty lab</strong> â€” it loads a document and shows the mesh,
-      and nothing else yet. It shares no stretch code with Stretch lab 1 (<code>/lab</code>) so
-      experiments here cannot regress the stretch-heatmap work. In-memory â€” nothing is saved.
+      Shape channels are scale-invariant: a uniformly scaled island reads 0. The area
+      channel is shown as |log ratio| after per-group calibration, so 0 is a perfect
+      ratio of 1. In-memory — nothing is saved.
     </p>
   </main>
 }

@@ -17,12 +17,13 @@ import type { ProjectModel, Vec2, Vec3 } from '../types/project'
  * the earlier BFS unfold (tried and reverted) fail. See `Stretch heatmap/…-root-cause.md` §13 and
  * `docs/stretch-heatmap-all-red-fix-plan.md` (LSCM = the recommended option B).
  *
- * Lab-only: the shipped Cutter still uses the planar projector until this is validated.
+ * Shipped path: `seams.ts` uses this for pieces that lose their authored UV island.
  */
 
 /** Flatten one component's faces to UV with a least-squares conformal map, origin at min corner. */
 export function flattenLscm(model: ProjectModel, faceIds: number[]): Map<number, Vec2> | undefined {
   const index = new Map<number, number>()
+  const authoredUvBySlot = new Map<number, Vec2>()
   const triangles: Triangle[] = []
   let area = 0
   for (const faceId of faceIds) {
@@ -47,6 +48,12 @@ export function flattenLscm(model: ProjectModel, faceIds: number[]): Map<number,
       if (slot === undefined) { slot = index.size; index.set(vertexId, slot) }
       return slot
     }) as [number, number, number]
+    slots.forEach((slot, corner) => {
+      if (!authoredUvBySlot.has(slot)) {
+        const uv = model.uvs[face.uvs[corner]]
+        if (uv) authoredUvBySlot.set(slot, uv)
+      }
+    })
     triangles.push({ slots, local, area: triArea })
   }
   if (triangles.length === 0 || area <= AREA_MIN) return undefined
@@ -62,15 +69,32 @@ export function flattenLscm(model: ProjectModel, faceIds: number[]): Map<number,
     [anchorB, [anchorDistance, 0]],
   ])
 
-  const solution = solveLscm(triangles, index.size, pinned)
+  // Warm-start CG from the authored UVs, aligned to the pinned anchors. From
+  // a zero start the normal equations are too ill-conditioned to converge on
+  // real pieces (hundreds of faces): the solver hit its iteration cap and
+  // returned a folded map, so nearly every real piece fell back to planar.
+  const initial = initialGuess(authoredUvBySlot, anchorA, anchorB, anchorDistance)
+  const solution = solveLscm(triangles, index.size, pinned, initial)
   if (!solution) return undefined
 
   let uvArea = 0
+  let positiveArea = 0
+  let negativeArea = 0
   for (const triangle of triangles) {
     const p = triangle.slots.map((slot) => solution.get(slot)!)
-    uvArea += Math.abs((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])) / 2
+    const signed = ((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])) / 2
+    uvArea += Math.abs(signed)
+    if (signed > 0) positiveArea += signed
+    else negativeArea -= signed
   }
   if (!(uvArea > AREA_MIN)) return undefined
+  // A folded result (mixed triangle orientations) is not a usable pattern
+  // piece: it overlaps itself. This is what a closed component with no seams
+  // produces, since no conformal map can lay a closed surface flat. Reject it
+  // so the caller falls back instead of silently shipping an overlapping UV.
+  // A consistently mirrored patch (all one sign) is fine.
+  const minorityArea = Math.min(positiveArea, negativeArea)
+  if (minorityArea > 0.01 * uvArea) return undefined
   const scale = Math.sqrt(area / uvArea)
   let minX = Infinity, minY = Infinity
   solution.forEach((uv) => { minX = Math.min(minX, uv[0]); minY = Math.min(minY, uv[1]) })
@@ -90,10 +114,41 @@ type Triangle = { slots: [number, number, number]; local: Vec2[]; area: number }
 type Row = { entries: [number, number][]; weight: number }
 
 /**
+ * Authored UVs similarity-aligned to the pinned anchors (anchor A at the
+ * origin, anchor B on +x at the 3D anchor distance), as a CG warm start.
+ * Returns undefined when the authored UVs cannot provide one.
+ */
+function initialGuess(
+  authoredUvBySlot: Map<number, Vec2>,
+  anchorA: number,
+  anchorB: number,
+  anchorDistance: number,
+): Map<number, Vec2> | undefined {
+  const a = authoredUvBySlot.get(anchorA)
+  const b = authoredUvBySlot.get(anchorB)
+  if (!a || !b || !(anchorDistance > AREA_MIN)) return undefined
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const length = Math.hypot(dx, dy)
+  if (!(length > AREA_MIN)) return undefined
+  const cos = dx / length
+  const sin = dy / length
+  const scale = anchorDistance / length
+  const out = new Map<number, Vec2>()
+  authoredUvBySlot.forEach((uv, slot) => {
+    const x = uv[0] - a[0]
+    const y = uv[1] - a[1]
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
+    out.set(slot, [(x * cos + y * sin) * scale, (-x * sin + y * cos) * scale])
+  })
+  return out.size ? out : undefined
+}
+
+/**
  * Conjugate Gradient on the area-weighted least-squares normal equations for the conformal system.
  * Returns UV per vertex-slot, or undefined if the system is degenerate / does not converge.
  */
-function solveLscm(triangles: Triangle[], count: number, pinned: Map<number, Vec2>): Map<number, Vec2> | undefined {
+function solveLscm(triangles: Triangle[], count: number, pinned: Map<number, Vec2>, initial?: Map<number, Vec2>): Map<number, Vec2> | undefined {
   const size = count * 2
   const rows: Row[] = []
   const isPinned = new Uint8Array(size)
@@ -173,7 +228,15 @@ function solveLscm(triangles: Triangle[], count: number, pinned: Map<number, Vec
   }
 
   const x = new Float64Array(free.length)
-  let residual = applyTranspose(rhs) // Aᵀ b (with x0 = 0)
+  if (initial) {
+    free.forEach((col, slot) => {
+      const uv = initial.get(Math.floor(col / 2))
+      if (uv) x[slot] = uv[col % 2]
+    })
+  }
+  const initialResidual = applyFree(x)
+  for (let i = 0; i < initialResidual.length; i++) initialResidual[i] = rhs[i] - initialResidual[i]
+  let residual = applyTranspose(initialResidual) // Aᵀ (b - A x0)
   if (!Number.isFinite(dot(residual, residual))) return undefined
   const tolerance = Math.max(1e-12, 1e-14 * dot(residual, residual))
   // Jacobi preconditioner: diagonal of the normal matrix AᵀA for each free column. The free

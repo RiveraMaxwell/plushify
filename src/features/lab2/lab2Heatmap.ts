@@ -17,12 +17,18 @@ const C_BAD = '#f04fc4' // magenta: degenerate / singular / unmeasurable
 const C_FLAT = '#c9c9c9' // neutral grey: no heatmap / measurable-and-zero
 
 /** Fixed display range per channel (log or linear), documented so the legend can state it. */
+/**
+ * Fixed physical ranges: 0 is always undistorted (green) on every channel.
+ * The area channel is displayed as |log(area ratio)| after calibration, so a
+ * perfect ratio of 1 reads 0/green; the old 0.7-1.4 linear range painted a
+ * perfect face yellow and compressed faces greener than perfect ones.
+ */
 export const CHANNEL_VIEW: Record<ChannelId, { label: string; min: number; max: number; kind: 'log' | 'linear' }> = {
-  area: { label: 'Area', min: 0.7, max: 1.4, kind: 'linear' },
-  length: { label: 'Length', min: 0, max: 0.4, kind: 'log' },
+  area: { label: 'Area', min: 0, max: 0.35, kind: 'log' },
+  length: { label: 'Length', min: 0, max: 0.35, kind: 'log' },
   angle: { label: 'Angle', min: 0, max: 0.5, kind: 'linear' },
-  directional: { label: 'Directional', min: 0, max: 0.5, kind: 'linear' },
-  shear: { label: 'Shear', min: 0, max: 0.3, kind: 'linear' },
+  directional: { label: 'Directional', min: 0, max: 0.7, kind: 'log' },
+  shear: { label: 'Shear', min: 0, max: 0.5, kind: 'linear' },
 }
 
 /** Map one channel value to a color. `t` in [0,1] drives the gradient. */

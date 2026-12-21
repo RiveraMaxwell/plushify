@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { flattenLscm } from './lscm'
+import { analyzeStretch } from './stretch'
 import type { ProjectModel, Vec2, Vec3 } from '../types/project'
 
 function faceModel(vertices: Vec3[], faces: [number, number, number][]): ProjectModel {
@@ -106,6 +107,48 @@ describe('flattenLscm', () => {
     // LSCM unrolls the developable half-cylinder almost exactly; planar-drop collapses the walls.
     expect(Math.max(...perFace)).toBeLessThan(0.05)
     expect(perFace.reduce((a, b) => a + b, 0)).toBeLessThan(planarPerFace.reduce((a, b) => a + b, 0))
+  })
+
+  it('converges on a large curved patch instead of returning a folded map', () => {
+    // Regression: CG from a zero start did not converge on real-sized pieces
+    // (hundreds of faces), so the solver returned a folded map and every
+    // piece fell back to the planar drop. Warm-starting from the authored
+    // UVs fixes convergence; this dome is the smallest case that shows it.
+    const n = 31
+    const vertices: Vec3[] = []
+    const uvs: Vec2[] = []
+    const faces: ProjectModel['faces'] = []
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const x = -1 + (2 * i) / (n - 1)
+        const y = -1 + (2 * j) / (n - 1)
+        vertices.push([x, y, Math.sqrt(Math.max(0.01, 1.44 - x * x - y * y))])
+        uvs.push([(x + 1) / 2, (y + 1) / 2])
+      }
+    }
+    for (let j = 0; j < n - 1; j++) {
+      for (let i = 0; i < n - 1; i++) {
+        const a = j * n + i
+        const b = a + 1
+        const c = a + n
+        const d = c + 1
+        faces.push(
+          { vertices: [a, b, d], uvs: [a, b, d], pieceId: 0, seamMask: 0 },
+          { vertices: [a, d, c], uvs: [a, d, c], pieceId: 0, seamMask: 0 },
+        )
+      }
+    }
+    const model: ProjectModel = { vertices, uvs, faces, originalSize: [2, 2, 1] }
+    const flat = flattenLscm(model, faces.map((_, i) => i))
+    expect(flat).toBeDefined()
+    const flattened: ProjectModel = {
+      ...model,
+      uvs: vertices.map((_, id) => flat!.get(id)!),
+      faces: faces.map((face) => ({ ...face, uvs: face.vertices })),
+    }
+    const score = analyzeStretch(flattened, () => 0).score
+    // Planar axis-drop scores ~0.50 on this dome; LSCM must be far below it.
+    expect(score).toBeLessThan(0.2)
   })
 })
 

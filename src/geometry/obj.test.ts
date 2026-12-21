@@ -115,9 +115,11 @@ f 4/4 5/5 6/6
     expect(result.pieces[1].templateId).toBe(0)
     expect(new Set(result.model.faces[1].uvs)).toEqual(new Set(result.model.faces[0].uvs))
     expect(result.unreducedModel.faces[1].uvs).toEqual([3, 4, 5])
-    // Two separate uniform islands: each island is internally uniform, so under the mesh-wide
-    // mean baseline the inter-island UV-scale difference is the only distortion (score > 0).
+    // The second island's source UV triangle is genuinely anisotropic, so the
+    // calibrated shape score is above zero even though its piece is remapped
+    // onto the representative island's UVs in the reduced model.
     expect(result.diagnostics.stretch.score).toBeGreaterThan(0)
+    expect(result.diagnostics.stretch.maxScaleMismatch).toBeGreaterThan(0)
   })
 
   it('does not link pieces with different face counts', () => {
@@ -170,7 +172,7 @@ f 4/4 5/5 6/6
     expect(() => processObj('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3')).toThrow('must include a UV index')
   })
 
-  it('reports original-compatible stretch and degenerate UV faces', () => {
+  it('reports calibrated stretch and degenerate UV faces', () => {
     const stretched = processObj(QUAD.replace('vt 1 1', 'vt 1 .25'))
     expect(stretched.diagnostics.stretch.score).toBeGreaterThan(0.2)
     const degenerate = processObj(QUAD.replace('vt 1 1', 'vt 1 0').replace('vt 0 1', 'vt 0 0'))
@@ -183,19 +185,18 @@ describe('calculateStretch', () => {
   const vertices: Vec3[] = [[0, 0, 0], [1, 0, 0], [0, 1, 0]]
   const face: MeshFace = { vertices: [0, 1, 2], uvs: [0, 1, 2], pieceId: 0, seamMask: 7 }
 
-  it('is zero when every face shares the same 3D-to-UV area ratio', () => {
-    // A single face always has ratio == mean, so the coefficient of variation is 0 (uniform UV scale).
+  it('is zero for a uniformly scaled UV triangle', () => {
     const scaled: Vec2[] = [[3, -2], [3, 2], [-1, -2]]
     const result = calculateStretch(vertices, scaled, [face])
     expect(result.score).toBeCloseTo(0)
   })
 
-  it('is blind to area-preserving shear (archived area-only metric)', () => {
-    // 2x along one axis, 0.5x along the other: area is preserved but the face is badly sheared.
-    // The archived metric measures area distortion only, so it cannot see this (known limitation).
+  it('sees area-preserving shear', () => {
+    // 2x along one axis, 0.5x along the other: area is preserved but the face
+    // is badly sheared. The archived area-only metric read this as perfect.
     const sheared: Vec2[] = [[0, 0], [2, 0], [0, .5]]
     const result = calculateStretch(vertices, sheared, [face])
-    expect(result.score).toBeCloseTo(0)
+    expect(result.score).toBeCloseTo(Math.log(2), 9)
   })
 
   it('scores a non-uniform UV map above zero and flags the worse face', () => {
@@ -214,9 +215,8 @@ describe('calculateStretch', () => {
   })
 
   it('does not inflate o or redden good faces when a UV triangle collapses', () => {
-    // Two identical 3D triangles; the second has a collapsed (zero-area) UV triangle. Its 3D area used
-    // to inflate `o` and push the good face to the red end (perFace ≈ 0.5). The measurable guard excludes
-    // it from `o`, so the good face stays white.
+    // Two identical 3D triangles; the second has a collapsed (zero-area) UV
+    // triangle. It must not poison the score of the good face.
     const faces = [face, { ...face, uvs: [3, 4, 5] } as MeshFace]
     const uvs: Vec2[] = [[0, 0], [1, 0], [0, 1], [0, 0], [1, 0], [2, 0]]
     const result = calculateStretch(vertices, uvs, faces)

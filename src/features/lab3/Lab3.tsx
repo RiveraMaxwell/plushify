@@ -11,19 +11,9 @@ import { calculateLab3Stretch } from './lab3Stretch'
 import { lab3Color, defaultRange, type Lab3ColorRange } from './lab3Color'
 
 /**
- * Stretch lab 3 — a self-contained stretch-heatmap experiment.
- *
- * A THIRD lab, fully separate from `/lab` (Stretch lab 1) and `/lab2` (Stretch lab 2). It shares no
- * stretch code with either: nothing from `features/lab/` or `features/lab2/` is imported here beyond
- * the neutral `labFixtures` loader, so an experiment in this folder can be built, thrown away, or
- * iterated on without ever touching or regressing Lab 1 or Lab 2.
- *
- * What it wires:
- * - Document loading (real `test_file/*.riverify` fixtures or saved projects), reusing `labFixtures`.
- * - A stretch heatmap (`lab3Stretch` + `lab3Color`): per-face principal-stretch metric, normalized
- *   green→red gradient driven by a per-document range (autoscaled, user-overridable).
- * - A standalone 3D mesh viewport with the heatmap rendered as a per-face vertex-color attribute.
- * - In-memory only: nothing is persisted, and the Cutter is untouched.
+ * Stretch lab 3 — calibrated per-face stretch heatmap over the shared engine
+ * in `geometry/stretch.ts`. In-memory only; nothing is persisted and the
+ * Cutter is untouched.
  */
 export function Lab3() {
   const [sources, setSources] = useState<LabSource[]>([])
@@ -31,7 +21,7 @@ export function Lab3() {
   const [error, setError] = useState('')
   const [document, setDocument] = useState<StudioDocument | undefined>()
   const [showHeatmap, setShowHeatmap] = useState(true)
-  const [range, setRange] = useState<Lab3ColorRange>({ min: 1, max: 2 })
+  const [range, setRange] = useState<Lab3ColorRange>(() => defaultRange())
 
   useEffect(() => {
     let cancelled = false
@@ -67,12 +57,8 @@ export function Lab3() {
   const model = document?.sourceMesh?.model
   const stretch = useMemo(() => (model ? calculateLab3Stretch(model) : undefined), [model])
 
-  // Autoscale the display range from the loaded mesh's stretch distribution (90th percentile as red
-  // ceiling) so outliers don't redden everything. User min/max inputs below override this.
-  useEffect(() => {
-    if (!stretch) return
-    setRange(defaultRange(stretch.perFace))
-  }, [stretch])
+  // Fixed physical color range (see lab3Color): never autoscaled to the mesh,
+  // so a perfect UV map is green instead of having a forced reddest region.
 
   return <main className="workspace lab lab3">
     <header className="lab-head">
@@ -101,13 +87,12 @@ export function Lab3() {
       </div>
     </div>}
     {stretch && <p className="lab-note">
-      faces: {stretch.faceCount} · measurable: {stretch.measurable} · area-weighted RMS stretch: {Number.isFinite(stretch.score) ? stretch.score.toFixed(3) : '∞'} · worst face: {stretch.worstFace}
+      faces: {stretch.faceCount} · measurable: {stretch.measurable} · RMS shape distortion: {Number.isFinite(stretch.score) ? `${(stretch.score * 100).toFixed(1)}%` : '∞'} · max piece scale mismatch: {(stretch.maxScaleMismatch * 100).toFixed(1)}% · worst face: {stretch.worstFace}
     </p>}
     <p className="lab-note">
-      Stretch lab 3 measures per-face stretch as <code>max(s1, 1/s2)</code> from <code>C = Jᵀ J</code>
-      (principal stretches of the 3D-vs-UV deformation gradient) — the same local metric Blender's UV
-      stretch view uses. Color range autoscales per document. In-memory — nothing is saved. It shares
-      no stretch code with Stretch lab 1 (<code>/lab</code>) or Stretch lab 2 (<code>/lab2</code>).
+      Stretch lab 3 measures per-face principal stretches from <code>C = Jᵀ J</code>, calibrated
+      by one robust scale per piece so atlas packing density is not painted as distortion.
+      Color thresholds are fixed physical values. In-memory — nothing is saved.
     </p>
   </main>
 }

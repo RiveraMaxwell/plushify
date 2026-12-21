@@ -1,6 +1,7 @@
 import type { MeshFace, PatternPiece, ProjectModel, Vec2, Vec3 } from '../types/project'
 import { classifyMirroredPieces } from './mirror'
 import { findEquivalentPieces } from './pieceEquivalence'
+import { analyzeStretch } from './stretch'
 
 export class ObjParseError extends Error {
   readonly line?: number
@@ -31,14 +32,22 @@ export interface ImportDiagnostics {
   triangleCount: number
   quadCount: number
   stretch: {
-    /** Archived "low-stretch UV map" value: coefficient of variation of the per-face 3D-area / UV-area ratio. */
+    /**
+     * Area-weighted RMS shape distortion in log units, calibrated per piece
+     * (see geometry/stretch.ts). 0 = every island kept its shape, whatever
+     * scale it sits at in the atlas. The archived global-mean area CV this
+     * replaced painted atlas packing density as distortion and could not
+     * see area-preserving shear at all.
+     */
     score: number
-    /** Global mean ratio o = total3Darea / totalUVarea (measurable faces only). */
+    /** Global ratio total3Darea / totalUVarea (measurable faces only). */
     averageAreaRatio: number
-    /** Face id with the largest deviation. */
+    /** Face id with the largest shape distortion. */
     worstFace: number
     /** Faces whose UV triangle is collapsed (uv area <= 1e-12). */
     degenerateFaces: number[]
+    /** Largest per-piece scale mismatch in log units, reported separately. */
+    maxScaleMismatch: number
   }
 }
 
@@ -88,8 +97,8 @@ export function processObj(source: string): ProcessedObj {
   if (!rawFaces.length) throw new ObjParseError('No triangle or quad faces were found.')
 
   const { normalized, size } = normalizeVertices(vertices)
-  const islandIds = findUvIslands(rawFaces)
-  const seamMasks = findSeamMasks(rawFaces)
+  const islandIds = findUvIslands(rawFaces, uvs)
+  const seamMasks = findSeamMasks(rawFaces, uvs)
   const unreducedFaces = rawFaces.map((face) => ({ ...face, uvs: [...face.uvs] as [number, number, number] }))
   const faces: MeshFace[] = rawFaces.map((face, id) => ({ ...face, pieceId: islandIds[id], seamMask: seamMasks[id] }))
   const originalFaces: MeshFace[] = unreducedFaces.map((face, id) => ({ ...face, pieceId: islandIds[id], seamMask: seamMasks[id] }))
@@ -203,15 +212,28 @@ function normalizeVertices(vertices: Vec3[]): { normalized: Vec3[]; size: Vec3 }
   }
 }
 
-function edgeKey(a: number, b: number): string {
-  return a < b ? `${a}:${b}` : `${b}:${a}`
+/**
+ * UV islands by shared UV *coordinates*, not UV indices. Exporters routinely
+ * duplicate a vt entry at identical coordinates; index-based grouping split
+ * such islands into separate pieces and marked their shared edges as seams,
+ * which later forced a destructive re-projection of good authored UVs.
+ */
+function uvCoordinateKey(uv: Vec2): string {
+  const round = (value: number) => {
+    const rounded = Math.round(value * 1e9) / 1e9
+    return Object.is(rounded, -0) ? '0' : String(rounded)
+  }
+  return `${round(uv[0])},${round(uv[1])}`
 }
 
-function findUvIslands(faces: RawFace[]): number[] {
-  const coordinateOwners = new Map<number, number[]>()
+function findUvIslands(faces: RawFace[], uvs: Vec2[]): number[] {
+  const coordinateOwners = new Map<string, number[]>()
   faces.forEach((face, faceId) => {
     for (const uvId of face.uvs) {
-      coordinateOwners.set(uvId, [...(coordinateOwners.get(uvId) ?? []), faceId])
+      const key = uvCoordinateKey(uvs[uvId])
+      const owners = coordinateOwners.get(key)
+      if (owners) owners.push(faceId)
+      else coordinateOwners.set(key, [faceId])
     }
   })
   const ids = Array(faces.length).fill(-1) as number[]
@@ -224,7 +246,7 @@ function findUvIslands(faces: RawFace[]): number[] {
       const faceId = queue.pop()!
       const face = faces[faceId]
       for (const uvId of face.uvs) {
-        const owners = coordinateOwners.get(uvId) ?? []
+        const owners = coordinateOwners.get(uvCoordinateKey(uvs[uvId])) ?? []
         owners.forEach((neighbor) => {
           if (ids[neighbor] === -1) {
             ids[neighbor] = island
@@ -238,16 +260,21 @@ function findUvIslands(faces: RawFace[]): number[] {
   return ids
 }
 
-function findSeamMasks(faces: RawFace[]): number[] {
+function findSeamMasks(faces: RawFace[], uvs: Vec2[]): number[] {
   const counts = new Map<string, number>()
+  const uvEdgeKey = (a: number, b: number) => {
+    const keyA = uvCoordinateKey(uvs[a])
+    const keyB = uvCoordinateKey(uvs[b])
+    return keyA < keyB ? `${keyA}|${keyB}` : `${keyB}|${keyA}`
+  }
   for (const face of faces) {
     for (let edge = 0; edge < 3; edge++) {
-      const key = edgeKey(face.uvs[edge], face.uvs[(edge + 1) % 3])
+      const key = uvEdgeKey(face.uvs[edge], face.uvs[(edge + 1) % 3])
       counts.set(key, (counts.get(key) ?? 0) + 1)
     }
   }
   return faces.map((face) => face.uvs.reduce((mask, uv, edge) => {
-    const key = edgeKey(uv, face.uvs[(edge + 1) % 3])
+    const key = uvEdgeKey(uv, face.uvs[(edge + 1) % 3])
     return counts.get(key) === 1 ? mask | (1 << edge) : mask
   }, 0))
 }
@@ -271,28 +298,18 @@ export function calculateStretch(vertices: Vec3[], uvs: Vec2[], faces: MeshFace[
     uvAreas.push(triangleArea2d(...face.uvs.map((id) => uvs[id]) as [Vec2, Vec2, Vec2]))
   })
   const degenerateFaces = uvAreas.flatMap((area, faceId) => area <= 1e-12 ? [faceId] : [])
-  // Archived "low-stretch UV map" metric — coefficient of variation of the per-face 3D-area / UV-area
-  // ratio around the mesh-wide mean ratio o. Ported from plushify.net-old_archived/_beautified_main.js
-  // :1598-1631 so the import value matches the archived site end-to-end.
-  // A collapsed UV face (ratio = Infinity) keeps its 3D area but loses its UV area; counting it in o
-  // would inflate o for every other face. Like the archived modern metric we exclude such faces from o.
-  // An all-degenerate mesh scores +Infinity here (a deliberate upgrade over the archived site returning
-  // 0 via sqrt(0)/Infinity).
   const measurableUvArea = uvAreas.reduce((sum, area, faceId) => modelAreas[faceId] > 1e-12 && area > 1e-12 ? sum + area : sum, 0)
   const measurableModelArea = modelAreas.reduce((sum, area, faceId) => modelAreas[faceId] > 1e-12 && uvAreas[faceId] > 1e-12 ? sum + area : sum, 0)
   const averageAreaRatio = measurableUvArea > 1e-12 ? measurableModelArea / measurableUvArea : Number.POSITIVE_INFINITY
-  const ratios = uvAreas.map((uvArea, faceId) => uvArea > 1e-12 ? modelAreas[faceId] / uvArea : Number.POSITIVE_INFINITY)
-  // Aggregate score: area-weighted RMS of per-face deviation from the mean ratio (archived metric).
-  // perFace = |ratio - o| / o;   score = sqrt(Σ(perFace² · modelArea) / Σ(modelArea))
-  let weightedSum = 0, weightSum = 0, worstValue = -1, worstFace = 0
-  ratios.forEach((ratio, faceId) => {
-    if (Number.isFinite(ratio) && modelAreas[faceId] > 1e-12 && averageAreaRatio > 1e-12) {
-      const deviation = Math.abs(ratio - averageAreaRatio) / averageAreaRatio
-      weightedSum += deviation * deviation * modelAreas[faceId]
-      weightSum += modelAreas[faceId]
-      if (deviation > worstValue) { worstValue = deviation; worstFace = faceId }
-    }
-  })
-  const score = weightSum > 1e-12 ? Math.sqrt(weightedSum / weightSum) : Number.POSITIVE_INFINITY
-  return { score: Math.abs(score) < 1e-12 ? 0 : score, averageAreaRatio, worstFace, degenerateFaces }
+  const analysis = analyzeStretch(
+    { vertices, uvs, faces, originalSize: [0, 0, 0] },
+    (faceId) => faces[faceId].pieceId,
+  )
+  return {
+    score: analysis.score,
+    averageAreaRatio,
+    worstFace: analysis.worstFace,
+    degenerateFaces,
+    maxScaleMismatch: analysis.maxScaleMismatch,
+  }
 }

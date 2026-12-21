@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "vitest"
 import { buildFaceTables } from "./lab2GeometryInput"
 import { measure } from "./lab2Measurement"
 import { calibrate, calibratedArea } from "./lab2Calibration"
@@ -38,14 +38,24 @@ describe("lab2 measurement prototype", () => {
     expect(result.coverage.measurable).toBe(2)
     result.flags.forEach((flag) => expect(flag).toBe("measurable"))
     result.channels.area.values.forEach((value) => expect(value).toBeCloseTo(1, 5))
+    // Regression: the transposed-inverse bug made every shape channel report
+    // distortion on this perfect quad (length ~= 0.481, directional ~= 1).
+    result.channels.length.values.forEach((value) => expect(value).toBeCloseTo(0, 10))
+    result.channels.directional.values.forEach((value) => expect(value).toBeCloseTo(0, 10))
+    result.channels.shear.values.forEach((value) => expect(value).toBeCloseTo(0, 10))
+    result.channels.angle.values.forEach((value) => expect(value).toBeCloseTo(0, 10))
   })
   it("stretched quad: area 2, length, directional", () => {
     const model = stretchedQuad()
     const tables = buildFaceTables(model, "piece")
     const result = measure(tables, reference)
     result.channels.area.values.forEach((v) => expect(v).toBeCloseTo(2, 5))
-    expect(result.channels.length.values[0]).toBeCloseTo(Math.log(2.2882), 3)
-    expect(result.channels.directional.values[0]).toBeCloseTo(1.4142, 3)
+    // s1 = 2, s2 = 1 for a 2x1 quad over a 1x1 UV quad.
+    expect(result.channels.length.values[0]).toBeCloseTo(0.5 * Math.log(2), 10)
+    expect(result.channels.directional.values[0]).toBeCloseTo(Math.log(2), 10)
+    expect(result.channels.shear.values[0]).toBeCloseTo(1 / 3, 10)
+    // Angle must be non-zero here; the old signed-sum form always returned 0.
+    expect(result.channels.angle.values[0]).toBeGreaterThan(0.1)
   })
   it("degenerate face flagged", () => {
     const model = degenerateFace()
@@ -74,6 +84,19 @@ describe("lab2 measurement prototype", () => {
     expect(calib.mode).toBe("none")
     const calibrated = calibratedArea(tables, result, calib)
     calibrated.forEach((v) => expect(v).toBeCloseTo(2, 5))
+  })
+
+  it("uniformly scaled UV reads zero on every shape channel", () => {
+    const base = undistortedQuad()
+    const model: ProjectModel = { ...base, uvs: base.uvs.map(([x, y]) => [x * 0.25 + 3, y * 0.25 - 2]) as [number, number][] }
+    const result = measure(buildFaceTables(model, "piece"), reference)
+    result.channels.area.values.forEach((v) => expect(v).toBeCloseTo(16, 8))
+    result.channels.length.values.forEach((v) => expect(v).toBeCloseTo(0, 10))
+    result.channels.directional.values.forEach((v) => expect(v).toBeCloseTo(0, 10))
+    result.channels.shear.values.forEach((v) => expect(v).toBeCloseTo(0, 10))
+    result.channels.angle.values.forEach((v) => expect(v).toBeCloseTo(0, 10))
+    const calibrated = calibratedArea(buildFaceTables(model, "piece"), result, calibrate(buildFaceTables(model, "piece"), result, "per-group-scale"))
+    calibrated.forEach((v) => expect(v).toBeCloseTo(1, 10))
   })
 });
 
